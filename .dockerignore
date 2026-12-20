@@ -1,0 +1,11 @@
+# Keeps the backend build context small (it is the repository root).
+**/bin/
+**/obj/
+**/TestResults/
+.git/
+.github/
+docs/
+frontend/
+**/*.md
+.env
+.env.*
