@@ -1,0 +1,187 @@
+# 6. Design patterns
+
+Each pattern in use, where it lives in the code, what problem it solves here,
+and the decision record that explains why it was chosen over the alternatives.
+Patterns planned for later stages are listed at the end so the direction is
+visible now.
+
+## 6.1 Architectural patterns
+
+### Layered ("clean") architecture inside a modular monolith
+
+- **Where:** `Hms.Domain` → `Hms.Application` → `Hms.Infrastructure` / `Hms.Api`.
+- **What it does:** business rules sit in the centre and depend on nothing; the
+  database and HTTP are details at the edge.
+- **Why here:** hospital rules (who may see a record, which status changes are
+  allowed, how slots are made) must be testable without a web server or a
+  database, and must not change when the hosting or a library changes. One
+  deployable application (a monolith) keeps operations simple for a small team;
+  clear project boundaries keep it from turning into a tangle.
+- **Decision:** [ADR-0004](../decisions/0004-layered-architecture.md).
+
+### Single origin / backend-for-frontend forwarding
+
+- **Where:** `frontend/next.config.ts` rewrites.
+- **What it does:** the browser calls only the web app; the web app forwards API
+  calls.
+- **Why here:** no CORS, first-party secure cookies for login, and the API can
+  stay off the public internet.
+- **Decision:** [ADR-0012](../decisions/0012-single-origin-via-rewrites.md).
+
+## 6.2 Backend patterns
+
+### Dependency injection (constructor injection)
+
+- **Where:** everywhere; registrations in `AddApplication()` and
+  `AddInfrastructure()`; consumers take dependencies through constructors
+  (`SystemInfoService`) or endpoint parameters (`SystemEndpoints`).
+- **Why:** classes declare what they need instead of creating it, so tests swap
+  in fakes (a fixed clock, a test database) without changing production code.
+- **Lifetimes used:** singleton (`TimeProvider`, `ApplicationMetadata`), scoped
+  (`HmsDbContext`, use-case services: one per request).
+
+### Composition root with per-layer registration extensions
+
+- **Where:** `Program.cs` calls `AddApplication()` and `AddInfrastructure()`.
+- **Why:** each layer owns its wiring. `Program.cs` reads as a table of contents,
+  and a layer can change internally without editing the host.
+
+### Interface + internal implementation (use-case services)
+
+- **Where:** `ISystemInfoService` (public) / `SystemInfoService` (internal).
+- **Why:** callers can only depend on the contract; the implementation can be
+  replaced or split without breaking them, and tests can fake it.
+
+### Abstract clock
+
+- **Where:** `TimeProvider` injected into `SystemInfoService`;
+  `FixedTimeProvider` in tests.
+- **Why:** slots, reminders, no-show marking and cut-offs (later stages) all
+  depend on "now". Reading time through an abstraction makes those rules
+  testable at any date and time, including across Pakistan time-zone edges.
+
+### Options pattern
+
+- **Where:** `DatabaseOptions`, bound from the `Database` section.
+- **Why:** strongly typed settings with one source of names and defaults,
+  instead of string lookups scattered through the code.
+
+### Hosted lifecycle service for startup work
+
+- **Where:** `DatabaseMigrationHostedService` (`IHostedLifecycleService.StartingAsync`).
+- **Why:** runs before the web server accepts requests, fails startup on error,
+  and runs identically in the in-memory test host.
+- **Decision:** [ADR-0008](../decisions/0008-migrations-on-startup-for-development.md).
+
+### Unit of Work via `DbContext` (no extra repository layer)
+
+- **Where:** `HmsDbContext`.
+- **What it does:** EF Core's `DbContext` already is a unit of work (tracks
+  changes, saves them in one transaction) and each `DbSet` already is a
+  repository.
+- **Why no generic repository on top:** it would hide EF Core features we need
+  (query filters for hospital isolation, projections, `AsNoTracking`) behind a
+  weaker interface and add code to maintain. From Stage 1, Application gets a
+  narrow interface over the `DbContext` so use cases do not reference EF Core
+  directly.
+- **Decision:** [ADR-0006](../decisions/0006-postgresql-and-ef-core.md).
+
+### Configuration-per-entity (assembly scanning)
+
+- **Where:** `modelBuilder.ApplyConfigurationsFromAssembly(...)` in `HmsDbContext`.
+- **Why:** each table's mapping lives in its own small class; adding a table
+  never means editing a growing `OnModelCreating`.
+
+### Entity base type with identity equality
+
+- **Where:** `Hms.Domain.Common.Entity`.
+- **Why:** a consistent id strategy (version 7 GUIDs) and equality by identity
+  for every stored concept.
+- **Decision:** [ADR-0007](../decisions/0007-version-7-guid-ids.md).
+
+### Minimal API endpoint modules
+
+- **Where:** `Endpoints/*Endpoints.cs`, one static class and one `Map...`
+  extension per feature area, grouped under `/api/v1` with `MapGroup`.
+- **Why:** less ceremony than controllers, fast, and each feature's routes are
+  in one place. Groups let later stages apply authorization and hospital
+  resolution to a whole set of endpoints at once.
+- **Decision:** [ADR-0005](../decisions/0005-minimal-apis.md).
+
+### Problem details for every error
+
+- **Where:** `AddProblemDetails`, `UseExceptionHandler`, `UseStatusCodePages`.
+- **Why:** one predictable error shape for the screens, with a `traceId` that
+  links a user's report to the server log, and no leaked internals.
+- **Decision:** [ADR-0009](../decisions/0009-problem-details-errors.md).
+
+### Health check probes (liveness and readiness)
+
+- **Where:** `HealthEndpoints`, `HealthResponseWriter`, the `database` check.
+- **Why:** container platforms restart on failed liveness and hold traffic on
+  failed readiness; separating them stops a database blip from causing restart
+  loops.
+- **Decision:** [ADR-0010](../decisions/0010-health-probes.md).
+
+### Compile-time logging
+
+- **Where:** `[LoggerMessage]` in `DatabaseMigrationHostedService`.
+- **Why:** structured log fields with no runtime formatting cost, as the .NET
+  performance analyzers recommend.
+
+## 6.3 Frontend patterns
+
+### Server Components first, streaming with Suspense
+
+- **Where:** `app/page.tsx` (`<Suspense>` around `LiveSystemStatus`).
+- **Why:** pages arrive fast with their static shell; slow data streams in
+  without blocking. Data fetching on the server keeps API addresses and, later,
+  session handling out of the browser.
+
+### Presentational and data components
+
+- **Where:** `SystemStatusCard` (presentational) vs `LiveSystemStatus` (fetches).
+- **Why:** the presentational part can be tested in every state without a
+  network; the data part stays tiny.
+
+### Graceful degradation (never-throw data access)
+
+- **Where:** `getSystemStatus()` returns `{ api: "offline" }` on any failure.
+- **Why:** a hospital screen should explain what is wrong rather than crash
+  with an error page.
+
+### Injectable `fetch`
+
+- **Where:** `getSystemStatus(baseUrl, fetchFn)`.
+- **Why:** tests pass a fake `fetch`, so no network or mocking library is needed.
+
+### Message catalog with a typed shape
+
+- **Where:** `i18n/messages/en.ts`, `Messages` type, `getMessages()`.
+- **Why:** all text in one place per language; TypeScript guarantees an Urdu
+  catalog has every key.
+- **Decision:** [ADR-0013](../decisions/0013-i18n-ready-from-day-one.md).
+
+## 6.4 Build and test patterns
+
+| Pattern | Where | Why |
+| --- | --- | --- |
+| Central package management | `Directory.Packages.props` | One version per package across all projects; upgrades in one place ([ADR-0016](../decisions/0016-strict-builds-and-central-packages.md)) |
+| Shared build properties | `Directory.Build.props` | Every project gets the same strictness automatically |
+| Multi-stage Docker builds | both Dockerfiles | Small runtime images without SDKs; cached dependency layers |
+| Shared test fixture | `PostgresFixture` + `PostgresTestGroup` | One real database container per test run instead of one per test |
+| In-memory host for API tests | `HmsApiFactory : WebApplicationFactory<Program>` | Tests run the real startup, middleware and DI |
+| Test doubles by subclassing | `FixedTimeProvider` | Simple, explicit fakes without a mocking library |
+
+## 6.5 Planned patterns (later stages)
+
+| Pattern | Stage | Purpose |
+| --- | --- | --- |
+| Multi-tenancy with a tenant resolver + global query filter + row-level security | 1 | Each hospital sees only its own data, enforced twice |
+| Role- and relationship-based authorization policies | 2 | "A doctor sees a patient only if booked with them"; checked on the server |
+| Audit trail via EF Core interceptor (append-only table) | 2 | Every create, change and view of a patient record is logged |
+| Specification of free slots (pure function) | 3 | Schedules + time off + bookings → free slots, unit-tested in isolation |
+| Database exclusion constraint + optimistic handling | 4 | Two bookings for one slot at once: only one succeeds |
+| State machine for appointment status | 5 | Only allowed transitions (Booked → Checked in → In consultation → Completed; Cancelled, No-show) |
+| Adapter / strategy for message channels | 7 | Email first; WhatsApp and SMS later as new adapters, booking code unchanged |
+| Background jobs (Hangfire) | 7 | Reminders and follow-ups on time |

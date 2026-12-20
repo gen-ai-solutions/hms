@@ -1,0 +1,123 @@
+# 4. Database
+
+## 4.1 Engine and access
+
+| Item | Choice |
+| --- | --- |
+| Engine | PostgreSQL 17 (`postgres:17-alpine` locally and in tests) |
+| Driver | Npgsql |
+| ORM | Entity Framework Core 10 (`HmsDbContext`) |
+| Naming | snake_case for tables, columns, keys and indexes (`EFCore.NamingConventions`) |
+| Migrations history table | `__ef_migrations_history` |
+| Ids | Version 7 GUIDs (`uuid` columns), created in the application |
+| Times | `timestamptz`, stored in UTC |
+
+Why PostgreSQL and EF Core: [ADR-0006](../decisions/0006-postgresql-and-ef-core.md).
+
+## 4.2 Naming convention
+
+C# names are PascalCase; the database uses snake_case so SQL reads naturally and
+matches the plan:
+
+| C# | PostgreSQL |
+| --- | --- |
+| `class PrescriptionItem` (table `PrescriptionItems`) | `prescription_items` |
+| `AppointmentStatus` property | `appointment_status` column |
+| primary key | `pk_prescription_items` |
+| foreign key | `fk_prescription_items_visits_visit_id` |
+
+No manual `[Column]` attributes are needed.
+
+## 4.3 Migrations
+
+Every schema change is a migration in `backend/src/Hms.Infrastructure/Persistence/Migrations/`,
+reviewed like code.
+
+```bash
+dotnet tool restore     # once, installs dotnet-ef 10.0.16 from dotnet-tools.json
+
+# Create a migration after changing the model
+dotnet ef migrations add <Name> \
+  --project backend/src/Hms.Infrastructure \
+  --startup-project backend/src/Hms.Api \
+  --output-dir Persistence/Migrations
+
+# Apply to the local database (the API also does this on start in Development)
+dotnet ef database update \
+  --project backend/src/Hms.Infrastructure --startup-project backend/src/Hms.Api
+
+# See the SQL a migration will run (for review or hosted deployments)
+dotnet ef migrations script --idempotent \
+  --project backend/src/Hms.Infrastructure --startup-project backend/src/Hms.Api
+```
+
+Safety nets:
+
+- `MigrationTests.Model_has_no_changes_missing_from_migrations` fails if someone
+  changes the model without adding a migration.
+- `MigrationTests.Startup_applies_every_migration` proves a fresh database
+  migrates cleanly.
+
+How migrations are applied:
+
+| Where | How |
+| --- | --- |
+| Local `dotnet run`, Docker Compose, integration tests | Automatically on start (`Database:ApplyMigrationsOnStartup = true`) |
+| Hosted environments (Stage 9) | A separate deployment step (migration bundle or idempotent script) before new API instances start |
+
+## 4.4 Current schema (Stage 0)
+
+| Table | Purpose |
+| --- | --- |
+| `__ef_migrations_history` | Which migrations have been applied (EF Core) |
+
+The `InitialCreate` migration is intentionally empty: it sets up migrations so
+Stage 1 starts from a known, versioned baseline.
+
+## 4.5 Planned tables
+
+From the approved plan. Each is documented in detail (columns, types,
+constraints, indexes) in the stage that creates it.
+
+| Table | Stage | Main fields | Notes |
+| --- | --- | --- | --- |
+| `hospitals` | 1 | name, address on the platform, plan, status, settings | The only table without `hospital_id` |
+| `users` | 2 | phone, email, password hash, role, status | Phone unique within a hospital |
+| `patients` | 2 | user, record number, name, date of birth, sex, blood group, allergies, emergency contact | Allergies as coded items |
+| `departments` | 3 | name, opening hours, managers | |
+| `doctors` | 3 | user, department, specialty, registration number, fee, slot length | Slot length default 15 minutes |
+| `schedules` | 3 | doctor, weekday, start, end | Weekly pattern for free slots |
+| `time_off` | 3 | doctor, from, to, reason, approved by | |
+| `appointments` | 4 | patient, doctor, start, end, status, type, booked by, reason, fee status | Exclusion constraint blocks double booking |
+| `visits` | 6 | appointment, vitals, notes, diagnosis codes | Structured fields plus JSON |
+| `prescription_items` | 6 | visit, medicine, dose, frequency, duration | One row per medicine |
+| `follow_ups` | 6 | visit, due date, status | |
+| `notifications` | 7 | user, channel, template, data, status, sent at | Every outgoing message |
+| `audit_log` | 2 | who, action, record type, record id, before, after, time, IP | Append-only |
+
+## 4.6 Hospital isolation (from Stage 1)
+
+Two independent locks, so one mistake cannot leak data:
+
+1. **EF Core global query filter** on every hospital-owned entity:
+   `WHERE hospital_id = <current hospital>`, added automatically to every query.
+2. **PostgreSQL row-level security** policies on the same tables, keyed on a
+   per-connection setting the API sets from the resolved hospital.
+
+Integration tests create two hospitals and must fail to read across them.
+
+## 4.7 Double booking (from Stage 4)
+
+An exclusion constraint on `appointments` (doctor id with `=`, time range with
+`&&`, only for active statuses) makes PostgreSQL itself refuse a second booking
+for the same doctor and time, even when two requests arrive at the same moment.
+The API turns that refusal into a `409 Conflict`.
+
+## 4.8 Local database access
+
+```bash
+docker compose exec db psql -U hms -d hms
+```
+
+Or connect any SQL client to `localhost:5432`, database `hms`, user `hms`,
+password `hms_local_dev` (local development only).

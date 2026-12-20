@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    API host: HTTP endpoints, middleware and dependency injection wiring.
+    The only project that knows about all the others.
+  -->
+  <PropertyGroup>
+    <UserSecretsId>hms-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Hms.Application\Hms.Application.csproj" />
+    <ProjectReference Include="..\Hms.Infrastructure\Hms.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Lets the integration tests start the real app in memory. -->
+    <InternalsVisibleTo Include="Hms.IntegrationTests" />
+  </ItemGroup>
+</Project>

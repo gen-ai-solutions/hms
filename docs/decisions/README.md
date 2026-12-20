@@ -1,0 +1,38 @@
+# Design decisions
+
+This folder answers "why is it built this way?". Each significant choice (a
+technology, a library, a pattern, a structure or a trade-off) gets one short
+**architecture decision record (ADR)**: the situation, the options considered,
+what was chosen, and what that means for us.
+
+How the choices work in practice is in the [technical documentation](../technical/README.md).
+
+## Rules
+
+- One decision per record, numbered in order (`NNNN-short-title.md`).
+- Records are not rewritten after they are accepted. When a decision changes,
+  add a new record and mark the old one **Superseded by ADR-NNNN**.
+- Every stage adds records for the decisions it makes ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+- Start from [the template](0000-template.md).
+
+## Index
+
+| # | Decision | Status | Stage |
+| --- | --- | --- | --- |
+| [0001](0001-record-decisions.md) | Record design decisions as ADRs in the repository | Accepted | 0 |
+| [0002](0002-single-repository.md) | Keep backend and frontend in one repository | Accepted | 0 |
+| [0003](0003-dotnet-10-lts.md) | C# on .NET 10 LTS with ASP.NET Core for the backend | Accepted | 0 |
+| [0004](0004-layered-architecture.md) | Layered architecture in a modular monolith | Accepted | 0 |
+| [0005](0005-minimal-apis.md) | Minimal APIs with feature endpoint modules | Accepted | 0 |
+| [0006](0006-postgresql-and-ef-core.md) | PostgreSQL 17 with EF Core, snake_case, no generic repository | Accepted | 0 |
+| [0007](0007-version-7-guid-ids.md) | Version 7 GUIDs for ids | Accepted | 0 |
+| [0008](0008-migrations-on-startup-for-development.md) | Apply migrations on startup only in development | Accepted | 0 |
+| [0009](0009-problem-details-errors.md) | Problem details (RFC 9457) for every API error | Accepted | 0 |
+| [0010](0010-health-probes.md) | Separate liveness and readiness health checks | Accepted | 0 |
+| [0011](0011-nextjs-app-router.md) | Next.js 16 App Router with Cache Components for the screens | Accepted | 0 |
+| [0012](0012-single-origin-via-rewrites.md) | One origin for the browser, API calls forwarded by the web app | Accepted | 0 |
+| [0013](0013-i18n-ready-from-day-one.md) | Build for Urdu and right-to-left from day one | Accepted | 0 |
+| [0014](0014-testing-strategy.md) | Testing strategy: real database in tests, Vitest, Playwright later | Accepted | 0 |
+| [0015](0015-docker-compose-and-github-actions.md) | Docker Compose locally and GitHub Actions for CI | Accepted | 0 |
+| [0016](0016-strict-builds-and-central-packages.md) | Strict builds and central package management | Accepted | 0 |
+| [0017](0017-docs-in-repository.md) | Documentation as Markdown in the repository, updated every stage | Accepted | 0 |

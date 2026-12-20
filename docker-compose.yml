@@ -1,0 +1,55 @@
+# Runs the whole system locally with one command:
+#   docker compose up --build
+# Web: http://localhost:3000   API: http://localhost:5080   Database: localhost:5432
+#
+# Values come from .env if present (copy .env.example), otherwise the defaults below.
+# These are local development credentials only; never reuse them anywhere else.
+name: hms
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hms}
+      POSTGRES_USER: ${POSTGRES_USER:-hms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hms_local_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - hms-db:/var/lib/postgresql/data
+    healthcheck:
+      # $$ escapes Compose interpolation; the shell inside the container expands these.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      # Development turns on the OpenAPI document and the Scalar reference at /scalar.
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Hms: Host=db;Port=5432;Database=${POSTGRES_DB:-hms};Username=${POSTGRES_USER:-hms};Password=${POSTGRES_PASSWORD:-hms_local_dev}
+      Database__ApplyMigrationsOnStartup: "true"
+    ports:
+      - "${API_PORT:-5080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: frontend
+      args:
+        API_BASE_URL: http://api:8080
+    environment:
+      API_BASE_URL: http://api:8080
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - api
+
+volumes:
+  hms-db:

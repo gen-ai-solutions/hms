@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="backend/src/Hms.Api/Hms.Api.csproj" />
+    <Project Path="backend/src/Hms.Application/Hms.Application.csproj" />
+    <Project Path="backend/src/Hms.Domain/Hms.Domain.csproj" />
+    <Project Path="backend/src/Hms.Infrastructure/Hms.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="backend/tests/Hms.IntegrationTests/Hms.IntegrationTests.csproj" />
+    <Project Path="backend/tests/Hms.UnitTests/Hms.UnitTests.csproj" />
+  </Folder>
+</Solution>
