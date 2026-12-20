@@ -3,7 +3,6 @@ using Hms.Api.Endpoints;
 using Hms.Application;
 using Hms.Application.SystemStatus;
 using Hms.Infrastructure;
-using Hms.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,5 +44,4 @@ if (app.Environment.IsDevelopment())
 app.MapHealthEndpoints();
 app.MapGroup("/api/v1").MapSystemEndpoints();
 
-await app.Services.ApplyMigrationsIfEnabledAsync();
 await app.RunAsync();

@@ -42,6 +42,8 @@ public static class DependencyInjection
             // Runs a trivial query; fails if PostgreSQL cannot be reached.
             .AddDbContextCheck<HmsDbContext>("database", tags: [ReadinessTag]);
 
+        services.AddHostedService<DatabaseMigrationHostedService>();
+
         return services;
     }
 }
