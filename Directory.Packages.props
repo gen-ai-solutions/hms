@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Central package management: every NuGet version is set once, here.
+    Projects reference packages without a Version attribute.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+  </ItemGroup>
+</Project>
