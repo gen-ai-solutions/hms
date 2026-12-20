@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Domain layer: the hospital's business concepts and rules.
+    It depends on nothing else in the solution and on no framework packages,
+    so business rules can be tested and reasoned about on their own.
+  -->
+</Project>

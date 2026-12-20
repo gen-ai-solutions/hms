@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Application layer: use cases (what the system does for each role).
+    Depends on Domain only. Talks to the database, clock and other outside
+    services through interfaces that Infrastructure implements.
+    It deliberately does not reference ASP.NET Core, so use cases do not
+    depend on HTTP.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\Hms.Domain\Hms.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>
