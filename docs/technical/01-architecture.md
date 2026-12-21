@@ -33,7 +33,8 @@ Later stages add, without changing this shape: a message outbox in the same
 PostgreSQL with a dispatcher inside the API, and email and text channels behind
 adapters (Stage 7, [chapter 15](15-reminders-and-messages.md)); Mailpit catches
 email locally; reports are computed on request from appointments (Stage 8,
-[chapter 16](16-dashboards-and-reports.md)); AI features are called from the API (after Stage 6).
+[chapter 16](16-dashboards-and-reports.md)); two-step login, rate limits and
+security headers (Stage 9, [chapter 17](17-security-hardening.md)); AI features are called from the API (after Stage 6).
 
 Decisions: [ADR-0002 single repository](../decisions/0002-single-repository.md),
 [ADR-0003 .NET 10](../decisions/0003-dotnet-10-lts.md),

@@ -144,6 +144,18 @@ Karachi, when there are none left.
 | Frontend (Vitest) | `formatPercent` |
 | Browser (Playwright) | A paid walk-in on today's view and the period report; CSV download; a backwards period explained; the platform dashboard (desktop and phone) |
 
+## 7.2.9 Tests added in Stage 9
+
+| Area | Tests |
+| --- | --- |
+| Two-step login (integration) | `TwoStepLoginTests`: 7 tests (chapter 17.5), with codes from the test authenticator `Totp` |
+| Limits and headers (integration) | `RateLimitTests`: limits, `Retry-After`, trusted and untrusted `X-Forwarded-For`, unattributed traffic, health checks, headers. A startup filter sets each request's address, because the in-memory test server has no network |
+| Browser (Playwright) | `two-step.spec.ts`, with `e2e/totp.ts` (desktop and phone) |
+| Restore drill (manual) | `ops/backup/backup.sh` and `restore.sh` against the local database, counts compared (chapter 18.2) |
+
+Integration tests run with `RateLimiting:Enabled=false`; only `RateLimitTests`
+turns limits on, in its own copy of the API.
+
 `HmsApiFactory.Messages` (`CapturedMessages`) replaces the email and SMS senders
 and can be told to fail for a recipient; the dispatcher loop is off in tests, which
 call `INotificationDispatcher.DispatchDueAsync(asOf)` with the time they need.

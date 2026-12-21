@@ -412,6 +412,23 @@ Explained in [chapter 16](16-dashboards-and-reports.md). No new entity or table.
 | Application | `Reports/PlatformReportService` | Plan usage per hospital, by aggregate queries in system scope; the 80% "near limits" rule |
 | Api | `Endpoints/HospitalReportEndpoints`, `PlatformEndpoints` (`/reports/overview`) | The report endpoints; the CSV is returned as a file with a UTF-8 byte order mark |
 
+## 2.6.8 Classes added in Stage 9
+
+Explained in [chapter 17](17-security-hardening.md).
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Api | `Auth/AuthService` (two-step methods), `Auth/AuthEndpoints`, `Auth/AuthModels` (`TwoStepChallenge`, `LoginResult`, …) | Two-step login, the same in the platform and in hospitals |
+| Api | `Security/RateLimits`, `RateLimitOptions` | Rate limit policies and the client address rule |
+| Api | `Security/ForwardedHeaders` | Which proxies may name the client |
+| Api | `Security/SecurityHeaders` | Headers on every answer |
+| Application | `StaffService.ResetTwoStepAsync` | Management turns off a colleague's two-step login |
+| Domain | `AuditAction.TwoStepEnabled`, `TwoStepDisabled`, `RecoveryCodesRenewed` | New audit actions |
+
+The middleware order in `Program.cs` is now: forwarded headers, security headers,
+HSTS (outside Development), exception handler, routing, authentication, tenant
+resolution, authorization, rate limiter.
+
 ## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):

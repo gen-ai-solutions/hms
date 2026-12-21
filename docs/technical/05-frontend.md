@@ -127,6 +127,18 @@ each bar sits beside its number and is hidden from screen readers.
 `formatPercent` shows 0 to 1 rates as whole percentages and missing rates as a
 dash ([chapter 16](16-dashboards-and-reports.md)).
 
+## 5.2.9 Screens (Stage 9)
+
+The login form (`components/auth/LoginForm.tsx`) handles both steps;
+`lib/login-flow.ts` holds the shared logic for the platform and hospitals.
+`/{hospital}/account/two-step` and `/platform/account/two-step` set up two-step
+login (`components/auth/TwoStepPage.tsx`, `TwoStepSettings.tsx`, actions in
+`app/two-step-actions.ts`). The QR code is drawn on the Next.js server with the
+`qrcode` package, so the key never leaves for a QR service. Staff pages show who
+uses two-step login and let management turn it off. `next.config.ts` sends the
+security headers and content security policy on every page; `apiFetch` passes the
+browser's address to the API only when `TRUST_PROXY=true` ([chapter 17](17-security-hardening.md)).
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser

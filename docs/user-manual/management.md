@@ -191,6 +191,17 @@ Reports never show diagnoses, prescriptions or clinical notes: they are built
 from appointments only. A dash means there is nothing to measure yet (for
 example no one has been seen), which is different from zero.
 
-## Coming in Stage 9: security
+## Two-step login and security (Stage 9)
 
-- Two-step login for your account.
+- Turn on two-step login for your own account (see [Getting started](getting-started.md#two-step-login-everyone)).
+  It is strongly recommended for every management account.
+- **Staff** shows a **Two-step** badge for everyone who uses it.
+- Someone who lost their phone and their recovery codes: open them under **Staff**
+  and choose **Turn off two-step**. They are logged out everywhere, can log in with
+  their password, and should set it up again on their new phone. Check it is really
+  them (in person or by a call to the number you know) before you do this. You
+  cannot turn it off this way for your own account; use your own recovery codes, or
+  ask another management account.
+- The **audit log** records when two-step login is turned on, turned off (by whom)
+  and when recovery codes are renewed, and each login says whether a recovery code
+  was used.

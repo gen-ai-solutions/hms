@@ -182,6 +182,24 @@ public sealed class TwoStepLoginTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_patient_who_lost_their_phone_gets_a_new_password_at_the_desk_and_two_step_goes_off()
+    {
+        using var world = await HospitalWorld.CreateAsync(api);
+        var (patient, phone, _) = await world.RegisterPatientAsync("Two Step Patient");
+        var key = (await (await patient.PostJsonAsync($"{world.Base}/auth/two-step/setup")).JsonAsync()).GetProperty("sharedKey").GetString()!;
+        Assert.Equal(HttpStatusCode.OK, (await patient.PostJsonAsync($"{world.Base}/auth/two-step/enable", new { code = Totp.Now(key) })).StatusCode);
+        var patientId = await world.MyPatientIdAsync(patient);
+
+        var reset = await (await world.Management.PostJsonAsync($"{world.Base}/desk/patients/{patientId}/reset-password")).JsonAsync();
+        var temporary = reset.GetProperty("temporaryPassword").GetString()!;
+        var login = await (await world.LoginAsync(world.NewClient(), phone, temporary)).JsonAsync();
+        Assert.False(login.TryGetProperty("twoStepRequired", out _));
+        Assert.False(login.GetProperty("twoStepEnabled").GetBoolean());
+        var log = await (await world.Management.GetAsync($"{world.Base}/audit?action=TwoStepDisabled")).JsonAsync();
+        Assert.Contains("desk", Assert.Single(log.GetProperty("items").EnumerateArray()).GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_platform_owner_has_the_same_settings()
     {
         using var owner = await api.PlatformOwnerAsync();
