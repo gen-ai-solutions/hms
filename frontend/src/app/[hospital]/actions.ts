@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { apiFetch, clearSession } from "@/lib/api/server";
 import { ApiError, problemToFormState, type FormState } from "@/lib/api/problem";
 import type { Me, PatientProfile, StaffSummary, StaffWithTemporaryPassword } from "@/lib/api/types";
-import { bool, raw, text } from "@/lib/forms";
+import { raw, text } from "@/lib/forms";
+import { patientProfileBody } from "@/lib/patient-form";
 import { homeFor } from "@/lib/session";
 
 /**
@@ -121,48 +122,9 @@ export async function addFamilyMember(slug: string, _: FormState, form: FormData
   redirect(`/${slug}/records/${(created as PatientProfile).id}?added=1`);
 }
 
-/** Reads the allergy checkboxes: `allergy:<code>` ticked, with `severity:<code>` beside it. */
-function readAllergies(form: FormData) {
-  const allergies: { code: string; severity: string; description?: string | null }[] = [];
-  for (const [key, value] of form.entries()) {
-    if (!key.startsWith("allergy:") || value !== "on") continue;
-    const code = key.slice("allergy:".length);
-    allergies.push({ code, severity: text(form, `severity:${code}`) ?? "Unknown" });
-  }
-  const other = text(form, "otherAllergy");
-  if (other) {
-    for (const description of other.split(/[,\n]/).map((s) => s.trim()).filter(Boolean)) {
-      allergies.push({ code: "other", severity: "Unknown", description });
-    }
-  }
-  return allergies;
-}
-
 export async function updateMyPatient(slug: string, id: string, _: FormState, form: FormData): Promise<FormState> {
-  const contactName = text(form, "contactName");
-  const contactPhone = text(form, "contactPhone");
-  const nationalId = bool(form, "removeNationalId") ? "" : text(form, "nationalId");
   const state = await attempt(async () => {
-    await apiFetch(`${base(slug)}/me/patients/${id}`, {
-      method: "PUT",
-      session: area(slug),
-      body: {
-        fullName: text(form, "fullName") ?? "",
-        phone: text(form, "phone") ?? "",
-        email: text(form, "email"),
-        dateOfBirth: text(form, "dateOfBirth"),
-        sex: text(form, "sex"),
-        bloodGroup: text(form, "bloodGroup"),
-        allergies: readAllergies(form),
-        noKnownAllergies: bool(form, "noKnownAllergies"),
-        emergencyContact:
-          contactName || contactPhone
-            ? { name: contactName ?? "", relationship: text(form, "contactRelationship") ?? "", phone: contactPhone ?? "" }
-            : null,
-        nationalId,
-        receiveReminders: bool(form, "receiveReminders"),
-      },
-    });
+    await apiFetch(`${base(slug)}/me/patients/${id}`, { method: "PUT", session: area(slug), body: patientProfileBody(form) });
   });
   revalidatePath(`/${slug}/records`);
   revalidatePath(`/${slug}/records/${id}`);
