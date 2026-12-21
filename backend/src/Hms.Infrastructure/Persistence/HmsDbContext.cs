@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Hms.Application.Abstractions;
 using Hms.Application.Accounts;
 using Hms.Application.Identity;
+using Hms.Domain.Appointments;
 using Hms.Domain.Audit;
 using Hms.Domain.Common;
 using Hms.Domain.Doctors;
@@ -53,6 +54,8 @@ public sealed class HmsDbContext(DbContextOptions<HmsDbContext> options, ITenant
     public DbSet<TimeOff> TimeOffs => Set<TimeOff>();
 
     public DbSet<Patient> Patients => Set<Patient>();
+
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 

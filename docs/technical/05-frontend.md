@@ -79,6 +79,15 @@ wraps any server-action form (message, submit button, field errors through a
 render function). `HoursEditor` edits weekly periods and posts them as JSON;
 `lib/hours.ts` reads them back safely.
 
+## 5.2.4 Screens (Stage 4)
+
+Listed in [chapter 12, section 12.8](12-booking.md#128-screens). Server actions
+are in `app/[hospital]/booking-actions.ts`; `lib/patient-form.ts` reads the
+patient details form for both the patient's own screens and the desk.
+`SlotPicker` is a radio group grouped by day. Forms that pass render functions
+to `ActionForm` live in client components (`BookingForms.tsx`), because a
+Server Component cannot pass a function to a client component.
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser

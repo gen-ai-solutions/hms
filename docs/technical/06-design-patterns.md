@@ -185,6 +185,26 @@ concurrent callers.
 Requests accept phone numbers and CNICs in any common spelling; the domain turns
 them into one canonical form before anything is stored or compared.
 
+### Pure domain function for free slots (Stage 4)
+
+`SlotCalculator.FreeSlots` takes plain values (schedule, slot length, dates,
+zone, holidays, busy spans, earliest start) and returns slots, with no database
+or clock access. The same function shows slots and checks a chosen time, so the
+two cannot disagree. See [ADR-0032](../decisions/0032-free-slots-as-a-pure-function.md).
+
+### Database constraint as the last word on races (Stage 4)
+
+The application checks a slot first for a clear message, but correctness under
+concurrency comes from PostgreSQL exclusion constraints. The error handler turns
+the database's refusal into a `409` with a specific code. See
+[ADR-0031](../decisions/0031-exclusion-constraints-against-double-booking.md).
+
+### Transition table for status (Stage 4)
+
+`AppointmentTransitions` lists every allowed status change in one dictionary.
+Domain methods (`Cancel`, `Move`) consult it, so every screen and rule agrees on
+what can happen next.
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense
@@ -247,8 +267,6 @@ them into one canonical form before anything is stored or compared.
 | --- | --- | --- |
 | Role- and relationship-based authorization policies | 2 | "A doctor sees a patient only if booked with them"; checked on the server |
 | Audit trail via EF Core interceptor (append-only table) | 2 | Every create, change and view of a patient record is logged |
-| Specification of free slots (pure function) | 3 | Schedules + time off + bookings → free slots, unit-tested in isolation |
-| Database exclusion constraint + optimistic handling | 4 | Two bookings for one slot at once: only one succeeds |
-| State machine for appointment status | 5 | Only allowed transitions (Booked → Checked in → In consultation → Completed; Cancelled, No-show) |
+| State machine for appointment status | 5 | The Stage 4 transition table is used by check-in, the queue and no-shows |
 | Adapter / strategy for message channels | 7 | Email first; WhatsApp and SMS later as new adapters, booking code unchanged |
 | Background jobs (Hangfire) | 7 | Reminders and follow-ups on time |

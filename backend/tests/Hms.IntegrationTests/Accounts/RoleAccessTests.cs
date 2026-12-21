@@ -56,5 +56,7 @@ public sealed class RoleAccessTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.OK, (await anonymous.GetAsync(world.Base)).StatusCode);
         var allergens = await (await anonymous.GetAsync($"{world.Base}/allergens")).JsonAsync();
         Assert.Contains(allergens.EnumerateArray(), a => a.GetProperty("code").GetString() == "penicillins");
+        var rules = await (await anonymous.GetAsync($"{world.Base}/booking-rules")).JsonAsync();
+        Assert.Equal(120, rules.GetProperty("cancellationCutoffMinutes").GetInt32());
     }
 }

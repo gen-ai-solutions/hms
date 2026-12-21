@@ -349,6 +349,21 @@ Explained in [chapter 11](11-hospital-setup.md).
 | Infrastructure | `Persistence/Configurations/SetupConfiguration.cs` | Mappings, jsonb weekly hours with value comparers, concurrency tokens |
 | Api | `Endpoints/HospitalSetupEndpoints` | All Stage 3 endpoints |
 
+## 2.6.3 Classes added in Stage 4
+
+Explained in [chapter 12](12-booking.md).
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Domain | `Appointments/Appointment`, `AppointmentStatus`, `AppointmentSource`, `FeeStatus`, `AppointmentTransitions` | An appointment, its allowed status changes and its own rules |
+| Domain | `Scheduling/SlotCalculator`, `Slot`, `Busy` | Free slots as a pure function |
+| Application | `Booking/BookingEngine` | Inputs for the calculator, checking a chosen time, the plan's monthly limit, screen models |
+| Application | `Booking/PatientBookingService` | Online booking, moving and cancelling for a patient and their family |
+| Application | `Booking/DeskService` | The front desk: day list, needs attention, patient search and registration, online access, password reset, booking |
+| Application | `Booking/BookingModels` | Requests and answers |
+| Infrastructure | `Persistence/Configurations/AppointmentConfiguration` | Mapping and indexes; the migration adds the exclusion constraints |
+| Api | `Endpoints/HospitalBookingEndpoints` | All Stage 4 endpoints; `Errors/AppExceptionHandler` maps database refusals to `409` |
+
 ## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):

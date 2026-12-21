@@ -11,7 +11,16 @@ const t = getMessages();
 /** What each role sees in the top bar. Pages and the API check roles again. */
 function navFor(slug: string, role: UserRole) {
   const items = [{ href: `/${slug}/home`, label: t.nav.home }];
-  if (role === "Patient") items.push({ href: `/${slug}/records`, label: t.nav.records });
+  if (role === "Patient") {
+    items.push(
+      { href: `/${slug}/book`, label: t.booking.navBook },
+      { href: `/${slug}/appointments`, label: t.booking.navAppointments },
+      { href: `/${slug}/records`, label: t.nav.records },
+    );
+  }
+  if (role === "Manager" || role === "Management") {
+    items.push({ href: `/${slug}/desk`, label: t.booking.navDesk }, { href: `/${slug}/desk/patients`, label: t.booking.navPatients });
+  }
   if (role === "Management") {
     items.push(
       { href: `/${slug}/setup`, label: t.setup.navSetup },

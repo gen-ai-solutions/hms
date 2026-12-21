@@ -59,3 +59,41 @@ export async function hospitalWithManagement(browser: import("@playwright/test")
   await firstLogin(management, slug, phone, temporary);
   return management;
 }
+
+/** Management adds a department and a doctor with a session every day (00:00-23:45), so slots always exist. */
+export async function bookableDoctor(management: Page, slug: string, name: string) {
+  await management.goto(`/${slug}/departments/new`);
+  await management.getByLabel("Name", { exact: true }).fill(`Clinic ${Math.floor(Math.random() * 100000)}`);
+  await management.getByRole("button", { name: "Add department" }).click();
+  await expect(management.getByRole("button", { name: "Close department" })).toBeVisible();
+  await management.goto(`/${slug}/doctors/new`);
+  await management.getByLabel("Name", { exact: true }).fill(name);
+  await management.getByLabel("Phone number").fill(uniquePhone());
+  await management.getByLabel("Specialty").fill("General practice");
+  await management.getByLabel("PMDC registration number").fill(`${Math.floor(Math.random() * 90000) + 10000}-P`);
+  await management.getByLabel("Consultation fee (PKR)").fill("1500");
+  await management.getByRole("button", { name: "Add doctor" }).click();
+  await expect(management.getByText("Doctor added.")).toBeVisible();
+  await management.getByRole("link", { name: "Weekly schedule" }).click();
+  for (let i = 0; i < 7; i++) await management.getByRole("button", { name: "Add a period" }).click();
+  const rows = management.getByTestId("hours-row");
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  for (let i = 0; i < 7; i++) {
+    await rows.nth(i).getByLabel("Day").selectOption(days[i]);
+    await rows.nth(i).getByLabel("From").fill("00:00");
+    await rows.nth(i).getByLabel("To", { exact: true }).fill("23:45");
+  }
+  await management.getByRole("button", { name: "Save schedule" }).click();
+  await expect(management.getByText("Schedule saved.")).toBeVisible();
+}
+
+export async function registerPatient(page: Page, slug: string, name: string) {
+  await page.goto(`/${slug}/register`);
+  await page.getByLabel("Full name").fill(name);
+  await page.getByLabel("Phone number").fill(uniquePhone());
+  await page.getByLabel("Date of birth").fill("1990-04-01");
+  await page.getByLabel("Sex").selectOption("Female");
+  await page.getByLabel("Choose a password").fill(GOOD_PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: `Welcome, ${name}` })).toBeVisible();
+}

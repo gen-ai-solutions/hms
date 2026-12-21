@@ -4,7 +4,7 @@ How HMS is built and how each part works. For *why* each choice was made, see
 the [design decisions](../decisions/README.md); this document links to the
 relevant record wherever a choice is mentioned.
 
-**Covers up to:** Stage 3 (hospital setup).
+**Covers up to:** Stage 4 (booking).
 
 | # | Chapter | What it explains |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ relevant record wherever a choice is mentioned.
 | 9 | [Hospitals, isolation, identity and sessions](09-tenancy-identity-and-sessions.md) | Tenants, how a request's hospital is chosen, both isolation locks, logins, passwords and sessions |
 | 10 | [Accounts, patient records and the audit log](10-accounts-patients-and-audit.md) | Sign-up, staff accounts and their rules, password reset, family members, allergies, encrypted CNIC, role policies, the append-only audit log |
 | 11 | [Hospital setup](11-hospital-setup.md) | Opening hours, settings, holidays, departments and their managers, doctor profiles, weekly schedules, time off |
+| 12 | [Booking](12-booking.md) | Appointment statuses, free slots, booking rules, no double booking, moving and cancelling, the front desk |
 
 ## Glossary
 

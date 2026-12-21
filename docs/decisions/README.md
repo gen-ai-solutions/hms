@@ -49,3 +49,6 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0028](0028-weekly-hours-as-local-times.md) | Weekly hours are local wall-clock times, stored as JSON on their owner | Accepted | 3 |
 | [0029](0029-managers-run-assigned-departments.md) | Managers run only the departments assigned to them | Accepted | 3 |
 | [0030](0030-time-off-as-instants.md) | Time off is stored as real instants, with the local days kept for display | Accepted | 3 |
+| [0031](0031-exclusion-constraints-against-double-booking.md) | The database refuses double booking with exclusion constraints | Accepted | 4 |
+| [0032](0032-free-slots-as-a-pure-function.md) | Free slots come from a pure function, and only approved time off blocks them | Accepted | 4 |
+| [0033](0033-desk-and-online-booking-rules.md) | The front desk books with wider rules than patients online | Accepted | 4 |

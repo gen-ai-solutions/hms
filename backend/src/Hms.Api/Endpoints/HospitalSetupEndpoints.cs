@@ -11,6 +11,11 @@ internal static class HospitalSetupEndpoints
     public static RouteGroupBuilder MapHospitalSetupEndpoints(this RouteGroupBuilder hospital)
     {
         MapPublic(hospital.MapGroup("/doctors").WithTags("Hospital: public").AllowAnonymous());
+        hospital.MapGet("/booking-rules", (IHospitalSetupService service, CancellationToken ct) => service.GetSettingsAsync(ct))
+            .AllowAnonymous()
+            .WithTags("Hospital: public")
+            .WithName("GetBookingRules")
+            .WithSummary("Opening hours, cancellation cut-off, booking window and minimum notice, for patients");
         MapSettings(hospital.MapGroup("/admin").WithTags("Hospital: setup"));
         MapDepartments(hospital.MapGroup("/admin/departments").WithTags("Hospital: setup"));
         MapDoctors(hospital.MapGroup("/admin/doctors").WithTags("Hospital: doctors"));

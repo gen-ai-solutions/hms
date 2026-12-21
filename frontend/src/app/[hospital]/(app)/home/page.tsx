@@ -27,7 +27,16 @@ export default async function HospitalHome({ params, searchParams }: PageProps<"
         {passwordChanged && <Alert tone="good">{t.account.passwordChanged}</Alert>}
         <Card>
           <div className="flex flex-wrap gap-3">
-            {user.role === "Patient" && <ButtonLink href={`/${slug}/records`}>{t.home.myRecords}</ButtonLink>}
+            {user.role === "Patient" && (
+              <>
+                <ButtonLink href={`/${slug}/book`}>{t.booking.bookTitle}</ButtonLink>
+                <ButtonLink href={`/${slug}/appointments`} variant="secondary">{t.booking.appointmentsTitle}</ButtonLink>
+                <ButtonLink href={`/${slug}/records`} variant="secondary">{t.home.myRecords}</ButtonLink>
+              </>
+            )}
+            {(user.role === "Manager" || user.role === "Management") && (
+              <ButtonLink href={`/${slug}/desk`} variant={user.role === "Manager" ? "primary" : "secondary"}>{t.booking.deskTitle}</ButtonLink>
+            )}
             {user.role === "Management" && (
               <>
                 <ButtonLink href={`/${slug}/staff`}>{t.home.manageStaff}</ButtonLink>

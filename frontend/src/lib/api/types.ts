@@ -78,6 +78,7 @@ export type PatientProfile = {
   emergencyContact: { name: string; relationship: string; phone: string } | null;
   nationalIdMasked: string | null;
   receiveReminders: boolean;
+  hasLogin: boolean;
 };
 
 export type StaffRole = "Management" | "Manager" | "Doctor";
@@ -187,3 +188,34 @@ export type TimeOff = {
 };
 
 export type CreatedDoctor = { doctor: DoctorAdmin; temporaryPassword: string | null };
+
+export type Slot = { startsAt: string; endsAt: string; localDate: string; localTime: string };
+export type DoctorSlots = { doctorId: string; doctorName: string; slotMinutes: number; fee: number; days: { date: string; slots: Slot[] }[] };
+
+export type AppointmentStatus = "Booked" | "CheckedIn" | "InConsultation" | "Completed" | "Cancelled" | "NoShow";
+export type AppointmentSource = "Online" | "Desk" | "WalkIn";
+export type FeeStatus = "Unpaid" | "Paid" | "Waived";
+
+export type PatientRef = { id: string; fullName: string; medicalRecordNumber: string; phone: string };
+
+export type Appointment = {
+  id: string;
+  patient: PatientRef;
+  doctor: { id: string; fullName: string; departmentName: string };
+  startsAt: string;
+  endsAt: string;
+  localDate: string;
+  localTime: string;
+  status: AppointmentStatus;
+  source: AppointmentSource;
+  reason: string | null;
+  fee: number;
+  feeStatus: FeeStatus;
+  patientCanChange: boolean;
+  cancellationReason: string | null;
+  rescheduleCount: number;
+};
+
+export type AttentionItem = { appointment: Appointment; problem: string };
+
+export type PatientPasswordReset = { temporaryPassword: string };

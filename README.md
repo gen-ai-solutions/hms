@@ -13,8 +13,8 @@ The system is built in small stages, each reviewed as one pull request.
 | 0. Project setup | Repository, .NET API and Next.js shells, database, one-command start, CI, docs | Done |
 | 1. Platform and hospitals | Platform owner login, hospitals, hospital isolation | Done |
 | 2. Accounts and logins | Sign-up, staff accounts, roles, password reset, patient and family records, audit log | Done |
-| 3. Hospital setup | Hours, holidays, departments and managers, doctors, schedules, time off, fees | **Done in this branch** |
-| 4. Booking | Find a doctor, free slots, book, cancel, reschedule | Planned |
+| 3. Hospital setup | Hours, holidays, departments and managers, doctors, schedules, time off, fees | Done |
+| 4. Booking | Find a doctor, free slots, book, cancel, reschedule, front desk, no double booking | **Done in this branch** |
 | 5. The clinic day | Check-in, token queue, visits, walk-ins, no-shows | Planned |
 | 6. Visit record | Vitals, notes, diagnosis, prescription, follow-up | Planned |
 | 7. Reminders and messages | Email confirmations and reminders | Planned |

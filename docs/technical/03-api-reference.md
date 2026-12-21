@@ -98,6 +98,22 @@ Status codes used:
 | `GET` | `/api/v1/h/{hospital}/me/doctor/time-off` | My time off | Doctor |
 | `POST` | `/api/v1/h/{hospital}/me/doctor/time-off` | Request time off | Doctor |
 | `POST` | `/api/v1/h/{hospital}/me/doctor/time-off/{id}/cancel` | Cancel my time off | Doctor |
+| `GET` | `/api/v1/h/{hospital}/booking-rules` | Cut-off, booking window, minimum notice, opening hours | Public |
+| `GET` | `/api/v1/h/{hospital}/doctors/{id}/slots` | Free slots (`from`, `days` up to 14), online rules | Public |
+| `GET` | `/api/v1/h/{hospital}/me/appointments` | My and my family's appointments (`scope=past` for past) | Patient |
+| `POST` | `/api/v1/h/{hospital}/me/appointments` | Book | Patient |
+| `POST` | `/api/v1/h/{hospital}/me/appointments/{id}/cancel`, `/reschedule` | Cancel, move (before the cut-off) | Patient |
+| `GET` | `/api/v1/h/{hospital}/desk/appointments` | Day list (`date`, `doctorId`, `departmentId`, `status`) | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/appointments` | Book for a patient | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/appointments/{id}/cancel`, `/reschedule` | Cancel (reason required), move | Desk |
+| `GET` | `/api/v1/h/{hospital}/desk/attention` | Booked appointments affected by time off, holidays or a doctor who stopped | Desk |
+| `GET` | `/api/v1/h/{hospital}/desk/doctors/{id}/slots` | Free slots with desk rules | Desk |
+| `GET` | `/api/v1/h/{hospital}/desk/patients` | Search (`search`: name, phone, MRN; at least 3 characters) | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/patients` | Register a patient without an account | Desk |
+| `GET`, `PUT` | `/api/v1/h/{hospital}/desk/patients/{id}` | Read (logged as a view), update | Desk |
+| `GET` | `/api/v1/h/{hospital}/desk/patients/{id}/appointments` | The patient's appointments | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/patients/{id}/online-access` | Create a login for a desk-registered record (temporary password) | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/patients/{id}/reset-password` | New temporary password, in person | Desk |
 | `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
 | `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
@@ -428,14 +444,71 @@ Errors: `400` on `endDate`, `endTime` or `startTime`; `409 time_off_overlaps`;
 `422 time_off_already_decided`, `time_off_closed`, `time_off_past`;
 `403 not_your_department`; `422 no_doctor_profile`.
 
-## 3.11 Planned endpoints
+## 3.11 Booking (Stage 4)
+
+Explained in [chapter 12](12-booking.md). "Desk" means managers and management.
+
+### Free slots
+
+`GET /doctors/{id}/slots?from=2027-01-04&days=7` (public, online rules) and
+`GET /desk/doctors/{id}/slots` (desk rules):
+
+```json
+{ "doctorId": "…", "doctorName": "Dr Ayesha Malik", "slotMinutes": 15, "fee": 2000,
+  "days": [ { "date": "2027-01-04", "slots": [
+    { "startsAt": "2027-01-04T04:00:00+00:00", "endsAt": "2027-01-04T04:15:00+00:00",
+      "localDate": "2027-01-04", "localTime": "09:00" } ] } ] }
+```
+
+Every day in the range is listed, empty when there is nothing free. `422
+doctor_not_bookable` if the doctor is not taking bookings.
+
+### Booking
+
+`POST /me/appointments` and `POST /desk/appointments` take
+`{ "patientId": "…", "doctorId": "…", "startsAt": "2027-01-04T04:00:00+00:00", "reason": "Chest pain" }`
+and answer `201` with an appointment:
+
+```json
+{ "id": "…", "patient": { "id": "…", "fullName": "Sana Khan", "medicalRecordNumber": "MRN-000001", "phone": "+923001234567" },
+  "doctor": { "id": "…", "fullName": "Dr Ayesha Malik", "departmentName": "Cardiology" },
+  "startsAt": "…", "endsAt": "…", "localDate": "2027-01-04", "localTime": "09:00",
+  "status": "Booked", "source": "Online", "reason": "Chest pain", "fee": 2000, "feeStatus": "Unpaid",
+  "patientCanChange": true, "cancellationReason": null, "rescheduleCount": 0 }
+```
+
+A patient may book only their own record or a family member's (`404` otherwise).
+Errors: `422 slot_in_past`, `outside_booking_window`, `too_short_notice`,
+`too_many_upcoming`, `monthly_limit_reached`, `doctor_not_bookable`;
+`409 slot_not_available`, `slot_taken`, `patient_busy`, `already_booked_that_day`,
+`concurrent_update`.
+
+### Moving and cancelling
+
+`POST …/{id}/reschedule` takes `{ "startsAt": "…" }`; `POST …/{id}/cancel` takes
+`{ "reason": "…" }` (required at the desk). Extra errors: `422 too_late_to_change`
+(patients after the cut-off), `cannot_reschedule`, `same_time`,
+`invalid_status_change`; `400` on `reason` at the desk.
+
+### Desk patients
+
+`POST /desk/patients` takes `{ "fullName", "phone", "dateOfBirth", "sex", "email" }`
+and answers `201` with the patient profile (which has `hasLogin`). `409
+patient_exists` for the same name, phone and date of birth. `online-access` and
+`reset-password` answer `{ "temporaryPassword": "…" }`; errors `409
+patient_has_login`, `409 phone_registered`, `422 no_patient_account`.
+
+### Needs attention
+
+`GET /desk/attention` answers `[{ "appointment": {…}, "problem": "The doctor is on approved time off." }]`.
+
+## 3.12 Planned endpoints
 
 Listed so reviewers can see where each stage will add to the API. Each is
 documented here in full when it lands.
 
 | Stage | Area | Examples |
 | --- | --- | --- |
-| 4 | Booking | doctor search, free slots, book, cancel, reschedule |
 | 5 | Clinic day | check-in, queue, start and finish visit, walk-ins, no-shows |
 | 6 | Visit record | vitals, notes, diagnosis, prescription, follow-up |
 | 8 | Reports | manager, management and platform dashboards |

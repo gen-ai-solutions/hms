@@ -65,7 +65,7 @@ How migrations are applied:
 | Local `dotnet run`, Docker Compose, integration tests | Automatically on start (`Database:ApplyMigrationsOnStartup = true`) |
 | Hosted environments (Stage 9) | A separate deployment step (migration bundle or idempotent script) before new API instances start |
 
-## 4.4 Current schema (Stage 3)
+## 4.4 Current schema (Stage 4)
 
 | Table | Purpose | Hospital-owned | Row-level security |
 | --- | --- | --- | --- |
@@ -83,6 +83,7 @@ How migrations are applied:
 | `department_managers` | Which managers run which departments; key `(department_id, user_id)` | yes | forced |
 | `doctors` | Doctor profiles: unique `user_id`, `department_id`, specialty, qualifications, `registration_number` (unique per hospital), `consultation_fee` numeric(10,0), `slot_minutes`, `is_accepting_bookings`, bio, `schedule` jsonb, `xmin` | yes | forced |
 | `time_off` | Doctor time off: `starts_at`, `ends_at` (UTC, end exclusive), `start_date`, `end_date`, `all_day`, reason, `status`, requested and decided by and when, note; index `(doctor_id, starts_at)` | yes | forced |
+| `appointments` | Patient, doctor, department, `starts_at`, `ends_at` (UTC, end exclusive), `local_date`, `status`, `source`, `reason`, `fee` numeric(10,0), `fee_status`, booked by and at, cancelled by and at, `cancellation_reason`, `reschedule_count`, `xmin`; indexes `(hospital_id, local_date)`, `(doctor_id, starts_at)`, `(patient_id, starts_at)`; exclusion constraints `ex_appointments_doctor_time` and `ex_appointments_patient_time` | yes | forced |
 | `hospital_counters` | Per-hospital running numbers: `(hospital_id, name)` key, `value` | yes | forced |
 | `audit_log` | Identity column id, hospital (null for platform actions), time, user id, name and role at the time, action, record type and id, `details` (jsonb), IP, trace id. No foreign keys, so entries outlive what they describe | yes | forced (platform rows in the platform scope); append-only trigger |
 
@@ -92,7 +93,8 @@ Migrations: `InitialCreate` (empty baseline, Stage 0),
 trigger `audit_log_is_append_only()` and revoking `UPDATE`, `DELETE` and
 `TRUNCATE` on `audit_log` from `hms_app`), `AddHospitalSetup` (Stage 3: settings,
 holidays, department managers, doctors, time off, department hours, all with
-row-level security).
+row-level security), `AddAppointments` (Stage 4: the `btree_gist` extension,
+appointments, its row-level security and two exclusion constraints).
 
 Roles: the API connects as `hms_app` (no superuser, no `BYPASSRLS`); migrations
 run as the owner. See [chapter 9](09-tenancy-identity-and-sessions.md#94-second-lock-postgresql-row-level-security).
@@ -104,7 +106,6 @@ constraints, indexes) in the stage that creates it.
 
 | Table | Stage | Main fields | Notes |
 | --- | --- | --- | --- |
-| `appointments` | 4 | patient, doctor, start, end, status, type, booked by, reason, fee status | Exclusion constraint blocks double booking |
 | `visits` | 6 | appointment, vitals, notes, diagnosis codes | Structured fields plus JSON |
 | `prescription_items` | 6 | visit, medicine, dose, frequency, duration | One row per medicine |
 | `follow_ups` | 6 | visit, due date, status | |
@@ -116,12 +117,21 @@ Two independent locks (EF Core query filter, PostgreSQL row-level security),
 explained in [chapter 9](09-tenancy-identity-and-sessions.md). Every migration
 that creates a hospital-owned table must call `EnableHospitalIsolation`.
 
-## 4.7 Double booking (from Stage 4)
+## 4.7 Double booking (Stage 4)
 
-An exclusion constraint on `appointments` (doctor id with `=`, time range with
-`&&`, only for active statuses) makes PostgreSQL itself refuse a second booking
-for the same doctor and time, even when two requests arrive at the same moment.
-The API turns that refusal into a `409 Conflict`.
+Two exclusion constraints on `appointments` make PostgreSQL itself refuse a
+second booking for the same doctor, or the same patient, at an overlapping time,
+even when two requests arrive at the same moment:
+
+```sql
+EXCLUDE USING gist (doctor_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&)
+  WHERE (status NOT IN ('Cancelled','NoShow') AND source <> 'WalkIn')
+```
+
+The range is half-open, so back-to-back slots are fine. The API turns the
+refusal into `409 slot_taken` or `409 patient_busy`
+([chapter 12.4](12-booking.md#124-booking-a-time),
+[ADR-0031](../decisions/0031-exclusion-constraints-against-double-booking.md)).
 
 ## 4.8 Local database access
 
