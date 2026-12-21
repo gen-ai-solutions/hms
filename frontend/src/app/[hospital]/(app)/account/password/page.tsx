@@ -1,5 +1,5 @@
 import { ChangePasswordForm } from "@/components/auth/ChangePasswordForm";
-import { Alert, Card, PageHeader } from "@/components/ui";
+import { Alert, ButtonLink, Card, PageHeader } from "@/components/ui";
 import { getMessages } from "@/i18n";
 import { requireHospitalUser } from "@/lib/session";
 import { changeHospitalPassword } from "../../../actions";
@@ -17,6 +17,14 @@ export default async function HospitalPasswordPage({ params }: PageProps<"/[hosp
         <Card>
           <ChangePasswordForm action={changeHospitalPassword.bind(null, slug)} messages={t.account} pendingText={t.common.saving} />
         </Card>
+        {!user.mustChangePassword && (
+          <Card title={t.twoStep.title}>
+            <p className="mb-3 text-sm text-zinc-500">{t.twoStep.description}</p>
+            <ButtonLink href={`/${slug}/account/two-step`} variant="secondary">
+              {user.twoStepEnabled ? t.twoStep.title : t.twoStep.turnOn}
+            </ButtonLink>
+          </Card>
+        )}
       </div>
     </>
   );

@@ -9,6 +9,35 @@ import type { NextConfig } from "next";
  */
 const apiBaseUrl = process.env.API_BASE_URL ?? "http://localhost:5080";
 
+const isDev = process.env.NODE_ENV !== "production";
+
+/**
+ * Sent with every page (ADR-0050). Next.js puts small inline scripts in each page, so scripts
+ * allow 'unsafe-inline' but nothing from other sites; development also needs 'unsafe-eval'
+ * for fast refresh. Framing is refused everywhere, so no other site can overlay our pages.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
+];
+
 const nextConfig: NextConfig = {
   // Cache Components is off: nearly every screen is per user and per request, and
   // "nothing cached unless asked" is already the default for fetch. See ADR-0019.
@@ -29,6 +58,9 @@ const nextConfig: NextConfig = {
    * /health/* are forwarded to the .NET API. Keeping one origin means no CORS
    * setup, and the login cookie added in Stage 2 stays first-party.
    */
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   async rewrites() {
     return [
       { source: "/api/:path*", destination: `${apiBaseUrl}/api/:path*` },

@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 
 namespace Hms.Api.Security;
 
@@ -62,9 +64,9 @@ public static class RateLimits
             if (options.Enabled && options.RequestsPerMinute > 0)
             {
                 limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
-                    http.Request.Path.StartsWithSegments("/health")
-                        ? RateLimitPartition.GetNoLimiter("health")
-                        : RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
+                    http.Request.Path.StartsWithSegments("/health") || ClientKey(http) is not { } key
+                        ? RateLimitPartition.GetNoLimiter("none")
+                        : RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
                         {
                             PermitLimit = options.RequestsPerMinute,
                             Window = TimeSpan.FromMinutes(1),
@@ -76,15 +78,29 @@ public static class RateLimits
 
     /// <summary>A fixed window per client address; a limit of 0 means no limit.</summary>
     private static RateLimitPartition<string> Window(HttpContext http, int limit, TimeSpan window) =>
-        limit <= 0
+        limit <= 0 || ClientKey(http) is not { } key
             ? RateLimitPartition.GetNoLimiter("off")
-            : RateLimitPartition.GetFixedWindowLimiter(ClientKey(http), _ => new FixedWindowRateLimiterOptions
+            : RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = limit,
                 Window = window,
                 QueueLimit = 0,
             });
 
-    /// <summary>The client's address, after <see cref="ForwardedHeaders"/> has applied a trusted X-Forwarded-For.</summary>
-    private static string ClientKey(HttpContext http) => http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+    /// <summary>
+    /// The client's address, after <see cref="ForwardedHeaders"/> has applied a trusted
+    /// X-Forwarded-For. Null when the request came from the web app without saying whose it is
+    /// (TRUST_PROXY not set): then every patient and doctor would share the web app's address,
+    /// and one limit for all of them would lock the whole platform out, so no limit applies.
+    /// </summary>
+    internal static string? ClientKey(HttpContext http)
+    {
+        var address = http.Connection.RemoteIpAddress;
+        if (address is null) return "unknown";
+        var forwarded = http.Request.Headers.ContainsKey("X-Original-For");
+        if (forwarded) return address.ToString();
+        var proxies = http.RequestServices.GetRequiredService<IOptions<ForwardedHeadersOptions>>().Value;
+        var fromOurProxy = proxies.KnownProxies.Contains(address) || proxies.KnownIPNetworks.Any(n => n.Contains(address));
+        return fromOurProxy ? null : address.ToString();
+    }
 }

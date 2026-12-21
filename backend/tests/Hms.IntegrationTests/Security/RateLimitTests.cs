@@ -77,6 +77,13 @@ public sealed class RateLimitTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.TooManyRequests, (await client.SendAsync(Login("10.0.0.5", "192.0.2.1"))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.SendAsync(Login("10.0.0.5", "192.0.2.2"))).StatusCode);
 
+        // The web app without TRUST_PROXY names no client. Everyone would share its address,
+        // so no limit applies rather than locking the whole platform out (account lockout still does).
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.SendAsync(Login("10.0.0.5"))).StatusCode);
+        }
+
         // The health checks are never limited.
         using var health = new HttpRequestMessage(HttpMethod.Get, "/health/ready");
         health.Headers.Add("X-Test-Peer", "203.0.113.10");

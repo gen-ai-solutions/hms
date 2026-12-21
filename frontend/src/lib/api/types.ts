@@ -10,7 +10,15 @@ export type Me = {
   role: UserRole;
   hospital: { id: string; slug: string; name: string } | null;
   mustChangePassword: boolean;
+  twoStepEnabled: boolean;
 };
+
+/** A correct password on an account with two-step login: nothing is signed in yet. */
+export type TwoStepChallenge = { twoStepRequired: true; challenge: string; expiresAt: string };
+
+export type TwoStepStatus = { enabled: boolean; recoveryCodesLeft: number };
+
+export type TwoStepSetup = { sharedKey: string; authenticatorUri: string };
 
 export type Paged<T> = { items: T[]; page: number; pageSize: number; totalCount: number; totalPages: number };
 
@@ -93,6 +101,7 @@ export type StaffSummary = {
   mustChangePassword: boolean;
   createdAt: string;
   lastLoginAt: string | null;
+  twoStepEnabled: boolean;
 };
 
 export type StaffWithTemporaryPassword = { staff: StaffSummary; temporaryPassword: string };

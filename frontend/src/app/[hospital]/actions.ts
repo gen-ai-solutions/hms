@@ -7,6 +7,7 @@ import { ApiError, problemToFormState, type FormState } from "@/lib/api/problem"
 import type { Me, PatientProfile, StaffSummary, StaffWithTemporaryPassword } from "@/lib/api/types";
 import { raw, text } from "@/lib/forms";
 import { patientProfileBody } from "@/lib/patient-form";
+import { submitLogin } from "@/lib/login-flow";
 import { homeFor } from "@/lib/session";
 
 /**
@@ -27,14 +28,7 @@ async function attempt(work: () => Promise<FormState | void>): Promise<FormState
 }
 
 export async function hospitalLogin(slug: string, _: FormState, form: FormData): Promise<FormState> {
-  let me: Me | null = null;
-  const state = await attempt(async () => {
-    me = await apiFetch<Me>(`${base(slug)}/auth/login`, {
-      method: "POST",
-      body: { phone: text(form, "phone") ?? "", password: raw(form, "password") },
-      storeSession: area(slug),
-    });
-  });
+  const { state, me } = await submitLogin(`${base(slug)}/auth`, area(slug), form);
   if (!state.ok || !me) return state;
   redirect(homeFor(slug, me));
 }
@@ -171,6 +165,14 @@ export async function changeStaffStatus(slug: string, id: string, action: "disab
     await apiFetch(`${base(slug)}/staff/${id}/${action}`, { method: "POST", session: area(slug) });
   });
   revalidatePath(`/${slug}/staff`);
+  revalidatePath(`/${slug}/staff/${id}`);
+  return state;
+}
+
+export async function resetStaffTwoStep(slug: string, id: string, _: FormState): Promise<FormState> {
+  const state = await attempt(async () => {
+    await apiFetch<StaffSummary>(`${base(slug)}/staff/${id}/reset-two-step`, { method: "POST", session: area(slug) });
+  });
   revalidatePath(`/${slug}/staff/${id}`);
   return state;
 }

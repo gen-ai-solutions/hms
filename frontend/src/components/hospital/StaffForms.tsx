@@ -8,7 +8,7 @@ import { initialFormState, type FormState } from "@/lib/api/problem";
 import type { StaffSummary } from "@/lib/api/types";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
-type T = Pick<Messages, "staff" | "roles" | "hospitalAuth" | "login" | "common">;
+type T = Pick<Messages, "staff" | "roles" | "hospitalAuth" | "login" | "common" | "twoStep">;
 
 const roles = ["Doctor", "Manager", "Management"] as const;
 
@@ -88,19 +88,23 @@ export function StaffActions({
   disable,
   enable,
   resetPassword,
+  resetTwoStep,
 }: {
   t: T;
   staff: StaffSummary;
   disable: (state: FormState) => Promise<FormState>;
   enable: (state: FormState) => Promise<FormState>;
   resetPassword: (state: FormState) => Promise<FormState>;
+  resetTwoStep: (state: FormState) => Promise<FormState>;
 }) {
   const [statusState, statusAction] = useActionState(staff.isActive ? disable : enable, initialFormState);
   const [resetState, resetAction] = useActionState(resetPassword, initialFormState);
+  const [twoStepState, twoStepAction] = useActionState(resetTwoStep, initialFormState);
   return (
     <div className="flex flex-col gap-4">
       <FormMessage state={statusState} />
       <FormMessage state={resetState} />
+      <FormMessage state={twoStepState} success={fill(t.twoStep.resetDone, { name: staff.fullName })} />
       {resetState.ok && resetState.data && (
         <TemporaryPassword
           text={fill(t.staff.resetPasswordBody, { name: resetState.data.name })}
@@ -121,6 +125,13 @@ export function StaffActions({
           <form action={resetAction}>
             <SubmitButton variant="secondary" confirmMessage={t.staff.resetConfirm}>
               {t.staff.resetPassword}
+            </SubmitButton>
+          </form>
+        )}
+        {staff.twoStepEnabled && (
+          <form action={twoStepAction}>
+            <SubmitButton variant="secondary" confirmMessage={t.twoStep.resetConfirm}>
+              {t.twoStep.reset}
             </SubmitButton>
           </form>
         )}

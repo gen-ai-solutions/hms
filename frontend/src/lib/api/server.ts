@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers as requestHeaders } from "next/headers";
 import { apiBaseUrl } from "@/lib/system-status";
 import { API_COOKIE, cookieNameFor, cookiePathFor, parseSetCookie, type SessionArea } from "./cookies";
 import { ApiError, toProblem } from "./problem";
@@ -18,8 +18,23 @@ type Options = {
   storeSession?: SessionArea;
 };
 
+/**
+ * The browser's address, for the API's rate limits, session list and audit log. Only when
+ * TRUST_PROXY=true: then a proxy in front of this app (a load balancer) sets X-Forwarded-For,
+ * and its last entry is the one it saw. Without such a proxy anyone could write that header,
+ * so nothing is passed on and the API sees this server's address (ADR-0049).
+ */
+export async function clientAddress(): Promise<string | null> {
+  if (process.env.TRUST_PROXY !== "true") return null;
+  const forwarded = (await requestHeaders()).get("x-forwarded-for");
+  const last = forwarded?.split(",").at(-1)?.trim();
+  return last && /^[0-9a-fA-F:.]{2,45}$/.test(last) ? last : null;
+}
+
 export async function apiFetch<T>(path: string, options: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
+  const client = await clientAddress();
+  if (client) headers["X-Forwarded-For"] = client;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
 
   if (options.session) {
@@ -67,8 +82,9 @@ export async function apiFetch<T>(path: string, options: Options = {}): Promise<
  */
 export async function apiDownload(path: string, session: SessionArea): Promise<Response> {
   const value = (await cookies()).get(cookieNameFor(session))?.value;
+  const client = await clientAddress();
   return fetch(`${apiBaseUrl()}${path}`, {
-    headers: value ? { Cookie: `${API_COOKIE}=${value}` } : {},
+    headers: { ...(value ? { Cookie: `${API_COOKIE}=${value}` } : {}), ...(client ? { "X-Forwarded-For": client } : {}) },
     cache: "no-store",
     signal: AbortSignal.timeout(30000),
   });
