@@ -62,6 +62,8 @@ export type FormState = {
   ok: boolean;
   message?: string;
   fieldErrors?: Record<string, string[]>;
+  /** Values to show after success, such as a temporary password shown once. */
+  data?: Record<string, string>;
 };
 
 export const initialFormState: FormState = { ok: false };

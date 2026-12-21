@@ -55,3 +55,56 @@ export type HospitalProfile = {
 };
 
 export type DepartmentSummary = { id: string; name: string; description: string | null };
+
+export type Sex = "Male" | "Female" | "Other" | "Unknown";
+export type BloodGroup = "APositive" | "ANegative" | "BPositive" | "BNegative" | "ABPositive" | "ABNegative" | "OPositive" | "ONegative";
+export type AllergySeverity = "Unknown" | "Mild" | "Moderate" | "Severe";
+
+export type Allergen = { code: string; name: string; category: "Medicine" | "Food" | "Environmental" | "Other" };
+
+export type PatientProfile = {
+  id: string;
+  medicalRecordNumber: string;
+  isAccountHolder: boolean;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  dateOfBirth: string;
+  age: number;
+  sex: Sex;
+  bloodGroup: BloodGroup | null;
+  allergies: { code: string; name: string; severity: AllergySeverity; description: string | null }[];
+  noKnownAllergies: boolean;
+  emergencyContact: { name: string; relationship: string; phone: string } | null;
+  nationalIdMasked: string | null;
+  receiveReminders: boolean;
+};
+
+export type StaffRole = "Management" | "Manager" | "Doctor";
+
+export type StaffSummary = {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  role: StaffRole;
+  isActive: boolean;
+  mustChangePassword: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+};
+
+export type StaffWithTemporaryPassword = { staff: StaffSummary; temporaryPassword: string };
+
+export type AuditEntry = {
+  id: number;
+  occurredAt: string;
+  userId: string | null;
+  userName: string | null;
+  userRole: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  details: unknown;
+  ipAddress: string | null;
+};
