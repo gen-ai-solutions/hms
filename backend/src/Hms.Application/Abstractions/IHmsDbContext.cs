@@ -36,6 +36,8 @@ public interface IHmsDbContext
 
     DbSet<Appointment> Appointments { get; }
 
+    DbSet<Domain.Visits.Visit> Visits { get; }
+
     DbSet<AuditEntry> AuditEntries { get; }
 
     DbSet<PasswordResetCode> PasswordResetCodes { get; }

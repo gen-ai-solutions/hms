@@ -26,6 +26,13 @@ public sealed class ValidationException : AppException
     {
     }
 
+    /// <summary>Field errors with a more specific code, for a check the screen should explain (for example a medicine allergy).</summary>
+    public ValidationException(string code, string message, IReadOnlyDictionary<string, string[]> errors)
+        : base(code, message)
+    {
+        Errors = errors;
+    }
+
     public IReadOnlyDictionary<string, string[]> Errors { get; }
 }
 
