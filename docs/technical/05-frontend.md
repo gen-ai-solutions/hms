@@ -113,6 +113,20 @@ summary.
 `app/[hospital]/message-actions.ts`) and the reminders switch in hospital setup
 ([chapter 15.8](15-reminders-and-messages.md#158-screens)).
 
+## 5.2.8 Screens (Stage 8)
+
+`/{hospital}/reports` (management and managers: today, the week ahead, the
+period's figures by doctor, department and day, fees by method) with a date and
+department filter sent as a plain `GET` form, so a report can be bookmarked.
+**Download CSV** links to `/{hospital}/reports/export`, a route handler that
+fetches the file with the hospital session (`apiDownload` in `lib/api/server.ts`)
+and passes it through, because the browser never calls the API directly.
+`/platform/dashboard` shows the platform owner's usage report. `Stat` and `Bar`
+in `components/hospital/ReportBits.tsx` draw headline numbers and simple bars;
+each bar sits beside its number and is hidden from screen readers.
+`formatPercent` shows 0 to 1 rates as whole percentages and missing rates as a
+dash ([chapter 16](16-dashboards-and-reports.md)).
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser

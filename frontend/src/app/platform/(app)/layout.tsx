@@ -15,7 +15,10 @@ export default async function PlatformLayout({ children }: LayoutProps<"/platfor
           <span className="font-bold">
             HMS <span className="font-normal text-zinc-500">· {t.platform.areaName}</span>
           </span>
-          <nav className="flex gap-4 text-sm">
+          <nav className="flex gap-4 text-sm" aria-label="Main">
+            <Link href="/platform/dashboard" className="hover:underline">
+              {t.platformReports.nav}
+            </Link>
             <Link href="/platform/hospitals" className="hover:underline">
               {t.platform.hospitals}
             </Link>

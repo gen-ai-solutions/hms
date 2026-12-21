@@ -133,6 +133,10 @@ Status codes used:
 | `GET` | `/api/v1/h/{hospital}/desk/follow-ups` | Follow-ups due (`from`, `to`), booked or not | Desk |
 | `GET` | `/api/v1/h/{hospital}/admin/messages` | The message outbox (`status`, `patientId`, paging) | Management |
 | `POST` | `/api/v1/h/{hospital}/admin/messages/{id}/retry` | Send a failed message again | Management |
+| `GET` | `/api/v1/h/{hospital}/reports/overview` | Appointments, waits and fees for a period (`from`, `to`, `departmentId`) | Management, manager |
+| `GET` | `/api/v1/h/{hospital}/reports/overview.csv` | The same as a CSV file (audited) | Management, manager |
+| `GET` | `/api/v1/h/{hospital}/reports/today` | Today per doctor and the week ahead | Management, manager |
+| `GET` | `/api/v1/platform/reports/overview` | Every hospital's usage against its plan | Platform owner |
 | `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
 | `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
@@ -624,11 +628,48 @@ Kinds: `BookingConfirmed`, `AppointmentMoved`, `AppointmentCancelled`,
 `Skipped`. A reset code's body is never returned. Retry errors: `422 not_failed`,
 `422 sensitive_message`.
 
-## 3.15 Planned endpoints
+## 3.15 Reports (Stage 8)
+
+Explained in [chapter 16](16-dashboards-and-reports.md). Hospital reports need
+management or manager; managers are limited to their departments
+(`403 not_your_department`).
+
+| Method and path | Who | Answer |
+| --- | --- | --- |
+| `GET /h/{slug}/reports/overview?from&to&departmentId` | Management, manager | `HospitalReport` |
+| `GET /h/{slug}/reports/overview.csv?from&to&departmentId` | Management, manager | `text/csv`, one row per doctor per day; audited as `Export` |
+| `GET /h/{slug}/reports/today` | Management, manager | `TodayReport` |
+| `GET /platform/reports/overview` | Platform owner | `PlatformReport` |
+
+`HospitalReport`:
+
+```json
+{ "from": "2026-11-22", "to": "2026-12-21", "departmentId": null,
+  "totals": { "total": 412, "booked": 30, "checkedIn": 2, "inConsultation": 1, "completed": 340,
+              "cancelled": 22, "noShows": 17, "walkIns": 61, "online": 190, "desk": 161,
+              "noShowRate": 0.048, "cancellationRate": 0.053 },
+  "uniquePatients": 301, "newPatients": 88, "averageWaitMinutes": 21,
+  "byDay": [{ "date": "2026-11-22", "counts": { … } }],
+  "byDepartment": [{ "departmentId": "…", "department": "General Medicine", "counts": { … } }],
+  "byDoctor": [{ "doctorId": "…", "doctor": "Dr Ayesha Malik", "department": "General Medicine",
+                 "counts": { … }, "averageWaitMinutes": 18, "averageConsultationMinutes": 9 }],
+  "fees": { "collected": 512000, "byMethod": [{ "method": "Cash", "count": 300, "amount": 450000 }],
+            "waivedCount": 4, "waivedAmount": 6000, "unpaidCount": 2, "unpaidAmount": 3000 } }
+```
+
+`TodayReport`: `{ "date", "doctors": [{ "doctorId", "doctor", "department", "booked", "waiting", "inConsultation", "seen", "noShows", "averageWaitMinutes", "longestWaitingMinutes" }], "waiting", "seen", "noShows", "stillToArrive", "weekAhead": [{ "date", "counts" }] }`.
+
+`PlatformReport`: `{ "hospitals", "activeHospitals", "patients", "appointmentsThisMonth", "appointmentsLastMonth", "byHospital": [row], "nearLimits": [row] }`,
+where a row is `{ "hospitalId", "name", "slug", "status", "plan", "activeStaff", "maxStaff", "activeDoctors", "maxDoctors", "patients", "appointmentsThisMonth", "maxMonthlyAppointments", "monthlyUsage", "lastLoginAt" }`.
+
+Errors: `400` with `errors.from` (start after end) or `errors.to` (more than 366
+days); `403 not_your_department`.
+
+## 3.16 Planned endpoints
 
 Listed so reviewers can see where each stage will add to the API. Each is
 documented here in full when it lands.
 
 | Stage | Area | Examples |
 | --- | --- | --- |
-| 8 | Reports | manager, management and platform dashboards |
+| 9 | Security | two-step login for staff, login rate limits |

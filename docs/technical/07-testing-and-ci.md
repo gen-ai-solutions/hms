@@ -135,6 +135,15 @@ Karachi, when there are none left.
 | Messages (integration) | A booking's confirmation now and reminders at 24 and 2 hours, by text without email, with no reason for the visit; cancelling stops reminders and says so; moving replaces reminders; reminders off for the hospital; no late reminders for a booking close to its time; checking in cancels reminders; email when there is an address; failures retried and given up, then sent again by management, managers kept out; reset codes by text, never shown and wiped once sent; a signed visit's message without clinical content and the follow-up reminder skipped once booked |
 | Browser (Playwright) | A booking's confirmation shows in the outbox and becomes sent; the 24-hour reminder waits; reminders are turned off in setup (desktop and phone) |
 
+## 7.2.8 Tests added in Stage 8
+
+| Area | Tests |
+| --- | --- |
+| Application (unit) | `ReportRulesTests`: CSV cells quoted and guarded against formulas; usage share; the 80% near-limit rule for each limit and for no limit |
+| Reports (integration) | A real clinic day checked against every total, rate, average and fee; today's view; a manager's department scope and `not_your_department`; period validation and empty periods; the CSV rows and its audit entry; the platform owner's usage, near limits, and no patient names; who may open each report (`RoleAccessTests`) |
+| Frontend (Vitest) | `formatPercent` |
+| Browser (Playwright) | A paid walk-in on today's view and the period report; CSV download; a backwards period explained; the platform dashboard (desktop and phone) |
+
 `HmsApiFactory.Messages` (`CapturedMessages`) replaces the email and SMS senders
 and can be told to fail for a recipient; the dispatcher loop is off in tests, which
 call `INotificationDispatcher.DispatchDueAsync(asOf)` with the time they need.

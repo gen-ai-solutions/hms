@@ -112,7 +112,22 @@ Accounts can only be added to an active hospital, and they count toward the
 plan's staff limit. You can add more than one, for example a deputy. This is
 the only thing you can do inside a hospital; you cannot see its patients.
 
-## Coming next
+## The dashboard (Stage 8)
 
-- **Stage 8:** platform-wide usage: hospitals, active users and bookings over time.
+**Dashboard** in the top bar shows how hospitals use their plans:
+
+- Totals: hospitals (and how many are active), appointments this month (and
+  last month), and patients across the platform.
+- **Near their limits:** hospitals at 80% or more of any plan limit (monthly
+  appointments, staff or doctors), closest first. Talk to them about a plan
+  change before bookings or new staff accounts are refused.
+- Every hospital: plan, appointments this month against the monthly limit, staff
+  and doctors against their limits, patients, and the last time any of its staff
+  logged in. A hospital that has not logged in for a while may need a call.
+
+Each hospital's month is its own local calendar month, and cancelled
+appointments do not count, exactly as the plan limit counts them. The dashboard
+shows counts only: you never see patients' names or records.
+
+## Coming next
 - **Stage 9:** two-step login for your account.

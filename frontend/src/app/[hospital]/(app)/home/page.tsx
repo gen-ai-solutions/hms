@@ -38,6 +38,7 @@ export default async function HospitalHome({ params, searchParams }: PageProps<"
               <>
                 <ButtonLink href={`/${slug}/desk`} variant={user.role === "Manager" ? "primary" : "secondary"}>{t.booking.deskTitle}</ButtonLink>
                 <ButtonLink href={`/${slug}/desk/queues`} variant="secondary">{t.clinic.queuesTitle}</ButtonLink>
+                <ButtonLink href={`/${slug}/reports`} variant={user.role === "Management" ? "primary" : "secondary"}>{t.reports.title}</ButtonLink>
               </>
             )}
             {user.role === "Doctor" && (
@@ -48,7 +49,7 @@ export default async function HospitalHome({ params, searchParams }: PageProps<"
             )}
             {user.role === "Management" && (
               <>
-                <ButtonLink href={`/${slug}/staff`}>{t.home.manageStaff}</ButtonLink>
+                <ButtonLink href={`/${slug}/staff`} variant="secondary">{t.home.manageStaff}</ButtonLink>
                 <ButtonLink href={`/${slug}/audit`} variant="secondary">
                   {t.home.viewAudit}
                 </ButtonLink>

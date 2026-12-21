@@ -46,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<Visits.IFollowUpService, Visits.FollowUpService>();
         services.AddScoped<Notifications.PatientMessages>();
         services.AddScoped<Notifications.IOutboxService, Notifications.OutboxService>();
+        services.AddScoped<Reports.IHospitalReportService, Reports.HospitalReportService>();
+        services.AddScoped<Reports.IPlatformReportService, Reports.PlatformReportService>();
         return services;
     }
 }

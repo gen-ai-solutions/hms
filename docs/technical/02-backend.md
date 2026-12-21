@@ -401,6 +401,17 @@ Explained in [chapter 15](15-reminders-and-messages.md).
 | Infrastructure | `Notifications/IMessageSender`, `SmtpEmailSender`, `LogMessageSender`, `OutboxPasswordResetNotifier` | Channel adapters and reset codes by text |
 | Api | `Endpoints/HospitalMessageEndpoints` | The outbox endpoints |
 
+## 2.6.7 Classes added in Stage 8
+
+Explained in [chapter 16](16-dashboards-and-reports.md). No new entity or table.
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Application | `Reports/ReportModels` | `HospitalReport`, `TodayReport`, `PlatformReport` and their rows |
+| Application | `Reports/HospitalReportService` | Period overview, today, CSV export; manager department scope; CSV cell guarding |
+| Application | `Reports/PlatformReportService` | Plan usage per hospital, by aggregate queries in system scope; the 80% "near limits" rule |
+| Api | `Endpoints/HospitalReportEndpoints`, `PlatformEndpoints` (`/reports/overview`) | The report endpoints; the CSV is returned as a file with a UTF-8 byte order mark |
+
 ## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):

@@ -24,6 +24,7 @@ function navFor(slug: string, role: UserRole) {
       { href: `/${slug}/desk`, label: t.booking.navDesk },
       { href: `/${slug}/desk/queues`, label: t.clinic.navQueues },
       { href: `/${slug}/desk/patients`, label: t.booking.navPatients },
+      { href: `/${slug}/reports`, label: t.reports.nav },
     );
   }
   if (role === "Management") {

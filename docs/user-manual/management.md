@@ -156,12 +156,40 @@ Text messages need an SMS provider account in the hospital's name. Until one is
 connected, texts are written to the server log and shown as sent here; patients
 with an email address get their messages by email.
 
-## Coming in Stage 8: reports
+## Reports (Stage 8)
 
-- Bookings by department and over time.
-- No-shows.
-- Doctor workload.
-- Fees collected at the desk.
+You see the whole hospital, and can narrow a report to one department.
+
+Open **Reports** from the top bar or your home page.
+
+**Today** (top of the page) shows, for each doctor: how many are booked and
+still to arrive, how many are waiting now, how many have been seen, and
+no-shows; the average wait so far and the **longest wait** right now, in amber
+from an hour. Under it, **Next 7 days** shows how many appointments are booked
+for each coming day, so you can see a busy day coming and add a session or ask
+a doctor to stay on.
+
+**A period** (below): choose **From**, **To** and, if you like, a
+**Department**, then **Show**. With no dates you see the last 30 days. You can
+choose up to 366 days. You see:
+
+- **Appointments**, split into online, at the desk and walk-ins.
+- **Seen**, and the **no-show rate**: of the appointments that were due, how
+  many patients did not come. It turns amber at 15%. Appointments still to come
+  do not count against it.
+- **Patients**: different patients seen in the period, and how many are new.
+- **Average wait**: from check-in to the doctor starting.
+- **Fees collected**, by payment method, counted on the day the money was taken,
+  so it matches the cash drawer; fees waived; and visits seen but not yet paid.
+- Tables **by doctor** (with the time patients spend with the doctor), **by
+  department** and **by day**.
+
+**Download CSV** saves the same period as a spreadsheet file, one row per doctor
+per day. Each download is recorded in the audit log.
+
+Reports never show diagnoses, prescriptions or clinical notes: they are built
+from appointments only. A dash means there is nothing to measure yet (for
+example no one has been seen), which is different from zero.
 
 ## Coming in Stage 9: security
 

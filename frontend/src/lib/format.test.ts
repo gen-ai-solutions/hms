@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatDate, formatDateTime, formatMoney, formatPhone, formatTime, offsetOn, startOfDay, startOfNextDay } from "./format";
 import { fill } from "@/i18n";
-import { localToday, minutesSince } from "./format";
+import { formatPercent, localToday, minutesSince } from "./format";
 
 describe("formatting", () => {
   it("shows times in the hospital's time zone, not the device's", () => {
@@ -56,5 +56,12 @@ describe("day boundaries in a hospital's zone", () => {
     const now = Date.parse("2027-01-04T10:00:00Z");
     expect(minutesSince("2027-01-04T09:47:30Z", now)).toBe(12);
     expect(minutesSince("2027-01-04T10:05:00Z", now)).toBe(0);
+  });
+
+  it("shows rates as whole percentages and nothing as a dash", () => {
+    expect(formatPercent(0.25)).toBe("25%");
+    expect(formatPercent(0.333)).toBe("33%");
+    expect(formatPercent(0)).toBe("0%");
+    expect(formatPercent(null)).toBe("—");
   });
 });

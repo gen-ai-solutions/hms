@@ -2,6 +2,7 @@ using Hms.Api.Auth;
 using Hms.Api.Security;
 using Hms.Application.Abstractions;
 using Hms.Application.Platform;
+using Hms.Application.Reports;
 using Hms.Domain.Hospitals;
 
 namespace Hms.Api.Endpoints;
@@ -34,6 +35,12 @@ internal static class PlatformEndpoints
                 TypedResults.Ok(await service.ChangePasswordAsync(http, request, ct)))
             .RequireAuthorization(Policies.SignedIn)
             .WithName("PlatformChangePassword");
+
+        platform.MapGet("/reports/overview", (IPlatformReportService service, CancellationToken ct) => service.OverviewAsync(ct))
+            .WithTags("Platform: reports")
+            .RequireAuthorization(Policies.PlatformOwner)
+            .WithName("PlatformReport")
+            .WithDescription("Every hospital's usage against its plan, as counts only. No patient or clinical details.");
 
         var hospitals = platform.MapGroup("/hospitals")
             .WithTags("Platform: hospitals")

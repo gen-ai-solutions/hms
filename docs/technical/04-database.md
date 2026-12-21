@@ -65,7 +65,7 @@ How migrations are applied:
 | Local `dotnet run`, Docker Compose, integration tests | Automatically on start (`Database:ApplyMigrationsOnStartup = true`) |
 | Hosted environments (Stage 9) | A separate deployment step (migration bundle or idempotent script) before new API instances start |
 
-## 4.4 Current schema (Stage 7)
+## 4.4 Current schema (Stage 7; Stage 8 adds no tables)
 
 | Table | Purpose | Hospital-owned | Row-level security |
 | --- | --- | --- | --- |
@@ -100,6 +100,8 @@ appointments, its row-level security and two exclusion constraints), `AddClinicD
 (Stage 5: the clinic-day columns and three unique indexes), `AddVisits` (Stage 6:
 the visits table with row-level security), `AddNotifications` (Stage 7: the
 outbox with row-level security, and `send_reminders`, on for existing hospitals).
+Stage 8 adds no migration: reports read `appointments` through its existing
+`(hospital_id, local_date)` index ([chapter 16](16-dashboards-and-reports.md)).
 
 Roles: the API connects as `hms_app` (no superuser, no `BYPASSRLS`); migrations
 run as the owner. See [chapter 9](09-tenancy-identity-and-sessions.md#94-second-lock-postgresql-row-level-security).

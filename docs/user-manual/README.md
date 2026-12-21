@@ -46,7 +46,7 @@ reports and the audit log but not clinical notes.
 | Check-in, token numbers, queue, walk-ins, no-shows | 5 (available) | Manager, management, doctor, patient |
 | Visit record and prescriptions | 6 (available) | Doctor, patient; desk sees follow-ups |
 | Confirmations, reminders and notices by email or text; the outbox | 7 (available) | Patient, management |
-| Dashboards and reports | 8 | Manager, management, platform owner |
+| Reports: today, any period, CSV download; platform usage dashboard | 8 (available) | Manager, management, platform owner |
 | Two-step login for staff | 9 | All staff |
 
 ## Contents
