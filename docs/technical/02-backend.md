@@ -309,6 +309,31 @@ Configuration added: `ConnectionStrings:HmsMigrations`, `Platform:Owner:Phone`,
 Enums are sent and received as names (`"Active"`, `"Doctor"`) via
 `JsonStringEnumConverter`.
 
+## 2.6.1 Classes added in Stage 2
+
+Explained as a whole in [chapter 10](10-accounts-patients-and-audit.md).
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Domain | `Patients/Patient`, `PatientAllergy`, `EmergencyContact`, `AllergenCatalog`, `NationalId`, `Sex`, `BloodGroup`, `AllergySeverity` | The patient record and its rules |
+| Domain | `Audit/AuditEntry`, `AuditAction`; `Common/IAuditable` | Audit log entries; marker for automatically audited records |
+| Application | `Accounts/PatientRegistrationService`, `MedicalRecordNumbers` | Sign-up in one transaction; `MRN-000001` numbers |
+| Application | `Accounts/PasswordResetService`, `PasswordResetCode` | Codes and resets |
+| Application | `Staff/StaffService`, `StaffModels` | Staff accounts and their rules |
+| Application | `Patients/MyPatientsService`, `PatientProfileUpdater`, `PatientModels` | A patient's own and family records; the shared update logic the desk will reuse |
+| Application | `Audit/AuditQueryService` | Audit search |
+| Application | `Platform/ManagementAccountService` | The platform owner gives a hospital management accounts |
+| Application | `Identity/IdentityErrors` | Identity errors as field errors; duplicate user name as `409 phone_registered` |
+| Application | `Abstractions/IAuditLog`, `IRequestContext`, `ISessionRevoker`, `IHospitalCounters`, `INationalIdProtector`, `ITemporaryPasswordGenerator`, `IPasswordResetNotifier` | Ports implemented in Infrastructure and Api |
+| Infrastructure | `Auditing/AuditContext`, `AuditLog`, `AuditSaveChangesInterceptor` | Writing the audit log |
+| Infrastructure | `Persistence/HospitalCounters`, `HospitalCounter` | Running numbers |
+| Infrastructure | `Persistence/Configurations/PatientConfiguration.cs` | Mappings for patients (jsonb with value comparers), audit log, reset codes, counters |
+| Infrastructure | `Security/NationalIdProtector`, `TemporaryPasswordGenerator` | Encryption and readable temporary passwords |
+| Infrastructure | `Identity/LoggingPasswordResetNotifier` | Code delivery until Stage 7 |
+| Api | `Endpoints/HospitalAccountEndpoints` | Auth, my records, staff, allergens, audit |
+| Api | `Requests/RequestContext` | IP address and trace id for the audit log |
+| Api | `Security/Policies` | New policies (chapter 10.7) |
+
 ## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):

@@ -60,6 +60,17 @@ badges, alerts, `SubmitButton` that disables itself while sending and can ask
 for confirmation), `components/auth` (login and change-password forms reused by
 every area), `components/platform` (hospital forms and status badge).
 
+## 5.2.2 Screens (Stage 2)
+
+Listed in [chapter 10, section 10.9](10-accounts-patients-and-audit.md#109-screens).
+Pages inside a hospital live in `app/[hospital]/(app)/` with one layout that
+requires a signed-in user of that hospital and builds the menu from the role.
+`lib/session.ts` has `requireHospitalUser(slug, { roles })`, which sends people
+to the login, the forced password change, or their home when a page is not for
+their role (the API checks again). Server actions in `app/[hospital]/actions.ts`
+take the hospital's address name first, so each hospital's own session cookie is
+used. Temporary passwords come back in `FormState.data` and are shown once.
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser

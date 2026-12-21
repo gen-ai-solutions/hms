@@ -98,9 +98,21 @@ Each action asks you to confirm first.
 **Open public page** on a hospital's page shows what patients see at its address:
 the name, city, departments and contact details.
 
+## Giving a hospital its management account
+
+A new hospital cannot be used until it has a management account.
+
+1. Open the hospital and find **Management accounts**.
+2. Enter the person's name and **mobile number**, then **Add management account**.
+3. HMS shows a **temporary password once**. Give it to them in person or by
+   phone. They must choose their own password at first login, then they add the
+   rest of the hospital's staff themselves.
+
+Accounts can only be added to an active hospital, and they count toward the
+plan's staff limit. You can add more than one, for example a deputy. This is
+the only thing you can do inside a hospital; you cannot see its patients.
+
 ## Coming next
 
-- **Stage 2:** create the first management account for a new hospital, so it can
-  set itself up.
 - **Stage 8:** platform-wide usage: hospitals, active users and bookings over time.
 - **Stage 9:** two-step login for your account.

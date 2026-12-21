@@ -42,3 +42,7 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0021](0021-hospital-isolation-two-locks.md) | Hospital isolation with two locks: EF Core filter and row-level security | Accepted | 1 |
 | [0022](0022-server-side-sessions.md) | Server-side sessions behind an HttpOnly cookie, one cookie per area | Accepted | 1 |
 | [0023](0023-phone-login-and-password-policy.md) | Phone number login with Identity and a length-based password policy | Accepted | 1 |
+| [0024](0024-audit-log.md) | An append-only audit log, written automatically on save | Accepted | 2 |
+| [0025](0025-patients-separate-from-logins.md) | Patient records are separate from logins | Accepted | 2 |
+| [0026](0026-temporary-passwords-for-staff.md) | Staff accounts start with a one-time temporary password | Accepted | 2 |
+| [0027](0027-reset-codes-before-messaging.md) | Patient password reset codes before email and text exist | Accepted | 2 |

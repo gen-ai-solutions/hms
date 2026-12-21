@@ -65,7 +65,7 @@ How migrations are applied:
 | Local `dotnet run`, Docker Compose, integration tests | Automatically on start (`Database:ApplyMigrationsOnStartup = true`) |
 | Hosted environments (Stage 9) | A separate deployment step (migration bundle or idempotent script) before new API instances start |
 
-## 4.4 Current schema (Stage 1)
+## 4.4 Current schema (Stage 2)
 
 | Table | Purpose | Hospital-owned | Row-level security |
 | --- | --- | --- | --- |
@@ -75,10 +75,17 @@ How migrations are applied:
 | `users` | Identity users plus `hospital_id`, `role`, `full_name`, `is_active`, `must_change_password`, `created_at`, `last_login_at`; unique `normalized_user_name`; index `(hospital_id, role)` | yes (null for the platform owner) | forced (platform rows visible in the platform scope) |
 | `user_claims`, `user_logins`, `user_tokens` | Identity's supporting tables | via user | |
 | `user_sessions` | Server-side sessions: user, hospital, created, last seen, absolute expiry, idle limit, revoked at and why, IP, user agent | holds no patient data | |
-| `data_protection_keys` | Keys that encrypt session cookies, shared by all API instances | | |
+| `data_protection_keys` | Keys that encrypt session cookies and national ids, shared by all API instances | | |
+| `patients` | Patient records: `medical_record_number` (unique per hospital), optional `user_id` and `is_account_holder` (unique per account when true), name, phone, email, `date_of_birth`, `sex`, `blood_group`, `allergies` (jsonb list), `no_known_allergies`, `emergency_contact` (jsonb), `national_id_encrypted`, `national_id_last4`, `receive_reminders`, timestamps, `xmin` | yes | forced |
+| `password_reset_codes` | Hashed reset codes: user, created, expires, attempts, used at | yes | forced |
+| `hospital_counters` | Per-hospital running numbers: `(hospital_id, name)` key, `value` | yes | forced |
+| `audit_log` | Identity column id, hospital (null for platform actions), time, user id, name and role at the time, action, record type and id, `details` (jsonb), IP, trace id. No foreign keys, so entries outlive what they describe | yes | forced (platform rows in the platform scope); append-only trigger |
 
 Migrations: `InitialCreate` (empty baseline, Stage 0),
-`AddHospitalsIdentityAndIsolation` (Stage 1).
+`AddHospitalsIdentityAndIsolation` (Stage 1), `AddPatientsAuditAndAccounts`
+(Stage 2: the four tables above, their row-level security, the append-only
+trigger `audit_log_is_append_only()` and revoking `UPDATE`, `DELETE` and
+`TRUNCATE` on `audit_log` from `hms_app`).
 
 Roles: the API connects as `hms_app` (no superuser, no `BYPASSRLS`); migrations
 run as the owner. See [chapter 9](09-tenancy-identity-and-sessions.md#94-second-lock-postgresql-row-level-security).
@@ -90,8 +97,6 @@ constraints, indexes) in the stage that creates it.
 
 | Table | Stage | Main fields | Notes |
 | --- | --- | --- | --- |
-| `users` | 2 | phone, email, password hash, role, status | Phone unique within a hospital |
-| `patients` | 2 | user, record number, name, date of birth, sex, blood group, allergies, emergency contact | Allergies as coded items |
 | `departments` | 3 | name, opening hours, managers | |
 | `doctors` | 3 | user, department, specialty, registration number, fee, slot length | Slot length default 15 minutes |
 | `schedules` | 3 | doctor, weekday, start, end | Weekly pattern for free slots |
@@ -101,7 +106,6 @@ constraints, indexes) in the stage that creates it.
 | `prescription_items` | 6 | visit, medicine, dose, frequency, duration | One row per medicine |
 | `follow_ups` | 6 | visit, due date, status | |
 | `notifications` | 7 | user, channel, template, data, status, sent at | Every outgoing message |
-| `audit_log` | 2 | who, action, record type, record id, before, after, time, IP | Append-only |
 
 ## 4.6 Hospital isolation
 

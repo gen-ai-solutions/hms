@@ -58,6 +58,24 @@ Decision: [ADR-0014 testing strategy](../decisions/0014-testing-strategy.md),
 | Frontend (Vitest) | Problem parsing and form state; cookie names, paths and Set-Cookie parsing; time-zone formatting, money, phones, placeholders; form field readers |
 | Browser (Playwright) | Platform owner adds, pauses and resumes a hospital while a visitor watches its public page; wrong password; logout; unknown hospital page (desktop and phone) |
 
+## 7.2.2 Tests added in Stage 2
+
+| Area | Tests |
+| --- | --- |
+| Domain and application (unit) | `PatientTests` (age and birthdays, leap days, newborns, date limits, allergies rules, emergency contact, linking records, CNIC formats, email); `PasswordResetCodeTests` (six digits, hash only, single use, expiry, burnt after 5 tries) |
+| Sign-up and login (integration) | Sign-up signs in and issues `MRN-000001`; 8 concurrent sign-ups get 1 to 8; numbering per hospital; one account per number per hospital but several hospitals allowed; field errors leave nothing behind; every phone spelling logs in; accounts work only at their own hospital; logout; lockout; paused hospital |
+| Password reset (integration) | Code resets and ends old sessions, works once; unknown numbers get the same answer; 5 wrong codes burn it; expiry; 3 per hour and newest only; clears a lockout; weak password does not use up the code |
+| Staff (integration) | Temporary password gate; readable, unique temporary passwords; list filters and search; disable logs out and blocks login until enabled; no self-disable or self role change; last management protected; role change logs out; staff roles only, patients not reachable; reset password; duplicate phone; plan staff limit and re-enable; paused hospital gets no new accounts |
+| Role access (integration) | Every role (and anonymous, and the platform owner) against every protected area |
+| Patient records (integration) | Full profile, CNIC stored encrypted and masked; keep or remove CNIC; field errors; family members; 10-record limit; another patient's record is not found; concurrent edits never silently overwrite |
+| Audit (integration) | Logins, failed logins, creation, password change and role change with who did it; no secrets in the log; patient changes with before and after and the CNIC masked; owner cannot update, delete or truncate the log; filters and paging; per-hospital |
+| Frontend (Vitest) | Day boundaries in a hospital's time zone; audit detail formatting |
+| Browser (Playwright) | Platform owner adds a management account; management's forced first password change; management adds a doctor; the doctor's home and blocked staff screens; patient sign-up from the public page, allergy, family member; audit log; forgotten-password page; a session from one hospital does not open another (desktop and phone) |
+
+Helpers: `HospitalWorld` creates a hospital with a signed-in management user and
+adds staff or patients; `HmsApiFactory.ResetCodes` captures reset codes instead
+of sending them.
+
 ## 7.3 How the integration tests work
 
 ```

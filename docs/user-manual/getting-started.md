@@ -44,13 +44,14 @@ address is wrong you see "Hospital not found".
 
 ## Logging in
 
-The platform owner can log in now (see the [platform owner guide](platform-owner.md)).
-Hospital logins arrive in **Stage 2**:
-- Patients will sign up and log in with their **phone number and a password**.
-- Staff accounts will be created by their hospital's management.
-- After several wrong passwords an account is locked for a short time, to
-  protect it.
-- Staff are logged out after 30 minutes without activity.
+Everyone logs in with their **mobile number and a password** on their
+hospital's page (the platform owner at `/platform/login`).
+- Patients create their own account ([patient guide](patient.md)).
+- Staff accounts are created by the hospital's management, with a temporary
+  password that must be changed at first login.
+- After 5 wrong passwords an account is locked for 15 minutes, to protect it.
+- Staff are logged out after 30 minutes without activity, patients after 8 hours.
+- An account works only at its own hospital.
 
 ## Getting help
 

@@ -5,9 +5,10 @@ own guide. Sections marked **Coming in Stage N** describe what that role will be
 able to do; they are filled in with step-by-step instructions as each feature
 is built.
 
-**Covers up to:** Stage 1 (platform and hospitals). The platform owner can log in
-and manage hospitals, and each hospital has a public page. Hospital staff and
-patient logins arrive in Stage 2.
+**Covers up to:** Stage 2 (accounts and logins). The platform owner manages
+hospitals and gives each one a management account; management adds staff and
+reads the audit log; patients sign up, reset their password and keep their own
+and their family's records.
 
 ## Who does what
 
@@ -29,8 +30,9 @@ reports and the audit log but not clinical notes.
 | --- | --- | --- |
 | Home screen and system status | 0 (available) | Everyone |
 | Hospitals on the platform, hospital public page | 1 (available) | Platform owner; everyone |
-| Sign up, log in, log out, reset password | 2 | Everyone |
-| Staff accounts and roles | 2 | Management |
+| Sign up, log in, log out, reset password | 2 (available) | Everyone |
+| Staff accounts and roles, audit log | 2 (available) | Management |
+| Patient records, family members, allergies | 2 (available) | Patient |
 | Departments, doctors, schedules, fees, time off | 3 | Management, manager, doctor |
 | Booking, cancelling, rescheduling | 4 | Patient, manager |
 | Check-in, token numbers, queue, walk-ins, no-shows | 5 | Manager, doctor |

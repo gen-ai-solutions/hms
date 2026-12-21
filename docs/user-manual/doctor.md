@@ -3,14 +3,26 @@
 You see your own day and week, work through your queue, and record each visit.
 You can open the history only of patients booked with you.
 
-## Available now (Stage 0)
+## Available now (Stage 2)
 
-No doctor features yet. You can open the home screen and check the system
-status ([Getting started](getting-started.md)).
+## Your first login
 
-## Coming in Stage 2
+Management creates your account and gives you a **temporary password** in
+person (it looks like `tiger-4821-river`).
 
-- Log in with the phone number and password your management set up.
+1. Open your hospital's address and choose **Log in**.
+2. Enter your mobile number and the temporary password.
+3. HMS asks you to choose your own password. Enter the temporary password as
+   the current one, then your new password (at least 8 characters; a short
+   sentence works well), and choose **Change password**.
+4. You land on your home page.
+
+If you forget your password, ask management to reset it; you get a new
+temporary password and are logged out everywhere. After 5 wrong passwords the
+account is locked for 15 minutes. You are logged out after 30 minutes without
+activity.
+
+Your home page will show your clinic day and queue from Stage 5.
 
 ## Coming in Stage 3
 
