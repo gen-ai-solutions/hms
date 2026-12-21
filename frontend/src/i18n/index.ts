@@ -12,3 +12,4 @@ export function getMessages(locale: Locale = defaultLocale): Messages {
 
 export * from "./config";
 export type { Messages } from "./messages/en";
+export { fill } from "./messages/en";
