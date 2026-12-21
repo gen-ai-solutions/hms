@@ -1,5 +1,6 @@
 using Hms.Application.Accounts;
 using Hms.Application.Audit;
+using Hms.Application.Booking;
 using Hms.Application.Doctors;
 using Hms.Application.Hospitals;
 using Hms.Application.Patients;
@@ -34,6 +35,9 @@ public static class DependencyInjection
         services.AddScoped<IDoctorAdminService, DoctorAdminService>();
         services.AddScoped<ITimeOffService, TimeOffService>();
         services.AddScoped<IDoctorDirectoryService, DoctorDirectoryService>();
+        services.AddScoped<BookingEngine>();
+        services.AddScoped<IPatientBookingService, PatientBookingService>();
+        services.AddScoped<IDeskService, DeskService>();
         return services;
     }
 }

@@ -15,6 +15,13 @@ internal sealed class AppExceptionHandler(IProblemDetailsService problemDetails)
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
+        // Npgsql's execution strategy wraps errors it counts as transient (a deadlock between two
+        // bookings racing for one slot, for example) in an InvalidOperationException.
+        if (exception is InvalidOperationException { InnerException: DbUpdateException or PostgresException } wrapped)
+        {
+            exception = wrapped.InnerException!;
+        }
+
         var problem = exception switch
         {
             ValidationException v => new ValidationProblemDetails(v.Errors.ToDictionary(e => e.Key, e => e.Value))
@@ -31,6 +38,15 @@ internal sealed class AppExceptionHandler(IProblemDetailsService problemDetails)
             BusinessRuleException e => Problems.Create(StatusCodes.Status422UnprocessableEntity, e.Code, e.Message),
             DbUpdateConcurrencyException => Problems.Create(StatusCodes.Status409Conflict, "concurrent_update",
                 "Someone else changed this record at the same time. Reload and try again."),
+            // The no-double-booking exclusion constraints (see the AddAppointments migration).
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation, ConstraintName: "ex_appointments_patient_time" } } =>
+                Problems.Create(StatusCodes.Status409Conflict, "patient_busy", "This patient already has an appointment at this time."),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation } } =>
+                Problems.Create(StatusCodes.Status409Conflict, "slot_taken", "Someone has just booked this time. Choose another."),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected or PostgresErrorCodes.SerializationFailure } }
+                or PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected or PostgresErrorCodes.SerializationFailure } =>
+                Problems.Create(StatusCodes.Status409Conflict, "concurrent_update",
+                    "Someone else was changing the same thing at the same moment. Please try again."),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
                 Problems.Create(StatusCodes.Status409Conflict, "duplicate", "A record with these details already exists."),
             BadHttpRequestException => Problems.Create(StatusCodes.Status400BadRequest, "bad_request",

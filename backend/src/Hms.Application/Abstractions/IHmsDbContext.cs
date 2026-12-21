@@ -1,5 +1,6 @@
 using Hms.Application.Accounts;
 using Hms.Application.Identity;
+using Hms.Domain.Appointments;
 using Hms.Domain.Audit;
 using Hms.Domain.Doctors;
 using Hms.Domain.Hospitals;
@@ -32,6 +33,8 @@ public interface IHmsDbContext
     DbSet<TimeOff> TimeOffs { get; }
 
     DbSet<Patient> Patients { get; }
+
+    DbSet<Appointment> Appointments { get; }
 
     DbSet<AuditEntry> AuditEntries { get; }
 
