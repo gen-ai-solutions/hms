@@ -1,7 +1,9 @@
 using Hms.Application.Abstractions;
 using Hms.Application.Identity;
+using Hms.Infrastructure.Auditing;
 using Hms.Infrastructure.Identity;
 using Hms.Infrastructure.Persistence;
+using Hms.Infrastructure.Security;
 using Hms.Infrastructure.Tenancy;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -34,6 +36,8 @@ public static class DependencyInjection
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<TenantConnectionInterceptor>();
+        services.AddScoped<AuditContext>();
+        services.AddScoped<AuditSaveChangesInterceptor>();
 
         // Read lazily so tests (and hosting) can supply the connection string after startup code runs.
         services.AddDbContext<HmsDbContext>((sp, options) =>
@@ -47,7 +51,9 @@ public static class DependencyInjection
             }
 
             ConfigureDbContext(options, connectionString);
-            options.AddInterceptors(sp.GetRequiredService<TenantConnectionInterceptor>());
+            options.AddInterceptors(
+                sp.GetRequiredService<TenantConnectionInterceptor>(),
+                sp.GetRequiredService<AuditSaveChangesInterceptor>());
         });
         services.AddScoped<IHmsDbContext>(sp => sp.GetRequiredService<HmsDbContext>());
         services.AddScoped<IHospitalDirectory, HospitalDirectory>();
@@ -74,7 +80,14 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<HmsDbContext>()
             .AddDefaultTokenProviders()
             .AddPasswordValidator<CommonPasswordValidator>();
-        services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<SessionService>();
+        services.AddScoped<ISessionService>(sp => sp.GetRequiredService<SessionService>());
+        services.AddScoped<ISessionRevoker>(sp => sp.GetRequiredService<SessionService>());
+        services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<IHospitalCounters, HospitalCounters>();
+        services.AddSingleton<INationalIdProtector, NationalIdProtector>();
+        services.AddSingleton<ITemporaryPasswordGenerator, TemporaryPasswordGenerator>();
+        services.AddSingleton<IPasswordResetNotifier, LoggingPasswordResetNotifier>();
 
         // Keys that encrypt the session cookie live in the database, so sessions survive
         // restarts and work across several API instances.

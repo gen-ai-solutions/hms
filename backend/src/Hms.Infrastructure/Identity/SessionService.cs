@@ -19,7 +19,7 @@ public interface ISessionService
     Task EndAllForUserAsync(Guid userId, string reason, Guid? exceptSessionId = null, CancellationToken ct = default);
 }
 
-internal sealed class SessionService(HmsDbContext db, TimeProvider clock) : ISessionService
+internal sealed class SessionService(HmsDbContext db, TimeProvider clock) : ISessionService, Hms.Application.Abstractions.ISessionRevoker
 {
     /// <summary>Idle limits from the plan: staff 30 minutes. Patients get longer, but not unlimited.</summary>
     public static TimeSpan IdleTimeoutFor(UserRole role) =>

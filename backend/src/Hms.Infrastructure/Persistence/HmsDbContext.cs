@@ -1,8 +1,11 @@
 using System.Linq.Expressions;
 using Hms.Application.Abstractions;
+using Hms.Application.Accounts;
 using Hms.Application.Identity;
+using Hms.Domain.Audit;
 using Hms.Domain.Common;
 using Hms.Domain.Hospitals;
+using Hms.Domain.Patients;
 using Hms.Infrastructure.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -38,6 +41,14 @@ public sealed class HmsDbContext(DbContextOptions<HmsDbContext> options, ITenant
 
     DbSet<ApplicationUser> IHmsDbContext.Users => Users;
 
+    public DbSet<Patient> Patients => Set<Patient>();
+
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
+    public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
+
+    public DbSet<HospitalCounter> HospitalCounters => Set<HospitalCounter>();
+
     public DbSet<UserSession> UserSessions => Set<UserSession>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -64,6 +75,9 @@ public sealed class HmsDbContext(DbContextOptions<HmsDbContext> options, ITenant
         // Users: hospital users are visible in their hospital; the platform owner (no
         // hospital) only in the platform scope, where CurrentHospitalId is null.
         builder.Entity<ApplicationUser>().HasQueryFilter(u => IsSystemScope || u.HospitalId == CurrentHospitalId);
+
+        // Audit entries: hospital entries in their hospital, platform entries (no hospital) in the platform scope.
+        builder.Entity<AuditEntry>().HasQueryFilter(e => IsSystemScope || e.HospitalId == CurrentHospitalId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
