@@ -1,3 +1,5 @@
+using Hms.Application.Hospitals;
+using Hms.Application.Platform;
 using Hms.Application.SystemStatus;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -12,6 +14,8 @@ public static class DependencyInjection
         // The real clock. Tests swap in a fake TimeProvider.
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ISystemInfoService, SystemInfoService>();
+        services.AddScoped<IPlatformHospitalService, PlatformHospitalService>();
+        services.AddScoped<IHospitalProfileService, HospitalProfileService>();
         return services;
     }
 }
