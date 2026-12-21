@@ -245,6 +245,19 @@ A queued reminder is checked against the current state when it is due (still
 booked? follow-up already booked?), so the queue never has to be perfectly
 tidy.
 
+### Read model computed on request (Stage 8)
+
+Reports are a separate read model (`ReportModels`) built from a narrow
+projection of appointments when asked for, not from the write model's entities
+and not from a stored copy. That keeps clinical data out by construction and
+keeps figures current ([ADR-0044](../decisions/0044-reports-from-appointments-on-read.md)).
+
+### Narrow elevation of scope (Stage 8)
+
+The platform report widens the tenant scope to system for a few aggregate,
+read-only queries, after the request has been checked as the platform owner's
+([ADR-0045](../decisions/0045-platform-usage-by-aggregate-system-queries.md)).
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense

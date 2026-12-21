@@ -23,6 +23,7 @@ relevant record wherever a choice is mentioned.
 | 13 | [The clinic day](13-clinic-day.md) | Check-in and tokens, the queue in arrival order, the doctor's day, walk-ins, fees, no-shows, the waiting-room screen |
 | 14 | [The visit record](14-visit-record.md) | Vitals, notes, diagnoses, prescription, follow-up; signing and addenda; the allergy check; who sees what; clinical content and the audit log |
 | 15 | [Reminders and messages](15-reminders-and-messages.md) | The outbox, what is sent and when, the dispatcher, channels and providers, one-time codes |
+| 16 | [Dashboards and reports](16-dashboards-and-reports.md) | The hospital report and its rules, today's view, the CSV export, the platform owner's usage report |
 
 ## Glossary
 

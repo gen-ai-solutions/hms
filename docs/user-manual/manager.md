@@ -140,8 +140,40 @@ due date, and whether they have already booked with that doctor. **Book
 follow-up** opens booking for that patient and doctor. You see only who and
 when, never the medical reason. You cannot open visit records or clinical notes.
 
-## Coming in Stage 8: daily numbers
+## Reports (Stage 8)
 
-- Today's load per doctor, waiting times and no-shows for your departments.
+You see the departments you manage, and only those. If management has not
+assigned you a department yet, your reports are empty.
+
+Open **Reports** from the top bar or your home page.
+
+**Today** (top of the page) shows, for each doctor: how many are booked and
+still to arrive, how many are waiting now, how many have been seen, and
+no-shows; the average wait so far and the **longest wait** right now, in amber
+from an hour. Under it, **Next 7 days** shows how many appointments are booked
+for each coming day, so you can see a busy day coming and add a session or ask
+a doctor to stay on.
+
+**A period** (below): choose **From**, **To** and, if you like, a
+**Department**, then **Show**. With no dates you see the last 30 days. You can
+choose up to 366 days. You see:
+
+- **Appointments**, split into online, at the desk and walk-ins.
+- **Seen**, and the **no-show rate**: of the appointments that were due, how
+  many patients did not come. It turns amber at 15%. Appointments still to come
+  do not count against it.
+- **Patients**: different patients seen in the period, and how many are new.
+- **Average wait**: from check-in to the doctor starting.
+- **Fees collected**, by payment method, counted on the day the money was taken,
+  so it matches the cash drawer; fees waived; and visits seen but not yet paid.
+- Tables **by doctor** (with the time patients spend with the doctor), **by
+  department** and **by day**.
+
+**Download CSV** saves the same period as a spreadsheet file, one row per doctor
+per day. Each download is recorded in the audit log.
+
+Reports never show diagnoses, prescriptions or clinical notes: they are built
+from appointments only. A dash means there is nothing to measure yet (for
+example no one has been seen), which is different from zero.
 
 See also: [Appointment statuses explained](appointment-statuses.md).

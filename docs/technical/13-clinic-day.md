@@ -100,7 +100,7 @@ either records a payment or waives the fee, once:
 
 HMS records fees taken at the counter; it does not process card payments or
 hold money ([ADR-0036](../decisions/0036-fees-recorded-not-processed.md)).
-Refunds, and money shown in reports, come in Stage 8.
+Money taken at the desk shows in the Stage 8 reports ([chapter 16](16-dashboards-and-reports.md)), counted by the day it was paid. Refunds are not handled in HMS yet.
 
 ## 13.6 No-shows
 

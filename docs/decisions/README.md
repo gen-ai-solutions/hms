@@ -62,3 +62,6 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0041](0041-transactional-outbox-for-messages.md) | Messages go through a transactional outbox with a SKIP LOCKED dispatcher | Accepted | 7 |
 | [0042](0042-message-channels-and-content.md) | Email and text behind channel adapters, with no clinical content in messages | Accepted | 7 |
 | [0043](0043-sensitive-messages-are-wiped.md) | One-time codes are wiped from the outbox once sent | Accepted | 7 |
+| [0044](0044-reports-from-appointments-on-read.md) | Reports are computed on request, from appointments only | Accepted | 8 |
+| [0045](0045-platform-usage-by-aggregate-system-queries.md) | The platform owner sees usage through aggregate queries in system scope | Accepted | 8 |
+| [0046](0046-csv-exports-audited-and-formula-safe.md) | CSV exports are audited and safe to open in a spreadsheet | Accepted | 8 |
