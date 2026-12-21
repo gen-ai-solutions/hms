@@ -4,6 +4,7 @@ using Hms.Application.Accounts;
 using Hms.Application.Identity;
 using Hms.Domain.Audit;
 using Hms.Domain.Common;
+using Hms.Domain.Doctors;
 using Hms.Domain.Hospitals;
 using Hms.Domain.Patients;
 using Hms.Infrastructure.Identity;
@@ -40,6 +41,16 @@ public sealed class HmsDbContext(DbContextOptions<HmsDbContext> options, ITenant
     public DbSet<Department> Departments => Set<Department>();
 
     DbSet<ApplicationUser> IHmsDbContext.Users => Users;
+
+    public DbSet<HospitalSettings> HospitalSettings => Set<HospitalSettings>();
+
+    public DbSet<Holiday> Holidays => Set<Holiday>();
+
+    public DbSet<DepartmentManager> DepartmentManagers => Set<DepartmentManager>();
+
+    public DbSet<Doctor> Doctors => Set<Doctor>();
+
+    public DbSet<TimeOff> TimeOffs => Set<TimeOff>();
 
     public DbSet<Patient> Patients => Set<Patient>();
 

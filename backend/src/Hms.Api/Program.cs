@@ -122,6 +122,7 @@ api.MapSystemEndpoints();
 api.MapPlatformEndpoints();
 api.MapHospitalGroup()
     .MapPublicHospitalEndpoints()
-    .MapHospitalAccountEndpoints();
+    .MapHospitalAccountEndpoints()
+    .MapHospitalSetupEndpoints();
 
 await app.RunAsync();

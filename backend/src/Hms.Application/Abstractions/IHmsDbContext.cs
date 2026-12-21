@@ -1,6 +1,7 @@
 using Hms.Application.Accounts;
 using Hms.Application.Identity;
 using Hms.Domain.Audit;
+using Hms.Domain.Doctors;
 using Hms.Domain.Hospitals;
 using Hms.Domain.Patients;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,16 @@ public interface IHmsDbContext
     DbSet<Department> Departments { get; }
 
     DbSet<ApplicationUser> Users { get; }
+
+    DbSet<HospitalSettings> HospitalSettings { get; }
+
+    DbSet<Holiday> Holidays { get; }
+
+    DbSet<DepartmentManager> DepartmentManagers { get; }
+
+    DbSet<Doctor> Doctors { get; }
+
+    DbSet<TimeOff> TimeOffs { get; }
 
     DbSet<Patient> Patients { get; }
 

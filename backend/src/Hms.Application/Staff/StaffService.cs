@@ -102,6 +102,12 @@ internal sealed class StaffService(
             }
         }
 
+        if (user.Role == UserRole.Doctor && request.Role != UserRole.Doctor && await db.Doctors.AnyAsync(d => d.UserId == user.Id, ct))
+        {
+            throw new BusinessRuleException("has_doctor_profile",
+                "This person has a doctor profile. Stop their bookings and keep the role, or ask for the profile to be removed.");
+        }
+
         var roleChanged = user.Role != request.Role;
         user.FullName = name;
         user.Email = CleanEmail(request.Email);
@@ -150,6 +156,17 @@ internal sealed class StaffService(
         }
 
         await EnsureWithinStaffLimitAsync(ct);
+        if (await db.Doctors.AnyAsync(d => d.UserId == user.Id, ct))
+        {
+            var hospitalId = tenant.RequiredHospitalId;
+            var maxDoctors = await db.Hospitals.Where(h => h.Id == hospitalId).Select(h => h.Limits.MaxDoctors).SingleAsync(ct);
+            var activeDoctors = await (from d in db.Doctors join u in db.Users on d.UserId equals u.Id where u.IsActive select d).CountAsync(ct);
+            if (maxDoctors is not null && activeDoctors >= maxDoctors)
+            {
+                throw new BusinessRuleException("doctor_limit_reached", $"Your plan allows {maxDoctors} doctors.");
+            }
+        }
+
         user.IsActive = true;
         IdentityErrors.ThrowIfFailed(await users.UpdateAsync(user));
         return ToSummary(user);
