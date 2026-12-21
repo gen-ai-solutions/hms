@@ -5,11 +5,13 @@ own guide. Sections marked **Coming in Stage N** describe what that role will be
 able to do; they are filled in with step-by-step instructions as each feature
 is built.
 
-**Covers up to:** Stage 3 (hospital setup). The platform owner manages
+**Covers up to:** Stage 4 (booking). The platform owner manages
 hospitals and gives each one a management account; management adds staff and
 reads the audit log; patients sign up, reset their password and keep their own
 and their family's records. Management sets up hours, holidays, departments and
 doctors; managers run schedules and time off; doctors request time off.
+Patients book, move and cancel online; the front desk books for anyone, registers
+walk-ins and gives them online access.
 
 ## Who does what
 
@@ -35,7 +37,7 @@ reports and the audit log but not clinical notes.
 | Staff accounts and roles, audit log | 2 (available) | Management |
 | Patient records, family members, allergies | 2 (available) | Patient |
 | Departments, doctors, schedules, fees, time off | 3 (available) | Management, manager, doctor |
-| Booking, cancelling, rescheduling | 4 | Patient, manager |
+| Booking, cancelling, rescheduling | 4 (available) | Patient, manager, management |
 | Check-in, token numbers, queue, walk-ins, no-shows | 5 | Manager, doctor |
 | Visit record and prescriptions | 6 | Doctor, patient |
 | Email confirmations and reminders | 7 | Patient |

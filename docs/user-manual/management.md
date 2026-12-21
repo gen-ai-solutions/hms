@@ -68,7 +68,7 @@ National identity numbers are never shown, only that they changed.
 Patients reset their own password with a code sent to their phone. Until email
 and text messages are set up (Stage 7), only the development copy can deliver
 these codes; until then the front desk resets a patient's password in person
-(Stage 4).
+(see the [manager guide](manager.md#online-access-and-passwords)).
 
 ## Setting up your hospital (Stage 3)
 
@@ -123,6 +123,16 @@ Your plan limits how many doctors you can have.
 **Time off** lists requests waiting for a decision (approve, or decline with a
 note) and time off already agreed (which you can cancel). Time off you enter for
 a doctor is approved at once.
+
+## The front desk (Stage 4)
+
+You can use the front desk exactly as managers do: the day list, needs
+attention, finding and registering patients, booking, moving and cancelling,
+online access and password resets. See the
+[manager guide](manager.md#the-front-desk-stage-4). Under **Hospital setup** you
+set the rules patients book by: the cut-off for changes, how far ahead they can
+book and the minimum notice. Your plan's monthly appointment limit counts every
+booking, online and at the desk.
 
 ## Coming in Stage 8: reports
 

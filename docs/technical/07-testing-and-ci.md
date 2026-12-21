@@ -90,6 +90,19 @@ of sending them.
 `HospitalWorld` gained `CreateDepartmentAsync`, `CreateDoctorAsync` and
 `SignedInDoctorAsync`.
 
+## 7.2.4 Tests added in Stage 4
+
+| Area | Tests |
+| --- | --- |
+| Domain (unit) | `SlotCalculatorTests`: stepping through sessions and dropping a partial last slot; only the right weekday, split days; holidays; busy spans remove the slots they touch but not neighbours; the earliest allowed time; a session ending just before midnight; daylight-saving gaps and offsets; the status table; an appointment's own rules |
+| Booking (integration) | Slots follow schedule and slot length; a booked slot disappears for everyone; two people racing for one slot never both get it; a patient cannot be in two places at once; family members can be booked, other people's records cannot; one per doctor per day and at most five upcoming; off-grid, too soon, too far and past times refused; holidays and approved time off remove slots, a waiting request does not; doctors not taking bookings offer none; the plan's monthly limit |
+| Changes and desk (integration) | Cancelling frees the slot; moving frees the old time; the cut-off stops patients but not the desk; the desk registers, finds (name, phone, MRN) and books for a walk-in, refusing duplicates; approved time off and new holidays are flagged; password reset in person; online access in person, once, on the same record; doctors and patients cannot use the desk |
+| Frontend (Vitest) | Reading the patient details form |
+| Browser (Playwright) | A patient books, moves and cancels; the desk sees the booking, registers a walk-in, books them and gives them online access (desktop and phone) |
+
+`HospitalWorld` gained `AllDay`, `BookableDoctorAsync`, `SlotsAsync`,
+`MyPatientIdAsync` and `BookAsync`.
+
 ## 7.3 How the integration tests work
 
 ```

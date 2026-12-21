@@ -22,7 +22,7 @@ temporary password and are logged out everywhere. After 5 wrong passwords the
 account is locked for 15 minutes. You are logged out after 30 minutes without
 activity.
 
-Your home page will show the front desk's work from Stage 4.
+Your home page links to the front desk and patients.
 
 ## Schedules and time off (Stage 3)
 
@@ -39,14 +39,51 @@ departments' doctors under **Doctors**, and only theirs.
   (it is approved at once) and cancel agreed time off that has not ended. Leave
   the times empty for whole days.
 
-From Stage 4, approved time off removes those slots, and bookings already made
-in that time are listed for you to move. Doctors' fees and profiles are set by
+Approved time off removes those slots at once. Bookings already made in that
+time are listed on the front desk under **Needs your attention** for you to move. Doctors' fees and profiles are set by
 management.
 
-## Coming in Stage 4: booking for patients
+## The front desk (Stage 4)
 
-- Book an appointment for a patient on the phone or at the desk.
-- Move or cancel an appointment for a patient.
+The front desk covers the whole hospital, not only your departments, so one
+counter can serve everyone.
+
+### The day list
+
+Choose **Front desk**. You see the day's appointments in time order. Pick a
+**Date** or a **Doctor** and choose **Show**. Each row can be
+cancelled with a **Reason** (for example "patient called" or "doctor on leave").
+
+**Needs your attention** lists booked appointments that now clash with approved
+time off or a holiday added later, or whose doctor stopped taking bookings.
+Nothing is moved automatically: call the patient, then move or cancel.
+
+### Finding or registering a patient
+
+Choose **Patients** and search by name, phone number (any usual way) or record
+number, at least 3 characters. Open a patient to see their details and
+appointments. Opening a record is logged.
+
+If they are new, fill in **Register a new patient** (name, phone, date of birth,
+sex; email optional) and choose **Register patient**. HMS refuses a second
+record with the same name, phone and date of birth, so search first.
+
+### Booking, moving and cancelling for a patient
+
+On the patient's page, pick the **Doctor** and choose **Choose a time**, pick a
+time and choose **Book appointment**. At the desk you can book from now (no
+minimum notice) and up to 90 days ahead, and you can move or cancel at any time
+before the visit; cancelling needs a reason. The same per-day rule and the
+no-double-booking rule apply.
+
+### Online access and passwords
+
+- **Give online access:** for a patient the desk registered who now wants to use
+  the website. Check who they are, then give them the temporary password shown
+  once. They log in with their phone number and must choose a new password. Their
+  record number and appointments stay the same.
+- **Reset online password:** for a patient who has forgotten theirs and cannot
+  receive a code. They are logged out everywhere and must choose a new one.
 
 ## Coming in Stage 5: the clinic day
 

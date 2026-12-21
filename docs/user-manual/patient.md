@@ -33,7 +33,7 @@ the top ends your session.
 3. Enter the code and a new password. You are logged out on every other device.
 
 Until the hospital sets up text messages (Stage 7), ask the front desk to reset
-your password instead.
+your password instead. They give you a temporary password in person.
 
 ### Your records and your family's
 
@@ -57,15 +57,40 @@ looked at it.
 ## Finding a doctor (Stage 3)
 
 Your hospital's page lists its departments and the doctors taking bookings,
-with each doctor's specialty, department and consultation fee. Booking opens in
-Stage 4.
+with each doctor's specialty, department and consultation fee.
 
-## Coming in Stage 4: booking
+## Booking an appointment (Stage 4)
 
-- Find a doctor by department or name.
-- See the doctor's free times and book one.
-- Cancel or move your appointment up to the hospital's cut-off (usually 2 hours
-  before).
+1. Log in and choose **Book**.
+2. Pick a department or search by name or specialty, then **Choose** a doctor.
+3. You see a week of free times. Use **Later** and **Earlier** to change week.
+   Times already taken, holidays and the doctor's time off are not shown.
+4. Under **For whom**, pick yourself or a family member.
+5. Pick a time, add a few words about the reason if you like, and choose
+   **Book appointment**. Arrive 10 minutes early; the fee is paid at the desk.
+
+The hospital sets how far ahead you can book (usually 30 days) and how soon
+(usually at least 1 hour ahead). For anything sooner, call the front desk.
+
+A few limits keep times fair for everyone:
+
+- One appointment with the same doctor on the same day per person.
+- Up to 5 upcoming appointments per person.
+- One person cannot have two appointments at the same time.
+- If someone else books the same time a moment before you, you are asked to
+  choose another.
+
+### Changing or cancelling
+
+Choose **My appointments**. Under **Upcoming**, each appointment has
+**Change time** and **Cancel appointment** until the hospital's cut-off (usually
+2 hours before). Changing keeps the same appointment and frees the old time.
+After the cut-off, call the front desk. Cancelled and past appointments are
+listed under **Past and cancelled**.
+
+If you registered at the front desk and have no login yet, ask the desk to
+**give you online access**. You get a temporary password, sign in with your
+phone number, and see the same record and appointments.
 
 ## Coming in Stage 5: on the day
 
