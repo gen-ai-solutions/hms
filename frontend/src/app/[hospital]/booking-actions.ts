@@ -123,6 +123,15 @@ export async function deskResetPatientPassword(slug: string, id: string, _: Form
   });
 }
 
+/** The desk gives a patient it registered an online login, with a temporary password shown once. */
+export async function deskGiveOnlineAccess(slug: string, id: string, _: FormState): Promise<FormState> {
+  // No revalidation here: the page would re-render without this card and lose the password before it is read.
+  return attempt(async () => {
+    const result = await apiFetch<PatientPasswordReset>(`${base(slug)}/desk/patients/${id}/online-access`, { method: "POST", session: area(slug) });
+    return { ok: true, data: { name: "", temporaryPassword: result.temporaryPassword } };
+  });
+}
+
 /** The desk edits a patient's details with the same form patients use. */
 export async function deskUpdatePatient(slug: string, id: string, _: FormState, form: FormData): Promise<FormState> {
   const state = await attempt(async () => {

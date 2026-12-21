@@ -88,5 +88,9 @@ internal static class HospitalBookingEndpoints
                 service.ResetPatientPasswordAsync(id, ct))
             .WithName("ResetPatientPasswordAtDesk")
             .WithDescription("For a patient who cannot receive a reset code: a temporary password, shown once, to hand over in person.");
+        desk.MapPost("/patients/{id:guid}/online-access", (Guid id, IDeskService service, CancellationToken ct) =>
+                service.GiveOnlineAccessAsync(id, ct))
+            .WithName("GiveOnlineAccessAtDesk")
+            .WithDescription("Creates a login for a record the desk registered: a temporary password, shown once, to hand over in person.");
     }
 }

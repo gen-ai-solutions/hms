@@ -78,6 +78,7 @@ export type PatientProfile = {
   emergencyContact: { name: string; relationship: string; phone: string } | null;
   nationalIdMasked: string | null;
   receiveReminders: boolean;
+  hasLogin: boolean;
 };
 
 export type StaffRole = "Management" | "Manager" | "Doctor";

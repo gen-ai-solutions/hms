@@ -22,7 +22,8 @@ public sealed record PatientProfile(
     bool NoKnownAllergies,
     EmergencyContactDto? EmergencyContact,
     string? NationalIdMasked,
-    bool ReceiveReminders);
+    bool ReceiveReminders,
+    bool HasLogin = false);
 
 public sealed record AllergyInput(string Code, AllergySeverity Severity = AllergySeverity.Unknown, string? Description = null);
 
@@ -54,5 +55,6 @@ internal static class PatientMapping
         p.NoKnownAllergies,
         p.EmergencyContact is { } c ? new EmergencyContactDto(c.Name, c.Relationship, c.Phone) : null,
         p.NationalIdLast4 is { Length: 4 } last4 ? $"*****-****{last4[..3]}-{last4[3..]}" : null,
-        p.ReceiveReminders);
+        p.ReceiveReminders,
+        p.UserId is not null);
 }

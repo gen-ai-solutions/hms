@@ -7,7 +7,7 @@ import { getMessages } from "@/i18n";
 import { apiFetch, apiFetchOrNull } from "@/lib/api/server";
 import type { Allergen, Appointment, PatientProfile, PublicDoctor } from "@/lib/api/types";
 import { requireHospitalUser } from "@/lib/session";
-import { deskResetPatientPassword, deskUpdatePatient } from "../../../../booking-actions";
+import { deskGiveOnlineAccess, deskResetPatientPassword, deskUpdatePatient } from "../../../../booking-actions";
 
 const t = getMessages();
 
@@ -54,6 +54,13 @@ export default async function DeskPatientPage({ params, searchParams }: PageProp
         {patient.isAccountHolder && (
           <Card>
             <ResetPatientPassword action={deskResetPatientPassword.bind(null, slug, patient.id)} t={t} />
+          </Card>
+        )}
+        {!patient.hasLogin && (
+          <Card title={t.booking.onlineAccess}>
+            <p className="mb-3 text-sm text-zinc-500">{t.booking.onlineAccessHint}</p>
+            <ResetPatientPassword action={deskGiveOnlineAccess.bind(null, slug, patient.id)} t={t}
+              label={t.booking.onlineAccess} confirm={t.booking.onlineAccessConfirm} />
           </Card>
         )}
       </div>

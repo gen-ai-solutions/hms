@@ -166,6 +166,49 @@ public sealed class ChangesAndDeskTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task The_desk_gives_a_walk_in_online_access_once_and_their_bookings_follow()
+    {
+        using var world = await HospitalWorld.CreateAsync(api);
+        var (doctorId, _) = await world.BookableDoctorAsync();
+        var phone = HospitalWorld.NewPhone();
+        var walkIn = await (await world.Management.PostJsonAsync($"{world.Base}/desk/patients",
+            new { fullName = "Nadia Iqbal", phone, dateOfBirth = "1985-06-01", sex = "Female" })).JsonAsync();
+        var id = walkIn.GetProperty("id").GetGuid();
+        Assert.False(walkIn.GetProperty("hasLogin").GetBoolean());
+        var slot = (await world.SlotsAsync(world.Management, doctorId, 1, desk: true))[0];
+        await world.Management.PostJsonAsync($"{world.Base}/desk/appointments", new { patientId = id, doctorId, startsAt = slot });
+
+        var access = await world.Management.PostJsonAsync($"{world.Base}/desk/patients/{id}/online-access");
+        Assert.Equal(HttpStatusCode.OK, access.StatusCode);
+        var temporary = (await access.JsonAsync()).GetProperty("temporaryPassword").GetString()!;
+
+        // Same record, same MRN, and the appointment the desk booked is there.
+        using var patient = world.NewClient();
+        var login = await (await world.LoginAsync(patient, phone, temporary)).JsonAsync();
+        Assert.True(login.GetProperty("mustChangePassword").GetBoolean());
+        await patient.PostJsonAsync($"{world.Base}/auth/change-password", new { currentPassword = temporary, newPassword = "Clinic-visit-2027" });
+        var mine = await (await patient.GetAsync($"{world.Base}/me/patients")).JsonAsync();
+        var record = Assert.Single(mine.EnumerateArray());
+        Assert.Equal(walkIn.GetProperty("medicalRecordNumber").GetString(), record.GetProperty("medicalRecordNumber").GetString());
+        var appointments = await (await patient.GetAsync($"{world.Base}/me/appointments")).JsonAsync();
+        Assert.Single(appointments.EnumerateArray());
+
+        // Only once; and never for a record that is already part of an account.
+        Assert.Equal("patient_has_login", await (await world.Management.PostJsonAsync($"{world.Base}/desk/patients/{id}/online-access")).ProblemCodeAsync());
+        var family = await (await patient.PostJsonAsync($"{world.Base}/me/patients",
+            new { fullName = "Zara Iqbal", dateOfBirth = "2015-03-03", sex = "Female" })).JsonAsync();
+        Assert.Equal("patient_has_login", await (await world.Management.PostJsonAsync(
+            $"{world.Base}/desk/patients/{family.GetProperty("id").GetGuid()}/online-access")).ProblemCodeAsync());
+
+        // A phone number that already has a login is refused, not merged.
+        var (_, takenPhone, _) = await world.RegisterPatientAsync();
+        var other = await (await world.Management.PostJsonAsync($"{world.Base}/desk/patients",
+            new { fullName = "Someone Else", phone = takenPhone, dateOfBirth = "1970-01-01", sex = "Male" })).JsonAsync();
+        Assert.Equal("phone_registered", await (await world.Management.PostJsonAsync(
+            $"{world.Base}/desk/patients/{other.GetProperty("id").GetGuid()}/online-access")).ProblemCodeAsync());
+    }
+
+    [Fact]
     public async Task Doctors_and_patients_cannot_use_the_desk()
     {
         using var world = await HospitalWorld.CreateAsync(api);

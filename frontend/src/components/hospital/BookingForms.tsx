@@ -76,8 +76,13 @@ export function DeskRegisterForm({ action, t }: { action: Action; t: T }) {
   );
 }
 
-/** Resets a patient's online password and shows the temporary one once. */
-export function ResetPatientPassword({ action, t }: { action: (state: FormState) => Promise<FormState>; t: T }) {
+/** Resets a patient's online password, or gives a desk-registered patient a login, and shows the temporary password once. */
+export function ResetPatientPassword({ action, t, label = t.booking.resetPassword, confirm = t.booking.resetPasswordConfirm }: {
+  action: (state: FormState) => Promise<FormState>;
+  t: T;
+  label?: string;
+  confirm?: string;
+}) {
   const [state, formAction] = useActionState(action, initialFormState);
   return (
     <div className="flex flex-col gap-3">
@@ -86,7 +91,7 @@ export function ResetPatientPassword({ action, t }: { action: (state: FormState)
         <TemporaryPassword text={t.booking.resetPasswordBody} password={state.data.temporaryPassword} />
       ) : (
         <form action={formAction}>
-          <SubmitButton variant="secondary" confirmMessage={t.booking.resetPasswordConfirm}>{t.booking.resetPassword}</SubmitButton>
+          <SubmitButton variant="secondary" confirmMessage={confirm}>{label}</SubmitButton>
         </form>
       )}
     </div>

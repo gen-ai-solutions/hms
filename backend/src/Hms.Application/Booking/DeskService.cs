@@ -33,6 +33,8 @@ public interface IDeskService
 
     Task<PatientPasswordReset> ResetPatientPasswordAsync(Guid patientId, CancellationToken ct = default);
 
+    Task<PatientPasswordReset> GiveOnlineAccessAsync(Guid patientId, CancellationToken ct = default);
+
     Task<DoctorSlotsDto> SlotsAsync(Guid doctorId, DateOnly? from, int? days, CancellationToken ct = default);
 
     Task<AppointmentDto> BookAsync(BookRequest request, CancellationToken ct = default);
@@ -158,6 +160,36 @@ internal sealed class DeskService(
         IdentityErrors.ThrowIfFailed(await users.UpdateAsync(user));
         await sessions.EndAllForUserAsync(user.Id, "password_reset", ct: ct);
         await audit.RecordAsync(AuditAction.PasswordReset, "User", user.Id.ToString(), new { method = "desk" }, ct);
+        return new PatientPasswordReset(temporary);
+    }
+
+    /// <summary>
+    /// Gives a record that the desk registered its own login, with a temporary password handed over
+    /// in person. Sign-up does not attach itself to such records: anyone who knew a patient's phone
+    /// number and date of birth could otherwise claim their record, so the desk checks who is there.
+    /// </summary>
+    public async Task<PatientPasswordReset> GiveOnlineAccessAsync(Guid patientId, CancellationToken ct = default)
+    {
+        var patient = await FindPatientAsync(patientId, ct);
+        if (patient.UserId is not null)
+        {
+            throw new ConflictException("patient_has_login", patient.IsAccountHolder
+                ? "This patient already has online access. Reset the password instead."
+                : "This record is part of a family account. The account holder can see it online.");
+        }
+
+        var phone = PhoneNumber.ParseMobile(patient.Phone);
+        var now = clock.GetUtcNow();
+        var temporary = passwords.Generate();
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var user = ApplicationUser.Create(patient.HospitalId, UserRole.Patient, phone, patient.FullName, now);
+        user.Email = patient.Email;
+        user.MustChangePassword = true;
+        IdentityErrors.ThrowIfFailed(await users.CreateAsync(user, temporary));
+        patient.LinkToAccount(user.Id, isAccountHolder: true, now);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         return new PatientPasswordReset(temporary);
     }
 

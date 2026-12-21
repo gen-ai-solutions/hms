@@ -52,6 +52,13 @@ test("a patient books, moves and cancels an appointment; the desk books for a wa
   await management.locator('label:has(input[name="startsAt"])').first().click();
   await management.getByRole("button", { name: "Book appointment" }).click();
   await expect(management.getByText("Booked.")).toBeVisible();
+
+  // Later the same patient wants to use the website: the desk gives online access in person.
+  await management.goto(`/${slug}/desk/patients?search=Rashid`);
+  await management.getByRole("link", { name: "Rashid Mahmood" }).click();
+  management.once("dialog", (d) => d.accept());
+  await management.getByRole("button", { name: "Give online access" }).click();
+  await expect(management.getByText("Show it once, in person")).toBeVisible();
   await management.getByRole("link", { name: "Front desk" }).click();
   await expect(management.getByRole("heading", { name: "Front desk" })).toBeVisible();
 });
