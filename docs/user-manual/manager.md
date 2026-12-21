@@ -24,11 +24,24 @@ activity.
 
 Your home page will show the front desk's work from Stage 4.
 
-## Coming in Stage 3: schedules
+## Schedules and time off (Stage 3)
 
-- Set each doctor's weekly schedule (days and hours).
-- Approve or decline doctors' time-off requests. Approved time off removes those
-  slots, and bookings already made in that time are flagged for you to move.
+Management assigns you to the departments you run. You then see those
+departments' doctors under **Doctors**, and only theirs.
+
+- **Weekly schedule:** open a doctor, choose **Add a period** for each clinic
+  session (day, from, to) and **Save schedule**. A doctor can have a morning and
+  an evening session on the same day. Sessions must fit inside the department's
+  opening hours (or the hospital's), must not overlap, and must be long enough
+  for at least one appointment.
+- **Time off:** **Time off** shows requests from your doctors. **Approve** them,
+  or **Decline** with a note. You can also enter time off for a doctor yourself
+  (it is approved at once) and cancel agreed time off that has not ended. Leave
+  the times empty for whole days.
+
+From Stage 4, approved time off removes those slots, and bookings already made
+in that time are listed for you to move. Doctors' fees and profiles are set by
+management.
 
 ## Coming in Stage 4: booking for patients
 

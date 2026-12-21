@@ -46,3 +46,6 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0025](0025-patients-separate-from-logins.md) | Patient records are separate from logins | Accepted | 2 |
 | [0026](0026-temporary-passwords-for-staff.md) | Staff accounts start with a one-time temporary password | Accepted | 2 |
 | [0027](0027-reset-codes-before-messaging.md) | Patient password reset codes before email and text exist | Accepted | 2 |
+| [0028](0028-weekly-hours-as-local-times.md) | Weekly hours are local wall-clock times, stored as JSON on their owner | Accepted | 3 |
+| [0029](0029-managers-run-assigned-departments.md) | Managers run only the departments assigned to them | Accepted | 3 |
+| [0030](0030-time-off-as-instants.md) | Time off is stored as real instants, with the local days kept for display | Accepted | 3 |

@@ -65,27 +65,34 @@ How migrations are applied:
 | Local `dotnet run`, Docker Compose, integration tests | Automatically on start (`Database:ApplyMigrationsOnStartup = true`) |
 | Hosted environments (Stage 9) | A separate deployment step (migration bundle or idempotent script) before new API instances start |
 
-## 4.4 Current schema (Stage 2)
+## 4.4 Current schema (Stage 3)
 
 | Table | Purpose | Hospital-owned | Row-level security |
 | --- | --- | --- | --- |
 | `__ef_migrations_history` | Which migrations have been applied (EF Core) | | |
 | `hospitals` | Customer hospitals: name, unique `slug`, `status`, `plan`, `limits_*` columns, `time_zone_id`, contact fields, timestamps; `xmin` as concurrency token | | |
-| `departments` | Departments; unique `(hospital_id, name)` | yes | forced |
+| `departments` | Departments; unique `(hospital_id, name)`; `opening_hours` jsonb (null = the hospital's); `xmin` | yes | forced |
 | `users` | Identity users plus `hospital_id`, `role`, `full_name`, `is_active`, `must_change_password`, `created_at`, `last_login_at`; unique `normalized_user_name`; index `(hospital_id, role)` | yes (null for the platform owner) | forced (platform rows visible in the platform scope) |
 | `user_claims`, `user_logins`, `user_tokens` | Identity's supporting tables | via user | |
 | `user_sessions` | Server-side sessions: user, hospital, created, last seen, absolute expiry, idle limit, revoked at and why, IP, user agent | holds no patient data | |
 | `data_protection_keys` | Keys that encrypt session cookies and national ids, shared by all API instances | | |
 | `patients` | Patient records: `medical_record_number` (unique per hospital), optional `user_id` and `is_account_holder` (unique per account when true), name, phone, email, `date_of_birth`, `sex`, `blood_group`, `allergies` (jsonb list), `no_known_allergies`, `emergency_contact` (jsonb), `national_id_encrypted`, `national_id_last4`, `receive_reminders`, timestamps, `xmin` | yes | forced |
 | `password_reset_codes` | Hashed reset codes: user, created, expires, attempts, used at | yes | forced |
+| `hospital_settings` | One per hospital: `opening_hours` jsonb, `cancellation_cutoff_minutes`, `booking_window_days`, `minimum_notice_minutes`, `xmin` | yes | forced |
+| `holidays` | Closed dates; unique `(hospital_id, date)` | yes | forced |
+| `department_managers` | Which managers run which departments; key `(department_id, user_id)` | yes | forced |
+| `doctors` | Doctor profiles: unique `user_id`, `department_id`, specialty, qualifications, `registration_number` (unique per hospital), `consultation_fee` numeric(10,0), `slot_minutes`, `is_accepting_bookings`, bio, `schedule` jsonb, `xmin` | yes | forced |
+| `time_off` | Doctor time off: `starts_at`, `ends_at` (UTC, end exclusive), `start_date`, `end_date`, `all_day`, reason, `status`, requested and decided by and when, note; index `(doctor_id, starts_at)` | yes | forced |
 | `hospital_counters` | Per-hospital running numbers: `(hospital_id, name)` key, `value` | yes | forced |
 | `audit_log` | Identity column id, hospital (null for platform actions), time, user id, name and role at the time, action, record type and id, `details` (jsonb), IP, trace id. No foreign keys, so entries outlive what they describe | yes | forced (platform rows in the platform scope); append-only trigger |
 
 Migrations: `InitialCreate` (empty baseline, Stage 0),
 `AddHospitalsIdentityAndIsolation` (Stage 1), `AddPatientsAuditAndAccounts`
-(Stage 2: the four tables above, their row-level security, the append-only
+(Stage 2: patients, reset codes, counters, audit log, their row-level security, the append-only
 trigger `audit_log_is_append_only()` and revoking `UPDATE`, `DELETE` and
-`TRUNCATE` on `audit_log` from `hms_app`).
+`TRUNCATE` on `audit_log` from `hms_app`), `AddHospitalSetup` (Stage 3: settings,
+holidays, department managers, doctors, time off, department hours, all with
+row-level security).
 
 Roles: the API connects as `hms_app` (no superuser, no `BYPASSRLS`); migrations
 run as the owner. See [chapter 9](09-tenancy-identity-and-sessions.md#94-second-lock-postgresql-row-level-security).
@@ -97,10 +104,6 @@ constraints, indexes) in the stage that creates it.
 
 | Table | Stage | Main fields | Notes |
 | --- | --- | --- | --- |
-| `departments` | 3 | name, opening hours, managers | |
-| `doctors` | 3 | user, department, specialty, registration number, fee, slot length | Slot length default 15 minutes |
-| `schedules` | 3 | doctor, weekday, start, end | Weekly pattern for free slots |
-| `time_off` | 3 | doctor, from, to, reason, approved by | |
 | `appointments` | 4 | patient, doctor, start, end, status, type, booked by, reason, fee status | Exclusion constraint blocks double booking |
 | `visits` | 6 | appointment, vitals, notes, diagnosis codes | Structured fields plus JSON |
 | `prescription_items` | 6 | visit, medicine, dose, frequency, duration | One row per medicine |

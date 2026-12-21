@@ -13,8 +13,19 @@ function navFor(slug: string, role: UserRole) {
   const items = [{ href: `/${slug}/home`, label: t.nav.home }];
   if (role === "Patient") items.push({ href: `/${slug}/records`, label: t.nav.records });
   if (role === "Management") {
-    items.push({ href: `/${slug}/staff`, label: t.nav.staff }, { href: `/${slug}/audit`, label: t.nav.audit });
+    items.push(
+      { href: `/${slug}/setup`, label: t.setup.navSetup },
+      { href: `/${slug}/departments`, label: t.setup.navDepartments },
+      { href: `/${slug}/doctors`, label: t.setup.navDoctors },
+      { href: `/${slug}/time-off`, label: t.setup.navTimeOff },
+      { href: `/${slug}/staff`, label: t.nav.staff },
+      { href: `/${slug}/audit`, label: t.nav.audit },
+    );
   }
+  if (role === "Manager") {
+    items.push({ href: `/${slug}/doctors`, label: t.setup.navDoctors }, { href: `/${slug}/time-off`, label: t.setup.navTimeOff });
+  }
+  if (role === "Doctor") items.push({ href: `/${slug}/my-schedule`, label: t.setup.navMySchedule });
   items.push({ href: `/${slug}/account/password`, label: t.nav.account });
   return items;
 }

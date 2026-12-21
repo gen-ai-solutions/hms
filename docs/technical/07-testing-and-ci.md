@@ -76,6 +76,20 @@ Helpers: `HospitalWorld` creates a hospital with a signed-in management user and
 adds staff or patients; `HmsApiFactory.ResetCodes` captures reset codes instead
 of sending them.
 
+## 7.2.3 Tests added in Stage 3
+
+| Area | Tests |
+| --- | --- |
+| Domain (unit) | `SchedulingTests`: weekly hours order, split days, touching versus overlapping periods, backwards times, four a day; no hours means no limit; sessions cannot cross a break; doctor profile rules; PMDC numbers in capitals; time off states; ended time off; local times to instants in Karachi and London, including a skipped daylight-saving hour |
+| Setup (integration) | Settings defaults and changes; bad settings explained; holidays one per date, not in the past, removable; departments unique, own hours, managers must be manager accounts, closed ones leave the public list; a department with bookable doctors cannot close; hours cannot shrink below sessions (hospital and department); only management changes setup |
+| Doctors (integration) | New account and profile, the doctor's own view, public list and search; existing account gets one profile; profile errors leave no account behind; unique PMDC numbers; plan doctor limit; split sessions, overlaps, short sessions, slot longer than a session; sessions inside department hours; managers only their departments, profiles management only; hidden when the account is disabled; role kept while a profile exists |
+| Time off (integration) | Request, manager approval, whole days in Karachi time; overlap refused, back-to-back allowed, part days; bad input explained; entered by management is approved and can be cancelled once; managers and doctors limited to their own; no profile yet |
+| Frontend (Vitest) | Weekly hours helpers |
+| Browser (Playwright) | Management adds a department with hours, a manager assigned to it and a doctor; the manager sets the schedule; the doctor sees it and requests time off; the manager approves; the public page lists the doctor (desktop and phone) |
+
+`HospitalWorld` gained `CreateDepartmentAsync`, `CreateDoctorAsync` and
+`SignedInDoctorAsync`.
+
 ## 7.3 How the integration tests work
 
 ```

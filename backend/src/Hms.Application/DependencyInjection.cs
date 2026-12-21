@@ -1,8 +1,10 @@
 using Hms.Application.Accounts;
 using Hms.Application.Audit;
+using Hms.Application.Doctors;
 using Hms.Application.Hospitals;
 using Hms.Application.Patients;
 using Hms.Application.Platform;
+using Hms.Application.Setup;
 using Hms.Application.Staff;
 using Hms.Application.SystemStatus;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +29,11 @@ public static class DependencyInjection
         services.AddScoped<IMyPatientsService, MyPatientsService>();
         services.AddScoped<PatientProfileUpdater>();
         services.AddScoped<IAuditQueryService, AuditQueryService>();
+        services.AddScoped<DepartmentAccess>();
+        services.AddScoped<IHospitalSetupService, HospitalSetupService>();
+        services.AddScoped<IDoctorAdminService, DoctorAdminService>();
+        services.AddScoped<ITimeOffService, TimeOffService>();
+        services.AddScoped<IDoctorDirectoryService, DoctorDirectoryService>();
         return services;
     }
 }

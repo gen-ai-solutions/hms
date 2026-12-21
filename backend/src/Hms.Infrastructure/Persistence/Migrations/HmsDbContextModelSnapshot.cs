@@ -263,6 +263,173 @@ namespace Hms.Infrastructure.Persistence.Migrations
                     b.ToTable("audit_log", (string)null);
                 });
 
+            modelBuilder.Entity("Hms.Domain.Doctors.Doctor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Bio")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("bio");
+
+                    b.Property<decimal>("ConsultationFee")
+                        .HasPrecision(10)
+                        .HasColumnType("numeric(10,0)")
+                        .HasColumnName("consultation_fee");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hospital_id");
+
+                    b.Property<bool>("IsAcceptingBookings")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_accepting_bookings");
+
+                    b.Property<string>("Qualifications")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("qualifications");
+
+                    b.Property<string>("RegistrationNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("registration_number");
+
+                    b.Property<int>("SlotMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("slot_minutes");
+
+                    b.Property<string>("Specialty")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("specialty");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("_schedule")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("schedule");
+
+                    b.HasKey("Id")
+                        .HasName("pk_doctors");
+
+                    b.HasIndex("DepartmentId")
+                        .HasDatabaseName("ix_doctors_department_id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_doctors_user_id");
+
+                    b.HasIndex("HospitalId", "RegistrationNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_doctors_hospital_id_registration_number");
+
+                    b.ToTable("doctors", (string)null);
+                });
+
+            modelBuilder.Entity("Hms.Domain.Doctors.TimeOff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AllDay")
+                        .HasColumnType("boolean")
+                        .HasColumnName("all_day");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("decision_note");
+
+                    b.Property<Guid>("DoctorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doctor_id");
+
+                    b.Property<DateOnly>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hospital_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid>("RequestedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_time_off");
+
+                    b.HasIndex("DoctorId", "StartsAt")
+                        .HasDatabaseName("ix_time_off_doctor_id_starts_at");
+
+                    b.HasIndex("HospitalId", "Status")
+                        .HasDatabaseName("ix_time_off_hospital_id_status");
+
+                    b.ToTable("time_off", (string)null);
+                });
+
             modelBuilder.Entity("Hms.Domain.Hospitals.Department", b =>
                 {
                     b.Property<Guid>("Id")
@@ -289,6 +456,16 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("_openingHours")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("opening_hours");
+
                     b.HasKey("Id")
                         .HasName("pk_departments");
 
@@ -297,6 +474,60 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_departments_hospital_id_name");
 
                     b.ToTable("departments", (string)null);
+                });
+
+            modelBuilder.Entity("Hms.Domain.Hospitals.DepartmentManager", b =>
+                {
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("department_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hospital_id");
+
+                    b.HasKey("DepartmentId", "UserId")
+                        .HasName("pk_department_managers");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_department_managers_user_id");
+
+                    b.ToTable("department_managers", (string)null);
+                });
+
+            modelBuilder.Entity("Hms.Domain.Hospitals.Holiday", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hospital_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_holidays");
+
+                    b.HasIndex("HospitalId", "Date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_holidays_hospital_id_date");
+
+                    b.ToTable("holidays", (string)null);
                 });
 
             modelBuilder.Entity("Hms.Domain.Hospitals.Hospital", b =>
@@ -403,6 +634,50 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_hospitals_slug");
 
                     b.ToTable("hospitals", (string)null);
+                });
+
+            modelBuilder.Entity("Hms.Domain.Hospitals.HospitalSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("BookingWindowDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("booking_window_days");
+
+                    b.Property<int>("CancellationCutoffMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("cancellation_cutoff_minutes");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hospital_id");
+
+                    b.Property<int>("MinimumNoticeMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_notice_minutes");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("_openingHours")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("opening_hours");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hospital_settings");
+
+                    b.HasIndex("HospitalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_hospital_settings_hospital_id");
+
+                    b.ToTable("hospital_settings", (string)null);
                 });
 
             modelBuilder.Entity("Hms.Domain.Patients.Patient", b =>
@@ -721,6 +996,40 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_users_hospitals_hospital_id");
                 });
 
+            modelBuilder.Entity("Hms.Domain.Doctors.Doctor", b =>
+                {
+                    b.HasOne("Hms.Domain.Hospitals.Department", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_doctors_departments_department_id");
+
+                    b.HasOne("Hms.Domain.Hospitals.Hospital", null)
+                        .WithMany()
+                        .HasForeignKey("HospitalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_doctors_hospitals_hospital_id");
+
+                    b.HasOne("Hms.Application.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_doctors_users_user_id");
+                });
+
+            modelBuilder.Entity("Hms.Domain.Doctors.TimeOff", b =>
+                {
+                    b.HasOne("Hms.Domain.Doctors.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_time_off_doctors_doctor_id");
+                });
+
             modelBuilder.Entity("Hms.Domain.Hospitals.Department", b =>
                 {
                     b.HasOne("Hms.Domain.Hospitals.Hospital", null)
@@ -729,6 +1038,43 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_departments_hospitals_hospital_id");
+                });
+
+            modelBuilder.Entity("Hms.Domain.Hospitals.DepartmentManager", b =>
+                {
+                    b.HasOne("Hms.Domain.Hospitals.Department", null)
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_managers_departments_department_id");
+
+                    b.HasOne("Hms.Application.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_department_managers_users_user_id");
+                });
+
+            modelBuilder.Entity("Hms.Domain.Hospitals.Holiday", b =>
+                {
+                    b.HasOne("Hms.Domain.Hospitals.Hospital", null)
+                        .WithMany()
+                        .HasForeignKey("HospitalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_holidays_hospitals_hospital_id");
+                });
+
+            modelBuilder.Entity("Hms.Domain.Hospitals.HospitalSettings", b =>
+                {
+                    b.HasOne("Hms.Domain.Hospitals.Hospital", null)
+                        .WithMany()
+                        .HasForeignKey("HospitalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_hospital_settings_hospitals_hospital_id");
                 });
 
             modelBuilder.Entity("Hms.Domain.Patients.Patient", b =>

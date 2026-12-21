@@ -54,6 +54,12 @@ look after (up to 10 people in total, for example your children or a parent).
 Every view and change of a patient record is logged so the hospital can see who
 looked at it.
 
+## Finding a doctor (Stage 3)
+
+Your hospital's page lists its departments and the doctors taking bookings,
+with each doctor's specialty, department and consultation fee. Booking opens in
+Stage 4.
+
 ## Coming in Stage 4: booking
 
 - Find a doctor by department or name.

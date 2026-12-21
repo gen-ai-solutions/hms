@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getMessages } from "@/i18n";
 import { apiFetch } from "@/lib/api/server";
-import type { DepartmentSummary } from "@/lib/api/types";
-import { formatPhone } from "@/lib/format";
+import type { DepartmentSummary, PublicDoctor } from "@/lib/api/types";
+import { formatMoney, formatPhone } from "@/lib/format";
 import { lookupHospital } from "@/lib/hospital";
 
 const t = getMessages();
@@ -30,7 +30,10 @@ export default async function HospitalHome({ params }: PageProps<"/[hospital]">)
   }
 
   const { hospital } = lookup;
-  const departments = await apiFetch<DepartmentSummary[]>(`/api/v1/h/${hospital.slug}/departments`);
+  const [departments, doctors] = await Promise.all([
+    apiFetch<DepartmentSummary[]>(`/api/v1/h/${hospital.slug}/departments`),
+    apiFetch<PublicDoctor[]>(`/api/v1/h/${hospital.slug}/doctors`),
+  ]);
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-12">
@@ -53,6 +56,22 @@ export default async function HospitalHome({ params }: PageProps<"/[hospital]">)
                 <li key={d.id}>
                   <span className="font-medium">{d.name}</span>
                   {d.description && <span className="block text-zinc-500">{d.description}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <Card title={t.hospitalPublic.doctors} className="sm:col-span-2">
+          {doctors.length === 0 ? (
+            <EmptyState>{t.hospitalPublic.noDoctors}</EmptyState>
+          ) : (
+            <ul className="grid gap-3 text-sm sm:grid-cols-2">
+              {doctors.map((d) => (
+                <li key={d.id}>
+                  <span className="font-medium">{d.fullName}</span>
+                  <span className="block text-zinc-500">
+                    {d.specialty} · {d.departmentName} · {formatMoney(d.consultationFee)}
+                  </span>
                 </li>
               ))}
             </ul>

@@ -7,7 +7,7 @@ namespace Hms.Domain.Hospitals;
 /// Stage 1 introduces the table as the first hospital-owned data; Stage 3 adds
 /// opening hours, managers and the management screens.
 /// </summary>
-public sealed class Department : Entity, IHospitalOwned
+public sealed class Department : Entity, IHospitalOwned, IAuditable
 {
     private Department() { }
 
@@ -21,6 +21,20 @@ public sealed class Department : Entity, IHospitalOwned
     public string Name { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public bool IsActive { get; private set; }
+
+    private List<Scheduling.TimeRange>? _openingHours;
+
+    /// <summary>The department's own hours, or null to use the hospital's.</summary>
+    public IReadOnlyList<Scheduling.TimeRange>? OpeningHours => _openingHours;
+
+    public uint Version { get; private set; }
+
+    /// <summary>Null or an empty list means "same as the hospital".</summary>
+    public void SetOpeningHours(IEnumerable<Scheduling.TimeRange>? hours)
+    {
+        var validated = Scheduling.WeeklyHours.Validate(hours, "openingHours");
+        _openingHours = validated.Count == 0 ? null : [.. validated];
+    }
 
     public void Rename(string name, string? description)
     {

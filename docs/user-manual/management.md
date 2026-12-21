@@ -70,13 +70,59 @@ and text messages are set up (Stage 7), only the development copy can deliver
 these codes; until then the front desk resets a patient's password in person
 (Stage 4).
 
-## Coming in Stage 3: hospital setup
+## Setting up your hospital (Stage 3)
 
-- Add and edit departments and their opening hours.
-- Add doctors: department, specialty, registration number, fee and slot length.
-- Assign managers to the departments they run.
-- Set hospital settings: opening hours and how close to an appointment patients
-  may still cancel (default 2 hours).
+Do these in order the first time: hospital setup, departments, managers,
+doctors, schedules.
+
+### Hospital setup
+
+Choose **Hospital setup**.
+
+- **Opening hours:** choose **Add a period** for each open period (day, from,
+  to). A day can have several periods, for example 08:00 to 14:00 and 17:00 to
+  21:00. A day with no period is closed. Leave the list empty if you do not want
+  a hospital-wide limit. Doctors' sessions must fall inside these hours unless
+  their department sets its own.
+- **Booking rules:** how long before an appointment patients can still cancel or
+  move it (default 120 minutes), how many days ahead they can book (default 30),
+  and how soon before a slot they can still book (default 60 minutes; the front
+  desk can always book later).
+- **Holidays:** add each day the outpatient service is closed (Eid, national
+  holidays). No appointments are offered on those days.
+
+You cannot shrink the hours while a doctor's session would fall outside them:
+change that doctor's schedule first.
+
+### Departments
+
+Choose **Departments**, then **Add department**: a name, an optional
+description, and the department's own hours if they differ from the hospital's.
+Open a department to change it, to tick the **managers** who run it, or to
+**close** it (only when none of its doctors still take bookings). Closed
+departments disappear from patients' screens and can be reopened.
+
+### Doctors
+
+Choose **Doctors**, then **Add doctor**.
+
+1. Choose **Create a new doctor account** (name and mobile number) or **Use an
+   existing doctor account** made earlier under Staff.
+2. Choose the department and enter the specialty, qualifications, **PMDC
+   registration number** (unique in your hospital), consultation fee in rupees,
+   and appointment length (default 15 minutes).
+3. Choose **Add doctor**. For a new account, HMS shows a temporary password once.
+
+Open a doctor to change the profile, untick **Patients can book this doctor** to
+hide them from booking for a while, set their **weekly schedule** (the sessions
+they see patients, inside the opening hours), and enter or decide **time off**.
+Your plan limits how many doctors you can have.
+
+### Time off
+
+**Time off** lists requests waiting for a decision (approve, or decline with a
+note) and time off already agreed (which you can cancel). Time off you enter for
+a doctor is approved at once.
 
 ## Coming in Stage 8: reports
 
