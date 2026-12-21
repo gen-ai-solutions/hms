@@ -133,6 +133,13 @@ area. It needs no login and shows only token numbers, never names. Leave it open
 and it refreshes every 15 seconds. To show one department, add
 `?departmentId=` and the department's id to the address.
 
+## Follow-ups (Stage 6)
+
+**Follow-ups** on the front desk lists patients a doctor asked to come back, by
+due date, and whether they have already booked with that doctor. **Book
+follow-up** opens booking for that patient and doctor. You see only who and
+when, never the medical reason. You cannot open visit records or clinical notes.
+
 ## Coming in Stage 8: daily numbers
 
 - Today's load per doctor, waiting times and no-shows for your departments.

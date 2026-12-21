@@ -97,6 +97,16 @@ actions are in `app/[hospital]/clinic-actions.ts`; forms in
 all day. `lib/format.ts` gained `localToday` (today in the hospital's zone, not
 the device's) and `minutesSince`.
 
+## 5.2.6 Screens (Stage 6)
+
+Listed in [chapter 14, section 14.9](14-visit-record.md#149-screens). Server
+actions are in `app/[hospital]/visit-actions.ts`. `VisitEditor` holds the draft
+in the browser and posts it as JSON (`lib/visit-form.ts` parses it, tested);
+two submit buttons (`intent` = save or sign) share one form. `VisitBody` and
+`PatientBanner` are shared by the doctor's and the patient's pages; the clinical
+notes are passed only on doctors' pages. `PrintButton` prints the patient's
+summary.
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser

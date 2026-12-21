@@ -105,12 +105,19 @@ waiting area shows the token being seen.
 If you come without a booking, the desk can add you to a doctor's queue that
 day as a walk-in.
 
-## Coming in Stage 6: after your visit
+## After your visit (Stage 6)
 
-- See your upcoming and past visits.
-- Read your visit summary and prescription.
-- If the doctor asks for a follow-up, it is booked for you or you are reminded
-  to book it.
+Choose **My visits** to see the visits your doctor has signed, for you and your
+family. Open one to read:
+
+- your vitals, the complaint and the diagnosis;
+- the prescription: each medicine with dose, how often and for how many days;
+- the doctor's advice, and any later additions from the doctor;
+- the follow-up date, if the doctor wants to see you again.
+
+**Print** gives a copy for the pharmacy. **Book follow-up** takes you to booking.
+The doctor's own clinical notes are for the medical team and are not shown here;
+ask the hospital if you need a full copy of your records.
 
 ## Coming in Stage 7: reminders
 

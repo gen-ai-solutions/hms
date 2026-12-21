@@ -217,6 +217,17 @@ request never uses one up, and unique indexes back up both sequences.
 to `status = 'InConsultation'`. The service checks first for a clear message;
 the index settles races between two tabs.
 
+### Answer shapes per audience (Stage 6)
+
+Doctors, patients and the desk get different types for the same visit
+(`VisitDto`, `PatientVisitDto`, `FollowUpDto`). What an audience may not see is
+not in its type at all, rather than hidden by the screen.
+
+### Marker interface for sensitive audit (Stage 6)
+
+`IClinicalRecord` tells the audit interceptor to keep field names and drop
+values, so any future clinical entity is protected by implementing it.
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense
