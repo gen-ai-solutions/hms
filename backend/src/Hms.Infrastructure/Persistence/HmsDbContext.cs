@@ -57,6 +57,8 @@ public sealed class HmsDbContext(DbContextOptions<HmsDbContext> options, ITenant
 
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
+    public DbSet<Domain.Visits.Visit> Visits => Set<Domain.Visits.Visit>();
+
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();

@@ -239,6 +239,86 @@ export type DoctorDay = {
   averageWaitMinutes: number;
 };
 
+export type Vitals = {
+  temperatureC?: number | null;
+  pulsePerMinute?: number | null;
+  systolicMmHg?: number | null;
+  diastolicMmHg?: number | null;
+  respiratoryRatePerMinute?: number | null;
+  oxygenSaturationPercent?: number | null;
+  weightKg?: number | null;
+  heightCm?: number | null;
+};
+
+export type Diagnosis = { description: string; code: string | null };
+
+export type PrescriptionLine = {
+  medicine: string;
+  dose: string;
+  frequency: string;
+  durationDays: number | null;
+  instructions: string | null;
+  allergyOverrideReason?: string | null;
+};
+
+export type Addendum = { at: string; byId: string; byName: string; text: string };
+
+/** A visit as doctors see it (with clinical notes). */
+export type Visit = {
+  id: string;
+  appointmentId: string;
+  date: string;
+  doctorName: string;
+  departmentName: string;
+  status: "Draft" | "Final";
+  vitals: Vitals | null;
+  bodyMassIndex: number | null;
+  chiefComplaint: string | null;
+  clinicalNotes: string | null;
+  diagnoses: Diagnosis[];
+  prescription: PrescriptionLine[];
+  adviceToPatient: string | null;
+  followUpDate: string | null;
+  followUpNote: string | null;
+  addenda: Addendum[];
+  updatedAt: string;
+  signedAt: string | null;
+};
+
+export type VisitWorkspace = { appointment: Appointment; patient: PatientProfile; visit: Visit | null; canWrite: boolean };
+
+export type PatientHistory = { patient: PatientProfile; visits: Visit[] };
+
+/** A visit as the patient sees it: no clinical notes. */
+export type PatientVisit = {
+  id: string;
+  date: string;
+  patientName: string;
+  doctorName: string;
+  departmentName: string;
+  vitals: Vitals | null;
+  chiefComplaint: string | null;
+  diagnoses: Diagnosis[];
+  prescription: PrescriptionLine[];
+  adviceToPatient: string | null;
+  followUpDate: string | null;
+  followUpNote: string | null;
+  addenda: string[];
+  signedAt: string | null;
+};
+
+export type FollowUp = {
+  visitId: string;
+  patient: PatientRef;
+  doctor: { id: string; fullName: string; departmentName: string };
+  dueDate: string;
+  visitDate: string;
+  bookedAppointmentId: string | null;
+  bookedFor: string | null;
+};
+
+export type UnsignedItem = { appointmentId: string; date: string; localTime: string; patientName: string; hasDraft: boolean };
+
 /** The waiting-room screen: token numbers only. */
 export type QueueBoardEntry = {
   doctorId: string;

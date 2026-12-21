@@ -41,6 +41,9 @@ public static class DependencyInjection
         services.AddScoped<Clinic.ClinicDay>();
         services.AddScoped<Clinic.IClinicDeskService, Clinic.ClinicDeskService>();
         services.AddScoped<Clinic.IDoctorDayService, Clinic.DoctorDayService>();
+        services.AddScoped<Visits.IDoctorVisitService, Visits.DoctorVisitService>();
+        services.AddScoped<Visits.IPatientVisitService, Visits.PatientVisitService>();
+        services.AddScoped<Visits.IFollowUpService, Visits.FollowUpService>();
         return services;
     }
 }

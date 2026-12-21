@@ -54,13 +54,56 @@ Choose **My day**. The page refreshes on its own every 20 seconds.
 
 Patients are checked in at the front desk, not by you.
 
-## Coming in Stage 6: the visit record
+## The visit record (Stage 6)
 
-- Open the history of a patient booked with you.
-- Record vitals, notes, diagnosis and prescription (one line per medicine:
-  medicine, dose, frequency, duration).
-- Book a follow-up, or ask the patient to book one.
-- The patient sees the visit summary and prescription in their account.
+### Writing the visit
+
+After **Call next patient**, choose **Visit record**. The top of the page shows
+the patient's age, sex, blood group and **allergies** in red. If it says "No
+allergies recorded", ask the patient.
+
+Fill in what you need; everything is optional until you sign:
+
+- **Vitals:** temperature, pulse, blood pressure (both numbers), breathing rate,
+  oxygen saturation, weight and height. BMI is worked out for you. Numbers far
+  outside human ranges are refused as typing mistakes.
+- **Complaint:** why the patient came.
+- **Clinical notes (doctors only):** history, examination and your reasoning.
+  Patients, managers and management never see this.
+- **Diagnoses:** in words, with an ICD-10 code if you like (for example J06.9).
+  **Add a diagnosis** for more.
+- **Prescription:** **Add a medicine** for each one: medicine and strength, dose,
+  how often, number of days (empty for ongoing) and instructions.
+- **Advice for the patient:** this is what the patient reads, so write it for them.
+- **Follow-up on:** a date, and a short note for the patient.
+
+**Save draft** keeps your work; you can come back to it from **My day**. You can
+finish the consultation and write the notes afterwards.
+
+### Allergy warning
+
+If a medicine matches one of the patient's recorded medicine allergies by drug
+class (for example amoxicillin or Augmentin for a penicillin allergy), HMS
+refuses to save and names the allergy under that medicine. Change the medicine,
+or give a **reason to prescribe despite the allergy**; the reason is kept with
+the prescription. This check knows common names, not every brand: you remain
+responsible for the prescription.
+
+### Signing and addenda
+
+**Sign visit** makes the record final; it needs at least a complaint or a
+diagnosis. After that the patient can read the summary. A signed visit cannot be
+changed: use **Add an addendum** for corrections or later results; it is shown
+with the date and your name.
+
+**Still to sign** on **My day** lists patients from the last 30 days whose visit
+is a draft or not written.
+
+### A patient's history
+
+**History** on the visit page shows the patient's signed visits with every doctor
+at this hospital, newest first. You can open a patient's history only if they are
+or were booked with you. Every time you open a record or a history, it is logged.
 
 ## Later: AI help
 

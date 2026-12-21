@@ -375,6 +375,19 @@ Explained in [chapter 13](13-clinic-day.md).
 | Application | `Clinic/ClinicDeskService`, `Clinic/DoctorDayService`, `Clinic/ClinicModels` | The desk's and the doctor's sides of the day |
 | Api | `Endpoints/HospitalClinicEndpoints` | All Stage 5 endpoints; `AppExceptionHandler` maps the one-consultation index to `409 finish_current_first` |
 
+## 2.6.5 Classes added in Stage 6
+
+Explained in [chapter 14](14-visit-record.md).
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Domain | `Visits/Visit`, `VisitStatus`, `Vitals`, `Diagnosis`, `PrescriptionLine`, `Addendum` | The visit record and its checked parts |
+| Domain | `Visits/MedicineAllergyCheck`, `AllergyMatch` | Medicine names against recorded allergy classes |
+| Domain | `Common/IClinicalRecord` | Audit entries keep field names, never values; `ValidationException` can carry a specific code |
+| Application | `Visits/DoctorVisitService`, `PatientVisitService`, `FollowUpService`, `VisitModels`, `VisitMapping` | Doctors', patients' and the desk's sides |
+| Infrastructure | `Persistence/Configurations/VisitConfiguration`; `Auditing/AuditSaveChangesInterceptor` masks clinical records and health details | Mapping and the audit rule |
+| Api | `Endpoints/HospitalVisitEndpoints` | All Stage 6 endpoints |
+
 ## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):

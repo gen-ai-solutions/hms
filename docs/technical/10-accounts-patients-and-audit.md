@@ -167,7 +167,10 @@ trace id (so an entry can be matched with server logs).
 
 What never reaches the log: password hashes, security stamps, lockout counters,
 temporary passwords and reset codes. Encrypted columns appear only as
-`{"changed": true}`.
+`{"changed": true}`, and from Stage 6 so do a patient's allergies, "no known
+allergies" and blood group, and every field of a clinical record such as a visit
+([chapter 14.6](14-visit-record.md#146-the-audit-log-and-clinical-content)),
+because management reads this log.
 
 The table is **append-only**. A trigger refuses `UPDATE`, `DELETE` and
 `TRUNCATE` for every database role including the table owner, and the app role

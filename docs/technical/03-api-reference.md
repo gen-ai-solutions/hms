@@ -125,6 +125,12 @@ Status codes used:
 | `GET` | `/api/v1/h/{hospital}/me/doctor/day` | My day (`date`) | Doctor |
 | `POST` | `/api/v1/h/{hospital}/me/doctor/queue/next` | Call the lowest waiting token | Doctor |
 | `POST` | `/api/v1/h/{hospital}/me/doctor/appointments/{id}/start`, `/complete` | Call out of turn; finish | Doctor |
+| `GET`, `PUT` | `/api/v1/h/{hospital}/me/doctor/appointments/{id}/visit` | The visit workspace (logged as a view); save the draft | Doctor of the appointment |
+| `POST` | `/api/v1/h/{hospital}/me/doctor/appointments/{id}/visit/sign`, `/visit/addenda` | Sign; add an addendum | Doctor of the appointment |
+| `GET` | `/api/v1/h/{hospital}/me/doctor/patients/{id}/history` | Signed history (logged as a view) | Doctor the patient is booked with |
+| `GET` | `/api/v1/h/{hospital}/me/doctor/unsigned` | Seen in the last 30 days, not yet signed | Doctor |
+| `GET` | `/api/v1/h/{hospital}/me/visits` (+ `/{id}`) | My and my family's signed visit summaries | Patient |
+| `GET` | `/api/v1/h/{hospital}/desk/follow-ups` | Follow-ups due (`from`, `to`), booked or not | Desk |
 | `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
 | `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
@@ -558,12 +564,50 @@ Errors: `422 queue_empty`, `409 finish_current_first`, `422 not_today`,
     "nowSeeing": 4, "next": [5, 6, 8], "waiting": 3 } ]
 ```
 
-## 3.13 Planned endpoints
+## 3.13 The visit record (Stage 6)
+
+Explained in [chapter 14](14-visit-record.md).
+
+### Saving a draft
+
+`PUT /me/doctor/appointments/{id}/visit`:
+
+```json
+{ "vitals": { "temperatureC": 38.4, "pulsePerMinute": 96, "systolicMmHg": 124, "diastolicMmHg": 82,
+              "respiratoryRatePerMinute": null, "oxygenSaturationPercent": 95, "weightKg": 62, "heightCm": 160 },
+  "chiefComplaint": "Cough and fever for five days",
+  "clinicalNotes": "Crackles at the right base.",
+  "diagnoses": [ { "description": "Community-acquired pneumonia", "code": "J18.9" } ],
+  "prescription": [ { "medicine": "Azithromycin 500 mg", "dose": "1 tablet", "frequency": "once a day",
+                      "durationDays": 3, "instructions": null, "allergyOverrideReason": null } ],
+  "adviceToPatient": "Drink plenty of fluids.", "followUpDate": "2027-01-11", "followUpNote": "Recheck chest" }
+```
+
+Answers the visit (`status` `Draft` or `Final`, `bodyMassIndex`, `addenda`,
+`signedAt`). Errors: `400` with fields such as `vitals.temperatureC`,
+`diagnoses[0].code`, `prescription[1].dose`, `followUpDate`; `400
+allergy_warning` with `prescription[i].allergyOverrideReason`; `422
+visit_not_open`, `visit_signed`, `visit_incomplete` (sign), `visit_not_signed`
+(addendum on a draft); `404` for another doctor's appointment.
+
+`GET …/visit` answers `{ "appointment": {…}, "patient": {…with allergies},
+"visit": {…} | null, "canWrite": true }`.
+
+### Patients and the desk
+
+`GET /me/visits` answers summaries with `patientName`, `doctorName`,
+`departmentName`, `vitals`, `chiefComplaint`, `diagnoses`, `prescription`,
+`adviceToPatient`, `followUpDate`, `followUpNote`, `addenda` (text) and
+`signedAt`, and no clinical notes. Drafts and other people's visits are `404`.
+
+`GET /desk/follow-ups` answers
+`[{ "visitId", "patient": {…}, "doctor": {…}, "dueDate", "visitDate", "bookedAppointmentId", "bookedFor" }]`.
+
+## 3.14 Planned endpoints
 
 Listed so reviewers can see where each stage will add to the API. Each is
 documented here in full when it lands.
 
 | Stage | Area | Examples |
 | --- | --- | --- |
-| 6 | Visit record | vitals, notes, diagnosis, prescription, follow-up |
 | 8 | Reports | manager, management and platform dashboards |

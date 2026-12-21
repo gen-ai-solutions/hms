@@ -9,3 +9,10 @@ public interface IAuditable
 {
     Guid Id { get; }
 }
+
+/// <summary>
+/// A record holding clinical content (notes, diagnoses, prescriptions). The audit log
+/// keeps who changed it, when and which fields, but never the values, because
+/// management reads the audit log and must not see clinical notes.
+/// </summary>
+public interface IClinicalRecord : IAuditable;

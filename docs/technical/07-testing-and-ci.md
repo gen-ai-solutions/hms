@@ -118,6 +118,15 @@ database (in the system scope) to reach "the time has ended" without a fake
 clock. Tests that need today's slots skip themselves close to midnight in
 Karachi, when there are none left.
 
+## 7.2.6 Tests added in Stage 6
+
+| Area | Tests |
+| --- | --- |
+| Domain (unit) | `VisitTests`: vitals ranges, both blood-pressure numbers, BMI; ICD-10 shapes good and bad; prescription lines; draft, sign, addendum and no edits after signing; no empty signing; follow-up dates; allergy matches by class and brand |
+| Visit record (integration) | Write, sign and the patient's summary without notes; drafts hidden from patients; signed visits change only by addendum; writing only after the patient is called and only by their doctor; the allergy warning and a kept override reason; field-by-field errors; the treating doctor's history across doctors, others' drafts hidden, views logged; management and managers locked out and the audit log free of clinical text and allergies; still to sign; follow-ups for the desk without the note, booked when the patient books; family visits visible to the account holder only |
+| Frontend (Vitest) | Reading the visit form: numbers with a comma, blank rows, partial lines, broken input, round trip |
+| Browser (Playwright) | Walk-in, call, write and sign the visit; the patient reads the summary without the notes; the desk sees the follow-up (desktop and phone) |
+
 ## 7.3 How the integration tests work
 
 ```

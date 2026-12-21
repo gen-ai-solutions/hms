@@ -15,16 +15,23 @@ namespace Hms.Infrastructure.Auditing;
 /// </summary>
 /// <remarks>
 /// Changes record only the fields that changed, with before and after values. Secrets are
-/// never copied: encrypted columns are shown as "(changed)", and Identity's password
+/// never copied: encrypted columns and health details are shown as "(changed)", clinical
+/// records (<see cref="IClinicalRecord"/>) show only which fields changed, and Identity's password
 /// hash, security stamp and lockout counters are not audited at all (failed logins have
 /// their own entries).
 /// </remarks>
 internal sealed class AuditSaveChangesInterceptor(AuditContext context) : SaveChangesInterceptor
 {
-    /// <summary>Columns whose values must never reach the log.</summary>
+    /// <summary>
+    /// Columns whose values must never reach the log: secrets, and a patient's health details,
+    /// because management reads the audit log and does not see clinical information.
+    /// </summary>
     private static readonly HashSet<string> MaskedProperties = new(StringComparer.Ordinal)
     {
         "NationalIdEncrypted",
+        "Allergies",
+        "NoKnownAllergies",
+        "BloodGroup",
     };
 
     private static readonly HashSet<string> AuditedUserProperties = new(StringComparer.Ordinal)
@@ -60,6 +67,9 @@ internal sealed class AuditSaveChangesInterceptor(AuditContext context) : SaveCh
             if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
             switch (entry.Entity)
             {
+                case IClinicalRecord clinical:
+                    entries.AddRange(Describe(entry, clinical.Id, entry.Metadata.ClrType.Name, _ => true, maskAll: true));
+                    break;
                 case IAuditable auditable:
                     entries.AddRange(Describe(entry, auditable.Id, entry.Metadata.ClrType.Name, _ => true));
                     break;
@@ -75,7 +85,7 @@ internal sealed class AuditSaveChangesInterceptor(AuditContext context) : SaveCh
         }
     }
 
-    private IEnumerable<AuditEntry> Describe(EntityEntry entry, Guid id, string entityType, Func<string, bool> include)
+    private IEnumerable<AuditEntry> Describe(EntityEntry entry, Guid id, string entityType, Func<string, bool> include, bool maskAll = false)
     {
         var action = entry.State switch
         {
@@ -97,7 +107,7 @@ internal sealed class AuditSaveChangesInterceptor(AuditContext context) : SaveCh
             if (action == AuditAction.Update && (!property.IsModified || Equals(before, after) || SameJson(before, after))) continue;
             if (action == AuditAction.Create && after is null) continue;
 
-            changes[ToCamel(name)] = MaskedProperties.Contains(name)
+            changes[ToCamel(name)] = maskAll || MaskedProperties.Contains(name)
                 ? new { changed = true }
                 : action switch
                 {

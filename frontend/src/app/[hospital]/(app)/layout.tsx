@@ -15,6 +15,7 @@ function navFor(slug: string, role: UserRole) {
     items.push(
       { href: `/${slug}/book`, label: t.booking.navBook },
       { href: `/${slug}/appointments`, label: t.booking.navAppointments },
+      { href: `/${slug}/visits`, label: t.visits.navMyVisits },
       { href: `/${slug}/records`, label: t.nav.records },
     );
   }

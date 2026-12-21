@@ -55,3 +55,7 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0034](0034-tokens-per-doctor-per-day.md) | Tokens are numbered per doctor per day at check-in, and never reused | Accepted | 5 |
 | [0035](0035-public-queue-board-tokens-only.md) | The waiting-room screen is public and shows token numbers only | Accepted | 5 |
 | [0036](0036-fees-recorded-not-processed.md) | The desk records fees; HMS does not process payments | Accepted | 5 |
+| [0037](0037-signed-visits-change-only-by-addendum.md) | Signed visits change only by addendum | Accepted | 6 |
+| [0038](0038-patient-summary-without-clinical-notes.md) | Patients read a visit summary; clinical notes stay with doctors | Accepted | 6 |
+| [0039](0039-medicine-allergy-check-by-class.md) | Medicines are checked against recorded allergies by drug class, with a reason to override | Accepted | 6 |
+| [0040](0040-visit-parts-as-json.md) | A visit's vitals, diagnoses, prescription and addenda are JSON columns | Accepted | 6 |
