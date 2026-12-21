@@ -44,3 +44,18 @@ export async function firstLogin(page: Page, slug: string, phone: string, tempor
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByRole("heading", { name: /^Welcome,/ })).toBeVisible();
 }
+
+/** Platform owner creates a hospital with a management account; returns the management page, signed in. */
+export async function hospitalWithManagement(browser: import("@playwright/test").Browser, name: string, slug: string) {
+  const owner = await (await browser.newContext()).newPage();
+  await loginAsPlatformOwner(owner);
+  await createHospital(owner, name, slug);
+  const phone = uniquePhone();
+  await owner.getByLabel("Name", { exact: true }).last().fill("Mona Management");
+  await owner.getByLabel("Phone number").last().fill(phone);
+  await owner.getByRole("button", { name: "Add management account" }).click();
+  const temporary = (await owner.getByTestId("temporary-password").textContent())!.trim();
+  const management = await (await browser.newContext()).newPage();
+  await firstLogin(management, slug, phone, temporary);
+  return management;
+}

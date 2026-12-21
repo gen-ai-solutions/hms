@@ -108,3 +108,82 @@ export type AuditEntry = {
   details: unknown;
   ipAddress: string | null;
 };
+
+export type Weekday = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
+export const WEEKDAYS: Weekday[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/** A weekly period; times are "HH:mm:ss" local to the hospital. */
+export type TimeRange = { day: Weekday; start: string; end: string };
+
+export type HospitalSettings = {
+  openingHours: TimeRange[];
+  cancellationCutoffMinutes: number;
+  bookingWindowDays: number;
+  minimumNoticeMinutes: number;
+};
+
+export type Holiday = { id: string; date: string; name: string };
+
+export type PersonRef = { id: string; fullName: string };
+
+export type DepartmentAdmin = {
+  id: string;
+  name: string;
+  description: string | null;
+  isActive: boolean;
+  openingHours: TimeRange[] | null;
+  managers: PersonRef[];
+  doctorCount: number;
+};
+
+export type DoctorAdmin = {
+  id: string;
+  userId: string;
+  fullName: string;
+  phone: string;
+  accountActive: boolean;
+  departmentId: string;
+  departmentName: string;
+  specialty: string;
+  qualifications: string | null;
+  registrationNumber: string;
+  consultationFee: number;
+  slotMinutes: number;
+  isAcceptingBookings: boolean;
+  bio: string | null;
+  schedule: TimeRange[];
+};
+
+export type PublicDoctor = {
+  id: string;
+  fullName: string;
+  departmentId: string;
+  departmentName: string;
+  specialty: string;
+  qualifications: string | null;
+  consultationFee: number;
+  slotMinutes: number;
+  bio: string | null;
+  schedule: TimeRange[];
+};
+
+export type TimeOffStatus = "Requested" | "Approved" | "Declined" | "Cancelled";
+
+export type TimeOff = {
+  id: string;
+  doctorId: string;
+  doctorName: string;
+  startsAt: string;
+  endsAt: string;
+  startDate: string;
+  endDate: string;
+  allDay: boolean;
+  reason: string | null;
+  status: TimeOffStatus;
+  requestedAt: string;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+};
+
+export type CreatedDoctor = { doctor: DoctorAdmin; temporaryPassword: string | null };
