@@ -6,6 +6,7 @@ using Hms.Domain.Common;
 using Hms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Hms.Api.Auth;
 
@@ -18,6 +19,7 @@ internal sealed class AuthService(
     SignInManager<ApplicationUser> signIn,
     ISessionService sessions,
     ITenantContext tenant,
+    IHmsDbContext db,
     TimeProvider clock)
 {
     public const string Scheme = "hms";
@@ -30,7 +32,8 @@ internal sealed class AuthService(
             throw InvalidCredentials();
         }
 
-        var user = await users.FindByNameAsync(ApplicationUser.UserNameFor(tenant.HospitalId, phone!));
+        var userName = ApplicationUser.UserNameFor(tenant.HospitalId, phone!);
+        var user = await users.FindByNameAsync(userName);
         if (user is null)
         {
             // Hash anyway, so "no such account" takes as long as "wrong password"
@@ -39,7 +42,23 @@ internal sealed class AuthService(
             throw InvalidCredentials();
         }
 
-        var result = await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+        // Identity updates the user row (failed-attempt counter) with an optimistic
+        // concurrency check. Two logins at the same moment (two devices, a double click)
+        // can collide; reload and try again rather than failing the person.
+        SignInResult result;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                result = await signIn.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+                break;
+            }
+            catch (DbUpdateConcurrencyException) when (attempt < 3)
+            {
+                user = await users.FindByNameAsync(userName) ?? throw InvalidCredentials();
+            }
+        }
+
         if (result.IsLockedOut)
         {
             throw new ForbiddenException("locked_out",
@@ -58,8 +77,9 @@ internal sealed class AuthService(
                 "This account has been disabled. Contact your hospital's management.");
         }
 
-        user.LastLoginAt = clock.GetUtcNow();
-        await users.UpdateAsync(user);
+        // A direct update: no concurrency stamp involved, so parallel logins never clash on it.
+        var now = clock.GetUtcNow();
+        await db.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(u => u.SetProperty(x => x.LastLoginAt, now), ct);
 
         var session = await sessions.StartAsync(user, http.Connection.RemoteIpAddress?.ToString(),
             http.Request.Headers.UserAgent.ToString(), ct);

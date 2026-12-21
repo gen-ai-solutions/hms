@@ -69,7 +69,7 @@ public sealed class PlatformHospitalTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task Unknown_plan_value_is_a_bad_request() 
+    public async Task Unknown_plan_value_is_a_bad_request()
     {
         using var owner = await api.PlatformOwnerAsync();
         var response = await owner.PostJsonAsync("/api/v1/platform/hospitals",

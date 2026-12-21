@@ -56,6 +56,21 @@ public sealed class PlatformAuthTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Logging_in_on_several_devices_at_once_works()
+    {
+        var phone = await CreateExtraOwnerAsync("parallel-login-2026", mustChange: false);
+        var logins = Enumerable.Range(0, 6).Select(async _ =>
+        {
+            using var client = api.NewClient();
+            return await client.PostJsonAsync("/api/v1/platform/auth/login", Credentials(phone, "parallel-login-2026"));
+        });
+
+        var results = await Task.WhenAll(logins);
+
+        Assert.All(results, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+    }
+
+    [Fact]
     public async Task Endpoints_need_a_login()
     {
         using var client = api.NewClient();
