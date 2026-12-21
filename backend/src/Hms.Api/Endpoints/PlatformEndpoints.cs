@@ -1,8 +1,8 @@
-using Hms.Application.Reports;
 using Hms.Api.Auth;
 using Hms.Api.Security;
 using Hms.Application.Abstractions;
 using Hms.Application.Platform;
+using Hms.Application.Reports;
 using Hms.Domain.Hospitals;
 
 namespace Hms.Api.Endpoints;
