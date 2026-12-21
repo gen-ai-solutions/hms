@@ -103,6 +103,21 @@ of sending them.
 `HospitalWorld` gained `AllDay`, `BookableDoctorAsync`, `SlotsAsync`,
 `MyPatientIdAsync` and `BookAsync`.
 
+## 7.2.5 Tests added in Stage 5
+
+| Area | Tests |
+| --- | --- |
+| Domain (unit) | `ClinicDayTests`: the normal day with times kept; no skipped or repeated steps; undoing a check-in until the doctor calls; no-shows only after the time has ended and not for arrived patients; walk-ins start checked in and cannot be undone; a fee settled once, waived only with a reason |
+| Clinic day (integration) | Tokens in arrival order, call next, one at a time, out of turn, queue empty; check-in today only and once, undo, tokens never reused, leaving the queue; payments with receipt numbers, no gaps after a refusal, waivers need a reason, unknown methods refused; walk-ins without taking a slot and one per doctor per day; walk-ins only when the doctor is in (other weekday, time off, holiday); no-shows and the end-of-day sweep; the waiting-room board without names; each side only its own part; six check-ins and four "call next" at once; a patient's token and people ahead |
+| Frontend (Vitest) | Today in the hospital's zone; minutes waited |
+| Browser (Playwright) | Two walk-ins get tokens 1 and 2; the doctor calls, finishes and calls the next; the waiting-room screen shows the number without names; the desk takes a card payment (desktop and phone) |
+
+`HospitalWorld` gained `BookableSignedInDoctorAsync`, `DeskPatientAsync`,
+`Today` and `SetAppointmentTimeAsync`, which moves an appointment's time in the
+database (in the system scope) to reach "the time has ended" without a fake
+clock. Tests that need today's slots skip themselves close to midnight in
+Karachi, when there are none left.
+
 ## 7.3 How the integration tests work
 
 ```

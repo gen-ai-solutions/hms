@@ -214,6 +214,22 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("cancelled_by");
 
+                    b.Property<DateTimeOffset?>("CheckedInAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checked_in_at");
+
+                    b.Property<Guid?>("CheckedInBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("checked_in_by");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset?>("ConsultationStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consultation_started_at");
+
                     b.Property<Guid>("DepartmentId")
                         .HasColumnType("uuid")
                         .HasColumnName("department_id");
@@ -231,6 +247,19 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(10,0)")
                         .HasColumnName("fee");
 
+                    b.Property<string>("FeeNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("fee_note");
+
+                    b.Property<DateTimeOffset?>("FeeSettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fee_settled_at");
+
+                    b.Property<Guid?>("FeeSettledBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fee_settled_by");
+
                     b.Property<string>("FeeStatus")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -245,14 +274,28 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("local_date");
 
+                    b.Property<DateTimeOffset?>("NoShowAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("no_show_at");
+
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uuid")
                         .HasColumnName("patient_id");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("payment_method");
 
                     b.Property<string>("Reason")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
                         .HasColumnName("reason");
+
+                    b.Property<string>("ReceiptNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("receipt_number");
 
                     b.Property<int>("RescheduleCount")
                         .HasColumnType("integer")
@@ -274,6 +317,10 @@ namespace Hms.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
+                    b.Property<int?>("TokenNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("token_number");
+
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -289,14 +336,29 @@ namespace Hms.Infrastructure.Persistence.Migrations
                     b.HasIndex("DepartmentId")
                         .HasDatabaseName("ix_appointments_department_id");
 
+                    b.HasIndex("DoctorId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_appointments_one_consultation_per_doctor")
+                        .HasFilter("status = 'InConsultation'");
+
                     b.HasIndex("DoctorId", "StartsAt")
                         .HasDatabaseName("ix_appointments_doctor_id_starts_at");
 
                     b.HasIndex("HospitalId", "LocalDate")
                         .HasDatabaseName("ix_appointments_hospital_id_local_date");
 
+                    b.HasIndex("HospitalId", "ReceiptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_appointments_hospital_id_receipt_number")
+                        .HasFilter("receipt_number IS NOT NULL");
+
                     b.HasIndex("PatientId", "StartsAt")
                         .HasDatabaseName("ix_appointments_patient_id_starts_at");
+
+                    b.HasIndex("DoctorId", "LocalDate", "TokenNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_appointments_doctor_id_local_date_token_number")
+                        .HasFilter("token_number IS NOT NULL");
 
                     b.ToTable("appointments", (string)null);
                 });

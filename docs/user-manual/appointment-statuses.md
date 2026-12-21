@@ -1,6 +1,6 @@
 # Appointment statuses explained
 
-**Booked and Cancelled are used from Stage 4; the rest arrive in Stage 5.** Every appointment moves through a fixed set of
+Every appointment moves through a fixed set of
 statuses. HMS refuses any change that skips a step, which keeps the queue,
 reports and audit log accurate.
 
@@ -11,7 +11,7 @@ reports and audit log accurate.
 | In consultation | The doctor is seeing the patient | Doctor |
 | Completed | The visit is finished and recorded | Doctor |
 | Cancelled | The appointment was cancelled; the time is free again at once | Patient (before the cut-off), or manager or management at the desk with a reason |
-| No-show | The patient did not arrive | Manager, after the slot ends |
+| No-show | The patient did not arrive | Manager or management, after the appointment time has ended |
 
 The normal path:
 
@@ -19,6 +19,8 @@ The normal path:
 Booked → Checked in → In consultation → Completed
 ```
 
-An appointment can leave that path only by being cancelled (from Booked) or
-marked as a no-show (from Booked, after the slot ends). Walk-ins skip booking
-and start at Checked in.
+An appointment can leave that path only by being cancelled (from Booked, or
+from Checked in when the patient leaves before being seen) or marked as a
+no-show (from Booked, after the time has ended). A check-in made by mistake can
+be undone (back to Booked) until the doctor calls the patient. Walk-ins skip
+booking and start at Checked in.

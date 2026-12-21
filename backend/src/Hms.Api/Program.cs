@@ -124,6 +124,6 @@ api.MapHospitalGroup()
     .MapPublicHospitalEndpoints()
     .MapHospitalAccountEndpoints()
     .MapHospitalSetupEndpoints()
-    .MapHospitalBookingEndpoints();
+    .MapHospitalBookingEndpoints().MapHospitalClinicEndpoints();
 
 await app.RunAsync();

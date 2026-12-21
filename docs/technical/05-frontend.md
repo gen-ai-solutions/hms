@@ -88,6 +88,15 @@ patient details form for both the patient's own screens and the desk.
 to `ActionForm` live in client components (`BookingForms.tsx`), because a
 Server Component cannot pass a function to a client component.
 
+## 5.2.5 Screens (Stage 5)
+
+Listed in [chapter 13, section 13.7](13-clinic-day.md#137-screens). Server
+actions are in `app/[hospital]/clinic-actions.ts`; forms in
+`components/hospital/ClinicForms.tsx`; queue lines and "now seeing" in
+`QueueBits.tsx`. `AutoRefresh` re-reads a page on a timer for screens left open
+all day. `lib/format.ts` gained `localToday` (today in the hospital's zone, not
+the device's) and `minutesSince`.
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser

@@ -19,7 +19,11 @@ function navFor(slug: string, role: UserRole) {
     );
   }
   if (role === "Manager" || role === "Management") {
-    items.push({ href: `/${slug}/desk`, label: t.booking.navDesk }, { href: `/${slug}/desk/patients`, label: t.booking.navPatients });
+    items.push(
+      { href: `/${slug}/desk`, label: t.booking.navDesk },
+      { href: `/${slug}/desk/queues`, label: t.clinic.navQueues },
+      { href: `/${slug}/desk/patients`, label: t.booking.navPatients },
+    );
   }
   if (role === "Management") {
     items.push(
@@ -34,7 +38,9 @@ function navFor(slug: string, role: UserRole) {
   if (role === "Manager") {
     items.push({ href: `/${slug}/doctors`, label: t.setup.navDoctors }, { href: `/${slug}/time-off`, label: t.setup.navTimeOff });
   }
-  if (role === "Doctor") items.push({ href: `/${slug}/my-schedule`, label: t.setup.navMySchedule });
+  if (role === "Doctor") {
+    items.push({ href: `/${slug}/clinic`, label: t.clinic.navMyDay }, { href: `/${slug}/my-schedule`, label: t.setup.navMySchedule });
+  }
   items.push({ href: `/${slug}/account/password`, label: t.nav.account });
   return items;
 }

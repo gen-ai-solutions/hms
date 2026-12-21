@@ -92,11 +92,18 @@ If you registered at the front desk and have no login yet, ask the desk to
 **give you online access**. You get a temporary password, sign in with your
 phone number, and see the same record and appointments.
 
-## Coming in Stage 5: on the day
+## On the day (Stage 5)
 
-- At the front desk you are checked in and given a token number. Patients are
-  seen in the order they arrive.
-- Fees are paid at the desk.
+At the front desk you are checked in and given a **token number**. Patients are
+seen in the order they arrive, so arriving early helps. Pay the fee at the desk
+(cash, card, bank transfer or mobile wallet); you get a receipt number.
+
+While you wait, **My appointments** shows your token and how many people are
+ahead of you, and "With the doctor now" when you are called. The screen in the
+waiting area shows the token being seen.
+
+If you come without a booking, the desk can add you to a doctor's queue that
+day as a walk-in.
 
 ## Coming in Stage 6: after your visit
 

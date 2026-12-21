@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AppointmentStatusBadge, AppointmentWhen } from "@/components/hospital/AppointmentBits";
 import { ResetPatientPassword } from "@/components/hospital/BookingForms";
+import { WalkInForm } from "@/components/hospital/ClinicForms";
 import { PatientDetailsForm } from "@/components/hospital/PatientForms";
 import { Alert, Button, ButtonLink, Card, EmptyState, PageHeader, SelectField } from "@/components/ui";
 import { getMessages } from "@/i18n";
@@ -8,6 +9,7 @@ import { apiFetch, apiFetchOrNull } from "@/lib/api/server";
 import type { Allergen, Appointment, PatientProfile, PublicDoctor } from "@/lib/api/types";
 import { requireHospitalUser } from "@/lib/session";
 import { deskGiveOnlineAccess, deskResetPatientPassword, deskUpdatePatient } from "../../../../booking-actions";
+import { addWalkIn } from "../../../../clinic-actions";
 
 const t = getMessages();
 
@@ -37,6 +39,12 @@ export default async function DeskPatientPage({ params, searchParams }: PageProp
             <Button type="submit">{t.booking.chooseTime}</Button>
           </form>
         </Card>
+        {doctors.length > 0 && (
+          <Card title={t.clinic.walkInTitle}>
+            <p className="mb-3 text-sm text-zinc-500">{t.clinic.walkInHint}</p>
+            <WalkInForm action={addWalkIn.bind(null, slug, patient.id)} t={t} doctors={doctors} />
+          </Card>
+        )}
         <Card title={t.booking.history}>
           {history.length === 0 ? <EmptyState>{t.booking.noPast}</EmptyState> : (
             <ul className="flex flex-col gap-2 text-sm">

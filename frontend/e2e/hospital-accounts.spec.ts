@@ -33,7 +33,7 @@ test("a hospital gets management, management adds a doctor, a patient signs up",
   // The doctor signs in and sees the doctor's home, without the staff screens.
   const doctor = await (await browser.newContext()).newPage();
   await firstLogin(doctor, slug, doctorPhone, doctorTemp);
-  await expect(doctor.getByText("Your clinic day and patient queue will appear here.")).toBeVisible();
+  await expect(doctor.getByText("Your patient queue for today, in the order patients arrived.")).toBeVisible();
   await expect(doctor.getByRole("link", { name: "Staff", exact: true })).toHaveCount(0);
   await doctor.goto(`/${slug}/staff`);
   await expect(doctor).toHaveURL(new RegExp(`/${slug}/home$`));

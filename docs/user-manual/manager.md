@@ -85,14 +85,53 @@ no-double-booking rule apply.
 - **Reset online password:** for a patient who has forgotten theirs and cannot
   receive a code. They are logged out everywhere and must choose a new one.
 
-## Coming in Stage 5: the clinic day
+## The clinic day (Stage 5)
 
-- Check in an arriving patient; the patient gets a token number and joins the
-  doctor's queue in arrival order.
-- Record the desk payment as paid or unpaid at check-in.
-- Add a walk-in patient straight to the queue.
-- Mark a patient who did not arrive as a no-show.
-- Watch the department's live queue.
+### Checking patients in
+
+On **Front desk**, today's booked patients have **Check in**. If they pay now,
+pick the method under **Fee now** (cash, card, bank transfer or mobile wallet)
+first; otherwise leave it at **Not yet**. The patient gets the next **token**
+for that doctor today and joins the queue. Patients are seen in the order they
+arrive, whatever time they booked.
+
+Checked in the wrong patient? Choose **Undo check-in** before the doctor calls
+them. The token is not given out again; they get a new one when checked in.
+
+A patient who leaves before being seen: choose **Left** and give a reason.
+
+### Walk-ins
+
+Find or register the patient under **Patients**, open their record, and use
+**Add to today's queue**: pick the doctor, add a reason if you like, and choose
+**Add walk-in**. HMS shows their token. A walk-in does not take anyone's booked
+time. It is refused if the doctor has no clinic today, is on time off, or the
+hospital is closed, and if the patient already has an appointment with that
+doctor today (check that one in instead).
+
+### Fees
+
+Unpaid fees show **Take payment** (choose the **Method**) and **Waive fee**
+(give the reason, for example "hospital staff"). A fee can be settled once.
+Each payment gets a receipt number such as `RCT-000042`, shown on the day list.
+
+### Patients who did not come
+
+Once a booked patient's time has ended, **Did not come** marks them as a
+no-show. At the end of the day, **Mark the rest as not coming** does this for
+every booked patient whose time has passed; patients already checked in are
+left alone.
+
+### Today's queues and the waiting-room screen
+
+**Queues** shows each doctor: who is with them, who is waiting in token order
+and for how long, who has not arrived, and the average wait. It refreshes every
+30 seconds.
+
+**Open the waiting-room screen** opens a page for a television in the waiting
+area. It needs no login and shows only token numbers, never names. Leave it open
+and it refreshes every 15 seconds. To show one department, add
+`?departmentId=` and the department's id to the address.
 
 ## Coming in Stage 8: daily numbers
 

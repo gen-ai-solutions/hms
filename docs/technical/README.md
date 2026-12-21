@@ -4,7 +4,7 @@ How HMS is built and how each part works. For *why* each choice was made, see
 the [design decisions](../decisions/README.md); this document links to the
 relevant record wherever a choice is mentioned.
 
-**Covers up to:** Stage 4 (booking).
+**Covers up to:** Stage 5 (the clinic day).
 
 | # | Chapter | What it explains |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ relevant record wherever a choice is mentioned.
 | 10 | [Accounts, patient records and the audit log](10-accounts-patients-and-audit.md) | Sign-up, staff accounts and their rules, password reset, family members, allergies, encrypted CNIC, role policies, the append-only audit log |
 | 11 | [Hospital setup](11-hospital-setup.md) | Opening hours, settings, holidays, departments and their managers, doctor profiles, weekly schedules, time off |
 | 12 | [Booking](12-booking.md) | Appointment statuses, free slots, booking rules, no double booking, moving and cancelling, the front desk |
+| 13 | [The clinic day](13-clinic-day.md) | Check-in and tokens, the queue in arrival order, the doctor's day, walk-ins, fees, no-shows, the waiting-room screen |
 
 ## Glossary
 

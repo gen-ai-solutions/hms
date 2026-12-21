@@ -61,6 +61,7 @@ export async function hospitalWithManagement(browser: import("@playwright/test")
 }
 
 /** Management adds a department and a doctor with a session every day (00:00-23:45), so slots always exist. */
+/** A department and a doctor with sessions every day; returns the doctor's login for their first sign-in. */
 export async function bookableDoctor(management: Page, slug: string, name: string) {
   await management.goto(`/${slug}/departments/new`);
   await management.getByLabel("Name", { exact: true }).fill(`Clinic ${Math.floor(Math.random() * 100000)}`);
@@ -68,12 +69,14 @@ export async function bookableDoctor(management: Page, slug: string, name: strin
   await expect(management.getByRole("button", { name: "Close department" })).toBeVisible();
   await management.goto(`/${slug}/doctors/new`);
   await management.getByLabel("Name", { exact: true }).fill(name);
-  await management.getByLabel("Phone number").fill(uniquePhone());
+  const phone = uniquePhone();
+  await management.getByLabel("Phone number").fill(phone);
   await management.getByLabel("Specialty").fill("General practice");
   await management.getByLabel("PMDC registration number").fill(`${Math.floor(Math.random() * 90000) + 10000}-P`);
   await management.getByLabel("Consultation fee (PKR)").fill("1500");
   await management.getByRole("button", { name: "Add doctor" }).click();
   await expect(management.getByText("Doctor added.")).toBeVisible();
+  const temporary = (await management.getByTestId("temporary-password").textContent())!.trim();
   await management.getByRole("link", { name: "Weekly schedule" }).click();
   for (let i = 0; i < 7; i++) await management.getByRole("button", { name: "Add a period" }).click();
   const rows = management.getByTestId("hours-row");
@@ -85,6 +88,7 @@ export async function bookableDoctor(management: Page, slug: string, name: strin
   }
   await management.getByRole("button", { name: "Save schedule" }).click();
   await expect(management.getByText("Schedule saved.")).toBeVisible();
+  return { phone, temporary };
 }
 
 export async function registerPatient(page: Page, slug: string, name: string) {

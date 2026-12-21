@@ -20,6 +20,9 @@ internal sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appoin
         builder.Property(a => a.Fee).HasPrecision(10, 0);
         builder.Property(a => a.Reason).HasMaxLength(300);
         builder.Property(a => a.CancellationReason).HasMaxLength(300);
+        builder.Property(a => a.PaymentMethod).HasConversion<string>().HasMaxLength(20);
+        builder.Property(a => a.ReceiptNumber).HasMaxLength(20);
+        builder.Property(a => a.FeeNote).HasMaxLength(300);
         builder.Property(a => a.Version).IsRowVersion();
         builder.Ignore(a => a.IsActive);
         builder.HasOne<Hospital>().WithMany().HasForeignKey(a => a.HospitalId).OnDelete(DeleteBehavior.Restrict);
@@ -31,6 +34,11 @@ internal sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appoin
         builder.HasIndex(a => new { a.HospitalId, a.LocalDate });
         builder.HasIndex(a => new { a.DoctorId, a.StartsAt });
         builder.HasIndex(a => new { a.PatientId, a.StartsAt });
+        // One token number per doctor per day, given in arrival order.
+        builder.HasIndex(a => new { a.DoctorId, a.LocalDate, a.TokenNumber }).IsUnique().HasFilter("token_number IS NOT NULL");
+        // A doctor sees one patient at a time: the database refuses a second "in consultation".
+        builder.HasIndex(a => a.DoctorId).IsUnique().HasFilter("status = 'InConsultation'").HasDatabaseName("ux_appointments_one_consultation_per_doctor");
+        builder.HasIndex(a => new { a.HospitalId, a.ReceiptNumber }).IsUnique().HasFilter("receipt_number IS NOT NULL");
         // The no-double-booking exclusion constraints are added in the migration (EF cannot model them).
     }
 }

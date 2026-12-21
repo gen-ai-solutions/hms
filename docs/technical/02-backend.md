@@ -364,6 +364,17 @@ Explained in [chapter 12](12-booking.md).
 | Infrastructure | `Persistence/Configurations/AppointmentConfiguration` | Mapping and indexes; the migration adds the exclusion constraints |
 | Api | `Endpoints/HospitalBookingEndpoints` | All Stage 4 endpoints; `Errors/AppExceptionHandler` maps database refusals to `409` |
 
+## 2.6.4 Classes added in Stage 5
+
+Explained in [chapter 13](13-clinic-day.md).
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Domain | `Appointment` gained check-in, consultation, completion, no-show, payment and waiver methods; `PaymentMethod` | The clinic day's rules on the appointment itself |
+| Application | `Clinic/ClinicDay` | Tokens, receipts, one doctor's day |
+| Application | `Clinic/ClinicDeskService`, `Clinic/DoctorDayService`, `Clinic/ClinicModels` | The desk's and the doctor's sides of the day |
+| Api | `Endpoints/HospitalClinicEndpoints` | All Stage 5 endpoints; `AppExceptionHandler` maps the one-consultation index to `409 finish_current_first` |
+
 ## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):
