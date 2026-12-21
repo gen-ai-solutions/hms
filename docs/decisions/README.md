@@ -22,17 +22,23 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0001](0001-record-decisions.md) | Record design decisions as ADRs in the repository | Accepted | 0 |
 | [0002](0002-single-repository.md) | Keep backend and frontend in one repository | Accepted | 0 |
 | [0003](0003-dotnet-10-lts.md) | C# on .NET 10 LTS with ASP.NET Core for the backend | Accepted | 0 |
-| [0004](0004-layered-architecture.md) | Layered architecture in a modular monolith | Accepted | 0 |
+| [0004](0004-layered-architecture.md) | Layered architecture in a modular monolith | Accepted (data access replaced by 0018) | 0 |
 | [0005](0005-minimal-apis.md) | Minimal APIs with feature endpoint modules | Accepted | 0 |
 | [0006](0006-postgresql-and-ef-core.md) | PostgreSQL 17 with EF Core, snake_case, no generic repository | Accepted | 0 |
 | [0007](0007-version-7-guid-ids.md) | Version 7 GUIDs for ids | Accepted | 0 |
 | [0008](0008-migrations-on-startup-for-development.md) | Apply migrations on startup only in development | Accepted | 0 |
 | [0009](0009-problem-details-errors.md) | Problem details (RFC 9457) for every API error | Accepted | 0 |
 | [0010](0010-health-probes.md) | Separate liveness and readiness health checks | Accepted | 0 |
-| [0011](0011-nextjs-app-router.md) | Next.js 16 App Router with Cache Components for the screens | Accepted | 0 |
+| [0011](0011-nextjs-app-router.md) | Next.js 16 App Router with Cache Components for the screens | Accepted (Cache Components replaced by 0019) | 0 |
 | [0012](0012-single-origin-via-rewrites.md) | One origin for the browser, API calls forwarded by the web app | Accepted | 0 |
 | [0013](0013-i18n-ready-from-day-one.md) | Build for Urdu and right-to-left from day one | Accepted | 0 |
 | [0014](0014-testing-strategy.md) | Testing strategy: real database in tests, Vitest, Playwright later | Accepted | 0 |
 | [0015](0015-docker-compose-and-github-actions.md) | Docker Compose locally and GitHub Actions for CI | Accepted | 0 |
 | [0016](0016-strict-builds-and-central-packages.md) | Strict builds and central package management | Accepted | 0 |
 | [0017](0017-docs-in-repository.md) | Documentation as Markdown in the repository, updated every stage | Accepted | 0 |
+| [0018](0018-application-uses-ef-core.md) | Use cases query through EF Core directly | Accepted (replaces part of 0004) | 1 |
+| [0019](0019-cache-components-off.md) | Turn off Next.js Cache Components | Accepted (replaces part of 0011) | 1 |
+| [0020](0020-hospital-addresses-and-routing.md) | Hospital addresses: one path segment, subdomains mapped later | Accepted | 1 |
+| [0021](0021-hospital-isolation-two-locks.md) | Hospital isolation with two locks: EF Core filter and row-level security | Accepted | 1 |
+| [0022](0022-server-side-sessions.md) | Server-side sessions behind an HttpOnly cookie, one cookie per area | Accepted | 1 |
+| [0023](0023-phone-login-and-password-policy.md) | Phone number login with Identity and a length-based password policy | Accepted | 1 |

@@ -10,8 +10,8 @@ The system is built in small stages, each reviewed as one pull request.
 
 | Stage | What it adds | Status |
 | --- | --- | --- |
-| 0. Project setup | Repository, .NET API and Next.js shells, database, one-command start, CI, docs | **This stage** |
-| 1. Platform and hospitals | Platform owner login, hospitals, hospital isolation | Planned |
+| 0. Project setup | Repository, .NET API and Next.js shells, database, one-command start, CI, docs | Done |
+| 1. Platform and hospitals | Platform owner login, hospitals, hospital isolation | **Done in this branch** |
 | 2. Accounts and logins | Phone number and password login, roles, audit log | Planned |
 | 3. Hospital setup | Departments, doctors, schedules, time off, fees | Planned |
 | 4. Booking | Find a doctor, free slots, book, cancel, reschedule | Planned |
@@ -80,6 +80,15 @@ Then open:
 | Readiness check | http://localhost:5080/health/ready |
 | PostgreSQL | `localhost:5432`, database `hms`, user `hms`, password `hms_local_dev` |
 
+Local logins (development only):
+
+| Area | Address | Phone | Password |
+| --- | --- | --- | --- |
+| Platform owner | http://localhost:3000/platform/login | `0300 0000000` | `platform-dev-only-2026` |
+
+If your local database was created before Stage 1, reset it once with
+`docker compose down --volumes` (Stage 1 adds a database role on first start).
+
 The home page shows a **System status** card. "Connected" and "Healthy" mean the
 web app, API and database are all talking to each other.
 
@@ -121,6 +130,9 @@ cd frontend
 npm test            # Vitest
 npm run lint
 npm run typecheck
+
+# Browser journeys (needs the system running, e.g. docker compose up)
+npx playwright test
 ```
 
 CI runs the same checks on every pull request, plus a smoke test that starts the

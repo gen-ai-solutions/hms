@@ -1,6 +1,6 @@
 # ADR-0004: Layered architecture in a modular monolith
 
-- **Status:** Accepted
+- **Status:** Accepted; the data-access consequence is replaced by [ADR-0018](0018-application-uses-ef-core.md)
 - **Date:** 2026-12-20
 - **Stage:** 0
 

@@ -10,8 +10,8 @@ import type { NextConfig } from "next";
 const apiBaseUrl = process.env.API_BASE_URL ?? "http://localhost:5080";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components is off: nearly every screen is per user and per request, and
+  // "nothing cached unless asked" is already the default for fetch. See ADR-0019.
   // Produces a small self-contained server in .next/standalone for the Docker image.
   output: "standalone",
   // Don't advertise the framework in response headers.

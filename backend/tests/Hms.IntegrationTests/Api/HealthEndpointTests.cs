@@ -4,8 +4,8 @@ using Hms.IntegrationTests.Infrastructure;
 
 namespace Hms.IntegrationTests.Api;
 
-[Collection(PostgresTestGroup.Name)]
-public sealed class HealthEndpointTests(PostgresFixture postgres)
+[Collection(ApiTestGroup.Name)]
+public sealed class HealthEndpointTests(ApiFixture api)
 {
     private sealed record HealthBody(string Status, List<CheckBody> Checks);
 
@@ -14,8 +14,7 @@ public sealed class HealthEndpointTests(PostgresFixture postgres)
     [Fact]
     public async Task Live_is_healthy_and_runs_no_dependency_checks()
     {
-        await using var factory = new HmsApiFactory(postgres.ConnectionString);
-        using var client = factory.CreateClient();
+        using var client = api.NewClient();
 
         var response = await client.GetAsync(new Uri("/health/live", UriKind.Relative), TestContext.Current.CancellationToken);
         var body = await response.Content.ReadFromJsonAsync<HealthBody>(TestContext.Current.CancellationToken);
@@ -28,8 +27,7 @@ public sealed class HealthEndpointTests(PostgresFixture postgres)
     [Fact]
     public async Task Ready_is_healthy_when_the_database_is_reachable()
     {
-        await using var factory = new HmsApiFactory(postgres.ConnectionString);
-        using var client = factory.CreateClient();
+        using var client = api.NewClient();
 
         var response = await client.GetAsync(new Uri("/health/ready", UriKind.Relative), TestContext.Current.CancellationToken);
         var body = await response.Content.ReadFromJsonAsync<HealthBody>(TestContext.Current.CancellationToken);
@@ -46,6 +44,7 @@ public sealed class HealthEndpointTests(PostgresFixture postgres)
         // Nothing listens on port 1; migrations are off so startup itself succeeds.
         await using var factory = new HmsApiFactory(
             "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=2",
+            migrationsConnectionString: null,
             applyMigrations: false);
         using var client = factory.CreateClient();
 

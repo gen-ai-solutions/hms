@@ -13,10 +13,14 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-hms}
       POSTGRES_USER: ${POSTGRES_USER:-hms}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hms_local_dev}
+      # Password for hms_app, the non-superuser role the API connects as (see ops/postgres/init).
+      HMS_APP_PASSWORD: ${HMS_APP_PASSWORD:-hms_app_local_dev}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - hms-db:/var/lib/postgresql/data
+      # Runs once on a fresh volume: creates the API's restricted role.
+      - ./ops/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       # $$ escapes Compose interpolation; the shell inside the container expands these.
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -31,8 +35,14 @@ services:
     environment:
       # Development turns on the OpenAPI document and the Scalar reference at /scalar.
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
-      ConnectionStrings__Hms: Host=db;Port=5432;Database=${POSTGRES_DB:-hms};Username=${POSTGRES_USER:-hms};Password=${POSTGRES_PASSWORD:-hms_local_dev}
+      # The API works as hms_app (row-level security applies); migrations run as the owner.
+      ConnectionStrings__Hms: Host=db;Port=5432;Database=${POSTGRES_DB:-hms};Username=hms_app;Password=${HMS_APP_PASSWORD:-hms_app_local_dev}
+      ConnectionStrings__HmsMigrations: Host=db;Port=5432;Database=${POSTGRES_DB:-hms};Username=${POSTGRES_USER:-hms};Password=${POSTGRES_PASSWORD:-hms_local_dev}
       Database__ApplyMigrationsOnStartup: "true"
+      # Local development platform owner. Change these for anything other than your own machine.
+      Platform__Owner__Phone: ${PLATFORM_OWNER_PHONE:-03000000000}
+      Platform__Owner__Password: ${PLATFORM_OWNER_PASSWORD:-platform-dev-only-2026}
+      Platform__Owner__MustChangePassword: "false"
     ports:
       - "${API_PORT:-5080}:8080"
     depends_on:

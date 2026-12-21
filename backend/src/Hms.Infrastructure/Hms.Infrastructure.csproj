@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- String calls inside EF Core queries (ToLower, Contains) are translated to SQL, where
+         .NET culture rules do not apply, so these culture analyzers give false alarms here. -->
+    <NoWarn>$(NoWarn);CA1304;CA1311;CA1862</NoWarn>
+  </PropertyGroup>
   <!--
     Infrastructure layer: PostgreSQL through EF Core, and later messaging,
     background jobs and other outside services. Implements the interfaces
@@ -14,6 +19,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <!-- Design-time only (migrations tooling); never shipped with the app. -->

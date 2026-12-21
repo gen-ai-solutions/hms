@@ -43,19 +43,31 @@ From Stage 2 each role gets its own route group (for example `app/(patient)/`,
 `app/(doctor)/`, `app/(manager)/`, `app/(management)/`, `app/(platform)/`) with
 its own layout and navigation.
 
+## 5.2.1 Screens (Stage 1)
+
+| Route | Who | What |
+| --- | --- | --- |
+| `/` | Anyone | Product home with system status; link to platform login |
+| `/platform/login` | Platform owner | Phone and password |
+| `/platform/hospitals` | Platform owner | List with search, status filter and paging |
+| `/platform/hospitals/new` | Platform owner | Add a hospital |
+| `/platform/hospitals/[id]` | Platform owner | Details form, plan and limits form, pause / resume / remove (each confirmed) |
+| `/platform/account/password` | Platform owner | Change password (forced first when the password is temporary) |
+| `/[hospital]` | Anyone | Hospital public page: name, city, departments, contact; "service paused" or "hospital not found" states |
+
+Shared pieces: `components/ui` (cards, fields with accessible errors, tables,
+badges, alerts, `SubmitButton` that disables itself while sending and can ask
+for confirmation), `components/auth` (login and change-password forms reused by
+every area), `components/platform` (hospital forms and status badge).
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser
 (clicks, local state), in which case they start with `"use client"`.
 
-`cacheComponents: true` turns on Next.js 16's Cache Components model:
-
-- Nothing is cached unless code opts in with `"use cache"`.
-- Routes are **partially prerendered**: the static shell is built at build time
-  and sent instantly; parts that need request-time data stream in inside
-  `<Suspense>` boundaries.
-
-The home page shows this pattern:
+Cache Components is **off** since Stage 1 ([ADR-0019](../decisions/0019-cache-components-off.md)):
+pages that read the session render per request, and `fetch` is never cached
+unless code asks. The home page still streams its status card:
 
 ```tsx
 <Suspense fallback={<SystemStatusCard messages={messages.status} />}>   // "Checking…"
@@ -63,13 +75,33 @@ The home page shows this pattern:
 </Suspense>
 ```
 
-`LiveSystemStatus` calls `await connection()` first, which tells Next.js the
-component depends on the live request, so it is never run at build time (when
-the API may not exist). The build output marks `/` as `◐ Partial Prerender`.
+`LiveSystemStatus` calls `await connection()` first, so it never runs at build
+time (when the API may not exist).
 
 ## 5.4 Talking to the API
 
-Two paths, both configured by `API_BASE_URL`:
+All screens use `src/lib/api/server.ts` (server-only):
+
+| Function | Purpose |
+| --- | --- |
+| `apiFetch<T>(path, { method, body, session, storeSession })` | Calls the API from the Next.js server. `session` forwards that area's cookie; `storeSession` copies a new session cookie onto the browser (login, password change). Failures throw `ApiError` carrying the problem (`status`, `code`, `title`, field `errors`); an unreachable API becomes `code: "api_unreachable"`. 15-second timeout, never cached. |
+| `apiFetchOrNull<T>` | Same, but `401` and `404` return `null` (for "is anyone signed in?" and "does this exist?") |
+| `clearSession(area)` | Removes the area's cookie (logout) |
+
+`src/lib/api/cookies.ts` names the browser cookie per area: `hms_s_platform`
+(path `/platform`) and `hms_s_<hospital>` (path `/<hospital>`)
+([ADR-0022](../decisions/0022-server-side-sessions.md)).
+`src/lib/session.ts` is the data-access layer for "who is signed in"
+(`getPlatformUser`, `requirePlatformUser`). `src/lib/hospital.ts` looks up the
+hospital for a URL once per request.
+
+Server actions (`app/platform/actions.ts`) read form fields with
+`src/lib/forms.ts` (`text` trims, `raw` keeps passwords exact, `int`, `bool`),
+call the API, and return a `FormState` (`ok`, `message`, `fieldErrors`) that the
+client form shows next to each field. Redirects happen only after success,
+outside the error handling.
+
+Two paths reach the API, both configured by `API_BASE_URL`:
 
 | From | How | Example |
 | --- | --- | --- |

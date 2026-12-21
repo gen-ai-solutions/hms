@@ -1,6 +1,6 @@
 # 2. Backend services
 
-Every backend project, class and service as of Stage 0, what it does, how it is
+Every backend project, class and service as of Stage 1, what it does, how it is
 wired, and how to extend it. Paths are relative to `backend/src/`.
 
 ## 2.1 Solution structure
@@ -128,11 +128,14 @@ Middleware pipeline, in the order a request passes through it:
 
 | # | Middleware / mapping | Effect |
 | --- | --- | --- |
-| 1 | `UseExceptionHandler()` | Unhandled exception → `500` problem details, no exception text |
+| 1 | `UseExceptionHandler()` + `AppExceptionHandler` | Expected failures → 400/401/403/404/409/422 problem details; anything else → `500` with no exception text |
 | 2 | `UseStatusCodePages()` | Empty `4xx`/`5xx` responses get a problem-details body |
 | 3 | `MapOpenApi()`, `MapScalarApiReference()` | Development only: `/openapi/v1.json` and `/scalar` |
-| 4 | `MapHealthEndpoints()` | `/health/live`, `/health/ready` |
-| 5 | `MapGroup("/api/v1").MapSystemEndpoints()` | `/api/v1/system/info` |
+| 4 | `UseRouting()` | Matches the endpoint (route values such as `{hospital}` become available) |
+| 5 | `UseAuthentication()` | Reads the `hms_session` cookie; validates the server-side session |
+| 6 | `TenantResolutionMiddleware` | Chooses the request's scope (hospital, platform or none) |
+| 7 | `UseAuthorization()` | Applies the endpoint's policy; failures answered by `ProblemAuthorizationResultHandler` |
+| 8 | Endpoints | Health, `/api/v1/system`, `/api/v1/platform`, `/api/v1/h/{hospital}` |
 
 Then `RunAsync()` starts the host. Hosted services start first (including
 migrations, see §2.5.3), then Kestrel begins listening.
@@ -239,7 +242,74 @@ are switched off for this folder in `.editorconfig` (generated code).
 | Health check `database` | `AddDbContextCheck<HmsDbContext>`, tagged `ready` (`ReadinessTag`) |
 | `DatabaseMigrationHostedService` | Hosted service |
 
-## 2.6 Adding a feature: the expected shape
+## 2.6 Classes added in Stage 1
+
+Hospital isolation, identity and sessions are explained as a whole in
+[chapter 9](09-tenancy-identity-and-sessions.md). This is the class-by-class map.
+
+### Domain
+
+| Class | Purpose |
+| --- | --- |
+| `Common/Errors.cs` | `AppException` (with a stable `Code`) and its kinds: `ValidationException` (400, field errors), `UnauthorizedException` (401), `ForbiddenException` (403), `NotFoundException` (404), `ConflictException` (409), `BusinessRuleException` (422) |
+| `Common/IHospitalOwned` | Marks hospital-owned entities (query filter, stamping, row-level security) |
+| `Common/PhoneNumber` | Parses and normalises phone numbers to E.164; `ParseMobile` for logins |
+| `Hospitals/Hospital` | The tenant: lifecycle (`Pause`, `Resume`, `Remove`), `ChangePlan`, `UpdateDetails`, `ToLocal` |
+| `Hospitals/HospitalSlug` | Address-name rules and reserved words |
+| `Hospitals/HospitalPlan`, `PlanLimits` | Plans and their default or custom limits, with validation |
+| `Hospitals/Department` | First hospital-owned entity |
+| `Identity/UserRole` | The five roles; `IsStaff()` |
+
+### Application
+
+| Type | Purpose |
+| --- | --- |
+| `Abstractions/IHmsDbContext` | The sets use cases may query ([ADR-0018](../decisions/0018-application-uses-ef-core.md)) |
+| `Abstractions/ITenantContext`, `TenantScope`, `HospitalSnapshot` | The request's scope |
+| `Abstractions/ICurrentUser` | The signed-in user's id, role and hospital |
+| `Abstractions/IHospitalDirectory` | Cached slug → hospital lookup |
+| `Abstractions/PagedResult<T>`, `Paging` | Page results; page from 1, size 1 to 100 (default 25) |
+| `Identity/ApplicationUser`, `HmsClaims` | The login and the claim names in the cookie |
+| `Platform/PlatformHospitalService` | List, get, create, update, change plan, pause, resume, remove; invalidates the directory cache after every change |
+| `Hospitals/HospitalProfileService` | Public profile and active departments of the current hospital |
+
+### Infrastructure
+
+| Type | Purpose |
+| --- | --- |
+| `Tenancy/TenantContext` | Scoped `ITenantContext`; refuses switching hospital mid-request |
+| `Tenancy/HospitalDirectory` | Slug lookup with a 30-second memory cache (misses cached too) |
+| `Persistence/HmsDbContext` | Identity user context + our sets; query filters; hospital stamping and guards |
+| `Persistence/TenantConnectionInterceptor` | Sets `app.scope` and `app.hospital_id` on every connection |
+| `Persistence/RowLevelSecurity` | `EnableHospitalIsolation` / `DisableHospitalIsolation` for migrations |
+| `Persistence/Configurations/*` | Table mappings: hospitals (limits as columns, `xmin` token), departments, Identity tables renamed, sessions, data protection keys |
+| `Persistence/DatabaseMigrationHostedService` | Migrates with `HmsMigrations` (owner) when configured |
+| `Identity/SessionService`, `UserSession` | Server-side sessions with idle and absolute limits |
+| `Identity/CommonPasswordValidator` | Block list, repeated characters, phone number in password |
+| `Identity/PlatformOwnerSeeder`, `PlatformOwnerOptions` | Creates the first platform owner from configuration |
+
+Configuration added: `ConnectionStrings:HmsMigrations`, `Platform:Owner:Phone`,
+`Platform:Owner:Password`, `Platform:Owner:FullName`,
+`Platform:Owner:MustChangePassword`.
+
+### Api
+
+| Type | Purpose |
+| --- | --- |
+| `Auth/AuthService` | Login, logout, me, change password (shared by every area) |
+| `Auth/AuthModels` | `LoginRequest`, `ChangePasswordRequest`, `MeResponse`, `HospitalRef` |
+| `Tenancy/TenantResolutionMiddleware` | See [chapter 9.2](09-tenancy-identity-and-sessions.md#92-choosing-the-scope-of-a-request) |
+| `Errors/AppExceptionHandler`, `Problems` | Exception → problem details with `code`; also maps unique-index violations to `409 duplicate` and concurrency conflicts to `409 concurrent_update` |
+| `Security/Policies` | `signed-in`, `platform-owner`; every role policy also requires the password to have been changed |
+| `Security/PasswordChangedHandler`, `ProblemAuthorizationResultHandler` | Temporary-password gate; 401/403 as problem details |
+| `Security/CurrentUser` | `ICurrentUser` from the request's claims |
+| `Endpoints/PlatformEndpoints` | `/api/v1/platform/auth/*`, `/api/v1/platform/hospitals/*` |
+| `Endpoints/HospitalEndpoints` | The `/api/v1/h/{hospital}` group and its public endpoints |
+
+Enums are sent and received as names (`"Active"`, `"Doctor"`) via
+`JsonStringEnumConverter`.
+
+## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):
 

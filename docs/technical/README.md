@@ -4,7 +4,7 @@ How HMS is built and how each part works. For *why* each choice was made, see
 the [design decisions](../decisions/README.md); this document links to the
 relevant record wherever a choice is mentioned.
 
-**Covers up to:** Stage 0 (project setup).
+**Covers up to:** Stage 1 (platform and hospitals).
 
 | # | Chapter | What it explains |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ relevant record wherever a choice is mentioned.
 | 6 | [Design patterns](06-design-patterns.md) | Every pattern used, where it is in the code and what it buys us, plus patterns planned for later stages |
 | 7 | [Testing and CI](07-testing-and-ci.md) | Test projects, how tests run, Testcontainers, Vitest, and the GitHub Actions pipeline |
 | 8 | [Local development](08-local-development.md) | Running, configuring and debugging on your machine; common tasks; troubleshooting |
+| 9 | [Hospitals, isolation, identity and sessions](09-tenancy-identity-and-sessions.md) | Tenants, how a request's hospital is chosen, both isolation locks, logins, passwords and sessions |
 
 ## Glossary
 

@@ -5,9 +5,9 @@ own guide. Sections marked **Coming in Stage N** describe what that role will be
 able to do; they are filled in with step-by-step instructions as each feature
 is built.
 
-**Covers up to:** Stage 0 (project setup). In Stage 0 the system has no logins
-or hospital features yet; you can open the home screen and see that the system
-is running (see [Getting started](getting-started.md)).
+**Covers up to:** Stage 1 (platform and hospitals). The platform owner can log in
+and manage hospitals, and each hospital has a public page. Hospital staff and
+patient logins arrive in Stage 2.
 
 ## Who does what
 
@@ -28,7 +28,7 @@ reports and the audit log but not clinical notes.
 | Feature | Stage | Roles |
 | --- | --- | --- |
 | Home screen and system status | 0 (available) | Everyone |
-| Hospitals on the platform | 1 | Platform owner |
+| Hospitals on the platform, hospital public page | 1 (available) | Platform owner; everyone |
 | Sign up, log in, log out, reset password | 2 | Everyone |
 | Staff accounts and roles | 2 | Management |
 | Departments, doctors, schedules, fees, time off | 3 | Management, manager, doctor |

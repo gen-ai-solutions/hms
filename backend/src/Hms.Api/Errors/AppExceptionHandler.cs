@@ -1,0 +1,54 @@
+using Hms.Domain.Common;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace Hms.Api.Errors;
+
+/// <summary>
+/// Turns expected failures into the right status code and a problem-details body.
+/// Anything not handled here falls through to the default handler: a generic 500 with no
+/// exception text (the details go to the server log only).
+/// </summary>
+internal sealed class AppExceptionHandler(IProblemDetailsService problemDetails) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    {
+        var problem = exception switch
+        {
+            ValidationException v => new ValidationProblemDetails(v.Errors.ToDictionary(e => e.Key, e => e.Value))
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = v.Message,
+                Type = Problems.TypeBase + v.Code,
+                Extensions = { ["code"] = v.Code },
+            },
+            UnauthorizedException e => Problems.Create(StatusCodes.Status401Unauthorized, e.Code, e.Message),
+            NotFoundException e => Problems.Create(StatusCodes.Status404NotFound, e.Code, e.Message),
+            ConflictException e => Problems.Create(StatusCodes.Status409Conflict, e.Code, e.Message),
+            ForbiddenException e => Problems.Create(StatusCodes.Status403Forbidden, e.Code, e.Message),
+            BusinessRuleException e => Problems.Create(StatusCodes.Status422UnprocessableEntity, e.Code, e.Message),
+            DbUpdateConcurrencyException => Problems.Create(StatusCodes.Status409Conflict, "concurrent_update",
+                "Someone else changed this record at the same time. Reload and try again."),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
+                Problems.Create(StatusCodes.Status409Conflict, "duplicate", "A record with these details already exists."),
+            BadHttpRequestException => Problems.Create(StatusCodes.Status400BadRequest, "bad_request",
+                "The request could not be read. Check the JSON body."),
+            _ => null,
+        };
+
+        if (problem is null)
+        {
+            return false;
+        }
+
+        httpContext.Response.StatusCode = problem.Status!.Value;
+        return await problemDetails.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            ProblemDetails = problem,
+            Exception = exception,
+        });
+    }
+}

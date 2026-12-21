@@ -65,14 +65,23 @@ How migrations are applied:
 | Local `dotnet run`, Docker Compose, integration tests | Automatically on start (`Database:ApplyMigrationsOnStartup = true`) |
 | Hosted environments (Stage 9) | A separate deployment step (migration bundle or idempotent script) before new API instances start |
 
-## 4.4 Current schema (Stage 0)
+## 4.4 Current schema (Stage 1)
 
-| Table | Purpose |
-| --- | --- |
-| `__ef_migrations_history` | Which migrations have been applied (EF Core) |
+| Table | Purpose | Hospital-owned | Row-level security |
+| --- | --- | --- | --- |
+| `__ef_migrations_history` | Which migrations have been applied (EF Core) | | |
+| `hospitals` | Customer hospitals: name, unique `slug`, `status`, `plan`, `limits_*` columns, `time_zone_id`, contact fields, timestamps; `xmin` as concurrency token | | |
+| `departments` | Departments; unique `(hospital_id, name)` | yes | forced |
+| `users` | Identity users plus `hospital_id`, `role`, `full_name`, `is_active`, `must_change_password`, `created_at`, `last_login_at`; unique `normalized_user_name`; index `(hospital_id, role)` | yes (null for the platform owner) | forced (platform rows visible in the platform scope) |
+| `user_claims`, `user_logins`, `user_tokens` | Identity's supporting tables | via user | |
+| `user_sessions` | Server-side sessions: user, hospital, created, last seen, absolute expiry, idle limit, revoked at and why, IP, user agent | holds no patient data | |
+| `data_protection_keys` | Keys that encrypt session cookies, shared by all API instances | | |
 
-The `InitialCreate` migration is intentionally empty: it sets up migrations so
-Stage 1 starts from a known, versioned baseline.
+Migrations: `InitialCreate` (empty baseline, Stage 0),
+`AddHospitalsIdentityAndIsolation` (Stage 1).
+
+Roles: the API connects as `hms_app` (no superuser, no `BYPASSRLS`); migrations
+run as the owner. See [chapter 9](09-tenancy-identity-and-sessions.md#94-second-lock-postgresql-row-level-security).
 
 ## 4.5 Planned tables
 
@@ -81,7 +90,6 @@ constraints, indexes) in the stage that creates it.
 
 | Table | Stage | Main fields | Notes |
 | --- | --- | --- | --- |
-| `hospitals` | 1 | name, address on the platform, plan, status, settings | The only table without `hospital_id` |
 | `users` | 2 | phone, email, password hash, role, status | Phone unique within a hospital |
 | `patients` | 2 | user, record number, name, date of birth, sex, blood group, allergies, emergency contact | Allergies as coded items |
 | `departments` | 3 | name, opening hours, managers | |
@@ -95,16 +103,11 @@ constraints, indexes) in the stage that creates it.
 | `notifications` | 7 | user, channel, template, data, status, sent at | Every outgoing message |
 | `audit_log` | 2 | who, action, record type, record id, before, after, time, IP | Append-only |
 
-## 4.6 Hospital isolation (from Stage 1)
+## 4.6 Hospital isolation
 
-Two independent locks, so one mistake cannot leak data:
-
-1. **EF Core global query filter** on every hospital-owned entity:
-   `WHERE hospital_id = <current hospital>`, added automatically to every query.
-2. **PostgreSQL row-level security** policies on the same tables, keyed on a
-   per-connection setting the API sets from the resolved hospital.
-
-Integration tests create two hospitals and must fail to read across them.
+Two independent locks (EF Core query filter, PostgreSQL row-level security),
+explained in [chapter 9](09-tenancy-identity-and-sessions.md). Every migration
+that creates a hospital-owned table must call `EnableHospitalIsolation`.
 
 ## 4.7 Double booking (from Stage 4)
 

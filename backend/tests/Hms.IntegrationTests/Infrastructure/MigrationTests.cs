@@ -4,16 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Hms.IntegrationTests.Infrastructure;
 
-[Collection(PostgresTestGroup.Name)]
-public sealed class MigrationTests(PostgresFixture postgres)
+[Collection(ApiTestGroup.Name)]
+public sealed class MigrationTests(ApiFixture api)
 {
     [Fact]
     public async Task Startup_applies_every_migration()
     {
-        await using var factory = new HmsApiFactory(postgres.ConnectionString);
-        _ = factory.CreateClient(); // starts the host, which runs the migrations
-
-        await using var scope = factory.Services.CreateAsyncScope();
+        await using var scope = api.Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<HmsDbContext>();
 
         var pending = await db.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken);
@@ -27,8 +24,7 @@ public sealed class MigrationTests(PostgresFixture postgres)
     public async Task Model_has_no_changes_missing_from_migrations()
     {
         // Fails when someone changes an entity but forgets `dotnet ef migrations add`.
-        await using var factory = new HmsApiFactory(postgres.ConnectionString);
-        await using var scope = factory.Services.CreateAsyncScope();
+        await using var scope = api.Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<HmsDbContext>();
 
         Assert.False(db.Database.HasPendingModelChanges());
