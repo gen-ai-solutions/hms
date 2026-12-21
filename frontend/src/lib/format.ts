@@ -45,3 +45,25 @@ export function formatPhone(e164: string | null | undefined): string {
   const pk = /^\+92(3\d{2})(\d{7})$/.exec(e164);
   return pk ? `0${pk[1]} ${pk[2]}` : e164;
 }
+
+/** The UTC offset of a time zone on a given day, as "+05:00" (taken at noon to avoid DST edges). */
+export function offsetOn(day: string, timeZone = DEFAULT_TIME_ZONE): string {
+  const noon = new Date(`${day}T12:00:00Z`);
+  const name = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" })
+    .formatToParts(noon)
+    .find((p) => p.type === "timeZoneName")?.value;
+  const match = name?.match(/GMT([+-]\d{2}:\d{2})/);
+  return match ? match[1] : "+00:00";
+}
+
+/** Start of a calendar day in a hospital's zone, as an ISO instant the API understands. */
+export function startOfDay(day: string, timeZone = DEFAULT_TIME_ZONE): string {
+  return `${day}T00:00:00${offsetOn(day, timeZone)}`;
+}
+
+/** Start of the next day: use as an exclusive "to" so the whole day is included. */
+export function startOfNextDay(day: string, timeZone = DEFAULT_TIME_ZONE): string {
+  const next = new Date(`${day}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return startOfDay(next.toISOString().slice(0, 10), timeZone);
+}

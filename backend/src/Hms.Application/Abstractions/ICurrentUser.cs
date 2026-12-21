@@ -14,5 +14,8 @@ public interface ICurrentUser
     /// <summary>The hospital the user belongs to; null for the platform owner.</summary>
     Guid? HospitalId { get; }
 
+    /// <summary>The user's name as it was at login, for the audit log.</summary>
+    string? FullName { get; }
+
     Guid RequiredUserId => UserId ?? throw new InvalidOperationException("No user is signed in.");
 }

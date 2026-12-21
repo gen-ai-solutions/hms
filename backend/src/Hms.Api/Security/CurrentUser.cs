@@ -16,5 +16,7 @@ internal sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 
     public UserRole? Role => Enum.TryParse<UserRole>(Principal?.FindFirstValue(HmsClaims.Role), out var role) ? role : null;
 
+    public string? FullName => Principal?.FindFirstValue(HmsClaims.FullName);
+
     public Guid? HospitalId => Guid.TryParse(Principal?.FindFirstValue(HmsClaims.HospitalId), out var id) ? id : null;
 }

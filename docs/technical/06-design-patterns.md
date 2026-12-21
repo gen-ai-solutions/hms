@@ -168,6 +168,23 @@ visible now.
 - **Why:** two people editing the same record cannot silently overwrite each
   other; the second gets `409 concurrent_update`.
 
+### Save interceptor for cross-cutting writes (Stage 2)
+
+`AuditSaveChangesInterceptor` adds audit entries inside the same `SaveChanges`
+as the change, so no service has to remember to write them and a change never
+exists without its entry. Marker interface: `IAuditable`.
+
+### Atomic counter row (Stage 2)
+
+`hospital_counters` with `INSERT … ON CONFLICT DO UPDATE … RETURNING` gives
+per-hospital numbers without gaps or repeats; the row lock serialises
+concurrent callers.
+
+### Tolerant reader for request bodies, strict domain checks (Stage 2)
+
+Requests accept phone numbers and CNICs in any common spelling; the domain turns
+them into one canonical form before anything is stored or compared.
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense

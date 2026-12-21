@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDateTime, formatMoney, formatPhone, formatTime } from "./format";
+import { formatDate, formatDateTime, formatMoney, formatPhone, formatTime, offsetOn, startOfDay, startOfNextDay } from "./format";
 import { fill } from "@/i18n";
 
 describe("formatting", () => {
@@ -28,5 +28,19 @@ describe("formatting", () => {
   it("fills message placeholders", () => {
     expect(fill("Page {page} of {total}", { page: 2, total: 5 })).toBe("Page 2 of 5");
     expect(fill("Hello {missing}", {})).toBe("Hello {missing}");
+  });
+});
+
+describe("day boundaries in a hospital's zone", () => {
+  it("uses the zone's offset", () => {
+    expect(offsetOn("2026-12-21", "Asia/Karachi")).toBe("+05:00");
+    expect(offsetOn("2026-07-01", "Europe/London")).toBe("+01:00");
+    expect(offsetOn("2026-01-01", "Europe/London")).toBe("+00:00");
+  });
+
+  it("gives the start of the day and of the next day", () => {
+    expect(startOfDay("2026-12-21", "Asia/Karachi")).toBe("2026-12-21T00:00:00+05:00");
+    expect(startOfNextDay("2026-12-31", "Asia/Karachi")).toBe("2027-01-01T00:00:00+05:00");
+    expect(startOfNextDay("2028-02-28", "Asia/Karachi")).toBe("2028-02-29T00:00:00+05:00");
   });
 });

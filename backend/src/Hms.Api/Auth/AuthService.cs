@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Hms.Api.Errors;
 using Hms.Application.Abstractions;
 using Hms.Application.Identity;
+using Hms.Domain.Audit;
 using Hms.Domain.Common;
 using Hms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -20,6 +21,7 @@ internal sealed class AuthService(
     ISessionService sessions,
     ITenantContext tenant,
     IHmsDbContext db,
+    IAuditLog audit,
     TimeProvider clock)
 {
     public const string Scheme = "hms";
@@ -59,6 +61,14 @@ internal sealed class AuthService(
             }
         }
 
+        if (!result.Succeeded)
+        {
+            // Recorded against the account (not the anonymous caller), so management can
+            // see someone trying to guess a colleague's password.
+            await audit.RecordAsync(AuditAction.LoginFailed, "User", user.Id.ToString(),
+                new { lockedOut = result.IsLockedOut }, ct);
+        }
+
         if (result.IsLockedOut)
         {
             throw new ForbiddenException("locked_out",
@@ -84,6 +94,7 @@ internal sealed class AuthService(
         var session = await sessions.StartAsync(user, http.Connection.RemoteIpAddress?.ToString(),
             http.Request.Headers.UserAgent.ToString(), ct);
         await IssueCookieAsync(http, user, session.Id, session.ExpiresAt);
+        await audit.RecordAsync(AuditAction.Login, "User", user.Id.ToString(), new { sessionId = session.Id }, ct);
         return await MeAsync(user, ct);
     }
 
@@ -92,6 +103,10 @@ internal sealed class AuthService(
         if (Guid.TryParse(http.User.FindFirstValue(HmsClaims.SessionId), out var sessionId))
         {
             await sessions.EndAsync(sessionId, "logout", ct);
+            if (Guid.TryParse(http.User.FindFirstValue(HmsClaims.UserId), out var userId))
+            {
+                await audit.RecordAsync(AuditAction.Logout, "User", userId.ToString(), ct: ct);
+            }
         }
 
         await http.SignOutAsync(Scheme);
@@ -115,11 +130,12 @@ internal sealed class AuthService(
         var result = await users.ChangePasswordAsync(user, request.CurrentPassword ?? string.Empty, request.NewPassword ?? string.Empty);
         if (!result.Succeeded)
         {
-            throw ToValidation(result, "newPassword", wrongCurrentField: "currentPassword");
+            throw IdentityErrors.ToValidation(result, "newPassword", wrongCurrentField: "currentPassword");
         }
 
         user.MustChangePassword = false;
         await users.UpdateAsync(user);
+        await audit.RecordAsync(AuditAction.PasswordChanged, "User", user.Id.ToString(), ct: ct);
 
         // Everyone else holding this account is logged out; this session continues.
         var sessionId = Guid.Parse(http.User.FindFirstValue(HmsClaims.SessionId)!);
@@ -127,32 +143,6 @@ internal sealed class AuthService(
         var expires = (await http.AuthenticateAsync(Scheme)).Properties?.ExpiresUtc ?? clock.GetUtcNow().AddHours(1);
         await IssueCookieAsync(http, user, sessionId, expires);
         return await MeAsync(user, ct);
-    }
-
-    /// <summary>Turns Identity's password errors into field errors the screens can show.</summary>
-    public static ValidationException ToValidation(IdentityResult result, string field, string? wrongCurrentField = null)
-    {
-        ArgumentNullException.ThrowIfNull(result);
-        var errors = new Dictionary<string, List<string>>();
-        foreach (var error in result.Errors)
-        {
-            var key = error.Code == "PasswordMismatch" && wrongCurrentField is not null ? wrongCurrentField : field;
-            var message = error.Code switch
-            {
-                "PasswordMismatch" => "The current password is not correct.",
-                "PasswordTooShort" => "Use at least 8 characters.",
-                "PasswordRequiresUniqueChars" => "Use a mix of at least 3 different characters.",
-                _ => error.Description,
-            };
-            if (!errors.TryGetValue(key, out var list))
-            {
-                errors[key] = list = [];
-            }
-
-            list.Add(message);
-        }
-
-        return new ValidationException(errors.ToDictionary(e => e.Key, e => e.Value.ToArray()));
     }
 
     private async Task<ApplicationUser> FindSignedInAsync(ClaimsPrincipal principal) =>

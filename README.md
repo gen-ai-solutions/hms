@@ -11,8 +11,8 @@ The system is built in small stages, each reviewed as one pull request.
 | Stage | What it adds | Status |
 | --- | --- | --- |
 | 0. Project setup | Repository, .NET API and Next.js shells, database, one-command start, CI, docs | Done |
-| 1. Platform and hospitals | Platform owner login, hospitals, hospital isolation | **Done in this branch** |
-| 2. Accounts and logins | Phone number and password login, roles, audit log | Planned |
+| 1. Platform and hospitals | Platform owner login, hospitals, hospital isolation | Done |
+| 2. Accounts and logins | Sign-up, staff accounts, roles, password reset, patient and family records, audit log | **Done in this branch** |
 | 3. Hospital setup | Departments, doctors, schedules, time off, fees | Planned |
 | 4. Booking | Find a doctor, free slots, book, cancel, reschedule | Planned |
 | 5. The clinic day | Check-in, token queue, visits, walk-ins, no-shows | Planned |

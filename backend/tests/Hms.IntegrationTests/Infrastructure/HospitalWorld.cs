@@ -1,0 +1,139 @@
+using System.Net;
+using System.Text.Json;
+using Hms.IntegrationTests.Platform;
+
+namespace Hms.IntegrationTests.Infrastructure;
+
+/// <summary>
+/// A fresh hospital with a signed-in management user, plus helpers to add staff and
+/// patients. Every test gets its own, so tests never share accounts.
+/// </summary>
+public sealed class HospitalWorld : IDisposable
+{
+    private static int _phoneCounter = Random.Shared.Next(1_000_000, 8_000_000);
+    private readonly ApiFixture _api;
+    private readonly List<HttpClient> _clients = [];
+
+    private HospitalWorld(ApiFixture api, Guid id, string slug, HttpClient management, Guid managementId)
+    {
+        _api = api;
+        Id = id;
+        Slug = slug;
+        Management = management;
+        ManagementId = managementId;
+        _clients.Add(management);
+    }
+
+    public Guid Id { get; }
+
+    public string Slug { get; }
+
+    public string Base => $"/api/v1/h/{Slug}";
+
+    public HttpClient Management { get; }
+
+    public Guid ManagementId { get; }
+
+    public const string Password = "a-good-password-1";
+
+    /// <summary>A new, unused Pakistani mobile number in local format (03xx...).</summary>
+    public static string NewPhone() => $"0345{Interlocked.Increment(ref _phoneCounter):D7}";
+
+    public static string E164(string local) => "+92" + local[1..];
+
+    public static async Task<HospitalWorld> CreateAsync(ApiFixture api, object? hospital = null)
+    {
+        ArgumentNullException.ThrowIfNull(api);
+        using var owner = await api.PlatformOwnerAsync();
+        var slug = ApiFixture.UniqueSlug("hw");
+        var created = await PlatformHospitalTests.CreateAsync(owner, slug, extra: hospital is null ? null : Merge(hospital, slug));
+        var id = created.GetProperty("id").GetGuid();
+
+        var phone = NewPhone();
+        var account = await owner.PostJsonAsync($"/api/v1/platform/hospitals/{id}/management-accounts",
+            new { fullName = "Mona Management", phone });
+        Assert.Equal(HttpStatusCode.Created, account.StatusCode);
+        var body = await account.JsonAsync();
+        var temporary = body.GetProperty("temporaryPassword").GetString()!;
+        var managementId = body.GetProperty("staff").GetProperty("id").GetGuid();
+
+        var client = api.NewClient();
+        var world = new HospitalWorld(api, id, slug, client, managementId);
+        await world.LoginAndChangePasswordAsync(client, phone, temporary);
+        return world;
+    }
+
+    private static Dictionary<string, object?> Merge(object hospital, string slug)
+    {
+        var dict = JsonSerializer.Deserialize<Dictionary<string, object?>>(JsonSerializer.Serialize(hospital, ApiFixture.Json), ApiFixture.Json)!;
+        dict["slug"] = slug;
+        dict.TryAdd("name", "World Hospital");
+        return dict;
+    }
+
+    public HttpClient NewClient()
+    {
+        var client = _api.NewClient();
+        _clients.Add(client);
+        return client;
+    }
+
+    public async Task<HttpResponseMessage> LoginAsync(HttpClient client, string phone, string password)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return await client.PostJsonAsync($"{Base}/auth/login", new { phone, password });
+    }
+
+    /// <summary>Logs in with a temporary password and replaces it with <see cref="Password"/>.</summary>
+    public async Task LoginAndChangePasswordAsync(HttpClient client, string phone, string temporary)
+    {
+        var login = await LoginAsync(client, phone, temporary);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var change = await client.PostJsonAsync($"{Base}/auth/change-password", new { currentPassword = temporary, newPassword = Password });
+        Assert.Equal(HttpStatusCode.OK, change.StatusCode);
+    }
+
+    /// <summary>Management creates a staff account; returns its id, phone and temporary password.</summary>
+    public async Task<(Guid Id, string Phone, string Temporary)> CreateStaffAsync(string role, string name = "Staff Member", string? phone = null)
+    {
+        phone ??= NewPhone();
+        var response = await Management.PostJsonAsync($"{Base}/staff", new { fullName = name, phone, role });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.JsonAsync();
+        return (body.GetProperty("staff").GetProperty("id").GetGuid(), phone, body.GetProperty("temporaryPassword").GetString()!);
+    }
+
+    /// <summary>A staff member, signed in with their own password.</summary>
+    public async Task<(HttpClient Client, Guid Id, string Phone)> SignedInStaffAsync(string role, string name = "Staff Member")
+    {
+        var (id, phone, temporary) = await CreateStaffAsync(role, name);
+        var client = NewClient();
+        await LoginAndChangePasswordAsync(client, phone, temporary);
+        return (client, id, phone);
+    }
+
+    /// <summary>Registers a patient through the public sign-up; the client is signed in.</summary>
+    public async Task<(HttpClient Client, string Phone, JsonElement Me)> RegisterPatientAsync(string name = "Ali Patient", string? phone = null)
+    {
+        phone ??= NewPhone();
+        var client = NewClient();
+        var response = await client.PostJsonAsync($"{Base}/auth/register", new
+        {
+            fullName = name,
+            phone,
+            password = Password,
+            dateOfBirth = "1990-05-17",
+            sex = "Male",
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (client, phone, await response.JsonAsync());
+    }
+
+    public void Dispose()
+    {
+        foreach (var client in _clients)
+        {
+            client.Dispose();
+        }
+    }
+}

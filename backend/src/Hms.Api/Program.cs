@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Hms.Api.Auth;
 using Hms.Api.Endpoints;
 using Hms.Api.Errors;
+using Hms.Api.Requests;
 using Hms.Api.Security;
 using Hms.Api.Tenancy;
 using Hms.Application;
@@ -47,6 +48,7 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<IRequestContext, RequestContext>();
 builder.Services.AddScoped<AuthService>();
 
 // Session cookie. It carries the user's claims and a session id; the server-side session
@@ -119,6 +121,7 @@ var api = app.MapGroup("/api/v1");
 api.MapSystemEndpoints();
 api.MapPlatformEndpoints();
 api.MapHospitalGroup()
-    .MapPublicHospitalEndpoints();
+    .MapPublicHospitalEndpoints()
+    .MapHospitalAccountEndpoints();
 
 await app.RunAsync();

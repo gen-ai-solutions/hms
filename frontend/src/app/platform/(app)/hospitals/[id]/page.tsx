@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { HospitalStatusBadge } from "@/components/platform/HospitalStatusBadge";
+import { ManagementAccounts } from "@/components/platform/ManagementAccounts";
 import { HospitalDetailsForm, PlanForm, StatusActions } from "@/components/platform/HospitalForms";
 import { Alert, ButtonLink, Card, DescriptionList, PageHeader } from "@/components/ui";
 import { getMessages } from "@/i18n";
 import { apiFetchOrNull } from "@/lib/api/server";
-import type { HospitalDetails } from "@/lib/api/types";
+import type { HospitalDetails, StaffSummary } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
 import { requirePlatformUser } from "@/lib/session";
-import { changeHospitalPlan, changeHospitalStatus, updateHospital } from "../../../actions";
+import { changeHospitalPlan, changeHospitalStatus, createManagementAccount, updateHospital } from "../../../actions";
 
 const t = getMessages();
 
@@ -19,6 +20,8 @@ export default async function HospitalPage({ params, searchParams }: PageProps<"
   if (!hospital) notFound();
 
   const tt = { platform: t.platform, common: t.common };
+  const accounts =
+    (await apiFetchOrNull<StaffSummary[]>(`/api/v1/platform/hospitals/${id}/management-accounts`, { session: { kind: "platform" } })) ?? [];
   const removed = hospital.status === "Removed";
 
   return (
@@ -53,6 +56,14 @@ export default async function HospitalPage({ params, searchParams }: PageProps<"
           <>
             <Card title={t.platform.details}>
               <HospitalDetailsForm action={updateHospital.bind(null, hospital.id)} t={tt} hospital={hospital} />
+            </Card>
+            <Card title={t.platformAccounts.title}>
+              <ManagementAccounts
+                t={t}
+                accounts={accounts}
+                action={createManagementAccount.bind(null, hospital.id)}
+                canAdd={hospital.status === "Active"}
+              />
             </Card>
             <Card title={t.platform.planAndLimits}>
               <PlanForm action={changeHospitalPlan.bind(null, hospital.id)} t={tt} hospital={hospital} />

@@ -1,6 +1,6 @@
 # 3. API reference
 
-Every HTTP endpoint the API offers, as of Stage 1. In Development the same
+Every HTTP endpoint the API offers, as of Stage 2. In Development the same
 information is browsable at `http://localhost:5080/scalar` and machine-readable
 at `http://localhost:5080/openapi/v1.json`.
 
@@ -23,11 +23,11 @@ Status codes used:
 | Code | Meaning in HMS |
 | --- | --- |
 | `200 OK` | Success with a body |
-| `201 Created` | A record was created (later stages) |
-| `204 No Content` | Success without a body (later stages) |
-| `400 Bad Request` | Validation failed; see `errors` (later stages) |
-| `401 Unauthorized` | Not logged in (Stage 2+) |
-| `403 Forbidden` | Logged in but not allowed (Stage 2+) |
+| `201 Created` | A record was created |
+| `204 No Content` | Success without a body |
+| `400 Bad Request` | Validation failed; see `errors` |
+| `401 Unauthorized` | Not logged in |
+| `403 Forbidden` | Logged in but not allowed |
 | `404 Not Found` | No such route or record |
 | `409 Conflict` | The change clashes with current data, for example a slot just taken (Stage 4+) |
 | `500 Internal Server Error` | Unexpected failure; details only in server logs |
@@ -54,6 +54,28 @@ Status codes used:
 | `POST` | `/api/v1/platform/hospitals/{id}/remove` | Remove (final) | Platform owner |
 | `GET` | `/api/v1/h/{hospital}` | Hospital's public profile | Public |
 | `GET` | `/api/v1/h/{hospital}/departments` | Active departments | Public |
+| `GET` | `/api/v1/h/{hospital}/allergens` | The coded allergy list | Public |
+| `POST` | `/api/v1/h/{hospital}/auth/register` | Patient sign-up (then signed in) | Public |
+| `POST` | `/api/v1/h/{hospital}/auth/login` | Log in (patients and staff) | Public |
+| `POST` | `/api/v1/h/{hospital}/auth/logout` | End the session | Signed in |
+| `GET` | `/api/v1/h/{hospital}/auth/me` | The signed-in user | Signed in |
+| `POST` | `/api/v1/h/{hospital}/auth/change-password` | Change password | Signed in |
+| `POST` | `/api/v1/h/{hospital}/auth/forgot-password` | Send a reset code (always `202`) | Public |
+| `POST` | `/api/v1/h/{hospital}/auth/reset-password` | New password with a code | Public |
+| `GET` | `/api/v1/h/{hospital}/me/patients` | My record and family members | Patient |
+| `POST` | `/api/v1/h/{hospital}/me/patients` | Add a family member | Patient |
+| `GET` | `/api/v1/h/{hospital}/me/patients/{id}` | One of my records (logged as a view) | Patient |
+| `PUT` | `/api/v1/h/{hospital}/me/patients/{id}` | Update a record | Patient |
+| `GET` | `/api/v1/h/{hospital}/staff` | List staff (`role`, `active`, `search`, paging) | Management |
+| `POST` | `/api/v1/h/{hospital}/staff` | Create a staff account (temporary password, once) | Management |
+| `GET` | `/api/v1/h/{hospital}/staff/{id}` | One staff account | Management |
+| `PUT` | `/api/v1/h/{hospital}/staff/{id}` | Edit name, role, email | Management |
+| `POST` | `/api/v1/h/{hospital}/staff/{id}/disable` | Disable and log out | Management |
+| `POST` | `/api/v1/h/{hospital}/staff/{id}/enable` | Enable | Management |
+| `POST` | `/api/v1/h/{hospital}/staff/{id}/reset-password` | New temporary password, log out | Management |
+| `GET` | `/api/v1/h/{hospital}/audit` | Search the audit log | Management |
+| `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
+| `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
 | `GET` | `/scalar` | Browsable API reference | Development only |
 
@@ -231,14 +253,110 @@ Anyone may call these; a session from another hospital is ignored.
 
 Active departments, sorted by name: `[ { "id": "...", "name": "Cardiology", "description": null } ]`.
 
-## 3.9 Planned endpoints
+## 3.9 Hospital: accounts (Stage 2)
+
+How these work is explained in [chapter 10](10-accounts-patients-and-audit.md).
+
+### `POST /api/v1/h/{hospital}/auth/register`
+
+```json
+{ "fullName": "Ayesha Khan", "phone": "0300 1234567", "password": "a long sentence",
+  "dateOfBirth": "1990-05-17", "sex": "Female", "email": null }
+```
+
+`201` with the same body as `auth/me`, and the session cookie. `sex` is `Female`,
+`Male`, `Other` or `Unknown`. Errors: `400` (field errors on `fullName`, `phone`,
+`password`, `dateOfBirth`, `sex`, `email`), `409 phone_registered`,
+`403 hospital_paused`.
+
+### `POST /api/v1/h/{hospital}/auth/login`
+
+Same request and errors as the platform login (section 3.6), plus
+`403 account_disabled`. Answers `invalid_credentials` for a number registered at
+another hospital.
+
+### `POST /api/v1/h/{hospital}/auth/forgot-password` and `/reset-password`
+
+`forgot-password` takes `{ "phone": "..." }` and always answers `202`.
+`reset-password` takes `{ "phone", "code", "newPassword" }` and answers `204`, or
+`400` with an error on `code` (wrong, used, expired or burnt) or `newPassword`
+(too weak; the code stays usable).
+
+### `GET /api/v1/h/{hospital}/me/patients` and `/{id}`
+
+```json
+{ "id": "…", "medicalRecordNumber": "MRN-000001", "isAccountHolder": true,
+  "fullName": "Ali Raza", "phone": "+923001234567", "email": null,
+  "dateOfBirth": "1985-03-02", "age": 41, "sex": "Male", "bloodGroup": "BPositive",
+  "allergies": [ { "code": "penicillins", "name": "Penicillins (e.g. amoxicillin)", "severity": "Severe", "description": null } ],
+  "noKnownAllergies": false,
+  "emergencyContact": { "name": "Sana Raza", "relationship": "Wife", "phone": "+923007654321" },
+  "nationalIdMasked": "*****-****567-1", "receiveReminders": true }
+```
+
+Another account's record answers `404`.
+
+### `POST /api/v1/h/{hospital}/me/patients`
+
+`{ "fullName", "dateOfBirth", "sex", "phone" }` (phone optional: the account
+holder's is used). `201`. `422 family_limit_reached` past 10 records.
+
+### `PUT /api/v1/h/{hospital}/me/patients/{id}`
+
+The whole profile: `fullName`, `phone`, `email`, `dateOfBirth`, `sex`,
+`bloodGroup` (`APositive` … `ONegative` or null), `allergies` (list of
+`{ code, severity, description }`), `noKnownAllergies`, `emergencyContact`
+(`{ name, relationship, phone }` or null), `nationalId` (null keeps, `""` removes,
+otherwise `42101-1234567-1` or 13 digits), `receiveReminders`. Field errors use
+the request's names, for example `allergies[0]` or `emergencyContact.phone`.
+`409 concurrent_update` if two saves collide.
+
+### Staff: `/api/v1/h/{hospital}/staff`
+
+Create takes `{ "fullName", "phone", "role", "email" }` with `role` one of
+`Management`, `Manager`, `Doctor`, and answers `201`:
+
+```json
+{ "staff": { "id": "…", "fullName": "Dr Sara Ahmed", "phone": "+923451234567", "email": null,
+             "role": "Doctor", "isActive": true, "mustChangePassword": true,
+             "createdAt": "…", "lastLoginAt": null },
+  "temporaryPassword": "tiger-4821-river" }
+```
+
+Errors: `409 phone_registered`, `422 staff_limit_reached`,
+`422 cannot_disable_self`, `422 cannot_change_own_role`,
+`422 last_management_account`, `422 use_change_password` (resetting your own).
+A patient's id answers `404`.
+
+### `GET /api/v1/h/{hospital}/audit`
+
+Query: `from`, `to` (ISO instants, `to` exclusive), `userId`, `entityType`
+(`User`, `Patient`), `entityId`, `action`, `page`, `pageSize`. Newest first.
+
+```json
+{ "items": [ { "id": 812, "occurredAt": "…", "userId": "…", "userName": "Mona Management",
+               "userRole": "Management", "action": "RoleChanged", "entityType": "User",
+               "entityId": "…", "details": { "role": { "before": "Doctor", "after": "Manager" } },
+               "ipAddress": "10.0.0.4" } ],
+  "page": 1, "pageSize": 25, "totalCount": 1, "totalPages": 1 }
+```
+
+Actions: `Create`, `Update`, `Delete`, `View`, `Login`, `LoginFailed`, `Logout`,
+`PasswordChanged`, `PasswordReset`, `AccountDisabled`, `AccountEnabled`,
+`RoleChanged`, `Export`.
+
+### `POST /api/v1/platform/hospitals/{id}/management-accounts`
+
+`{ "fullName", "phone", "email" }`, same answer as staff create.
+`422 hospital_not_active` for a paused hospital, `422 staff_limit_reached`.
+
+## 3.10 Planned endpoints
 
 Listed so reviewers can see where each stage will add to the API. Each is
 documented here in full when it lands.
 
 | Stage | Area | Examples |
 | --- | --- | --- |
-| 2 | Accounts | `POST /api/v1/auth/register`, `/login`, `/logout`, `/password-reset`; `GET /api/v1/me` |
 | 3 | Hospital setup | departments, doctors, schedules, time off, fees |
 | 4 | Booking | doctor search, free slots, book, cancel, reschedule |
 | 5 | Clinic day | check-in, queue, start and finish visit, walk-ins, no-shows |

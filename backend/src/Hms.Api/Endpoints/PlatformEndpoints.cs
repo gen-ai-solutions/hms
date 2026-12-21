@@ -65,6 +65,18 @@ internal static class PlatformEndpoints
             .WithName("RemoveHospital")
             .WithDescription("Takes the hospital off the platform. Its address stops working; its data is kept.");
 
+        hospitals.MapGet("/{id:guid}/management-accounts", (Guid id, IManagementAccountService service, CancellationToken ct) =>
+                service.ListAsync(id, ct))
+            .WithName("ListManagementAccounts");
+        hospitals.MapPost("/{id:guid}/management-accounts", async (Guid id, CreateManagementAccountRequest request,
+                IManagementAccountService service, CancellationToken ct) =>
+            {
+                var created = await service.CreateAsync(id, request, ct);
+                return TypedResults.Created($"/api/v1/platform/hospitals/{id}/management-accounts/{created.Staff.Id}", created);
+            })
+            .WithName("CreateManagementAccount")
+            .WithDescription("Gives a hospital a management account. Returns a temporary password once.");
+
         return api;
     }
 }
