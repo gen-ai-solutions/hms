@@ -18,7 +18,6 @@ public enum NotificationKind
     FollowUpDue,
     VisitSummaryReady,
     PasswordResetCode,
-    OnlineAccessGiven,
 }
 
 public enum NotificationStatus

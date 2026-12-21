@@ -121,6 +121,7 @@ export type HospitalSettings = {
   cancellationCutoffMinutes: number;
   bookingWindowDays: number;
   minimumNoticeMinutes: number;
+  sendReminders: boolean;
 };
 
 export type Holiday = { id: string; date: string; name: string };
@@ -318,6 +319,23 @@ export type FollowUp = {
 };
 
 export type UnsignedItem = { appointmentId: string; date: string; localTime: string; patientName: string; hasDraft: boolean };
+
+export type NotificationStatus = "Pending" | "Sent" | "Failed" | "Cancelled" | "Skipped";
+
+export type OutboxMessage = {
+  id: string;
+  kind: "BookingConfirmed" | "AppointmentMoved" | "AppointmentCancelled" | "Reminder24Hours" | "Reminder2Hours" | "FollowUpDue" | "VisitSummaryReady" | "PasswordResetCode";
+  channel: "Email" | "Sms";
+  recipient: string;
+  subject: string;
+  body: string;
+  status: NotificationStatus;
+  sendAfter: string;
+  sentAt: string | null;
+  attempts: number;
+  lastError: string | null;
+  createdAt: string;
+};
 
 /** The waiting-room screen: token numbers only. */
 export type QueueBoardEntry = {
