@@ -79,7 +79,17 @@ docker compose up --build
 
 # See container logs
 docker compose logs -f api
+
+# Fill the local system with a made-up demo hospital (API running)
+node ops/demo/seed-demo.mjs
+
+# Back up and restore the local database (see chapter 18)
+HMS_DB_CONTAINER=hms-db-1 ops/backup/backup.sh ./backups
 ```
+
+Locally the web app does not set `TRUST_PROXY`, so the API applies no per-address
+rate limit to it (everyone shares the web app's address); per-account lockout still
+applies. Two-step login can be tried with any authenticator app.
 
 ## 8.6 Troubleshooting
 
@@ -97,5 +107,6 @@ docker compose logs -f api
 
 ## 8.7 Data
 
-Use only made-up data locally. Seed data for demos arrives in Stage 9; until
-then, data you create in the local database stays only on your machine.
+Use only made-up data locally. `node ops/demo/seed-demo.mjs` creates a demo
+hospital with departments, doctors, patients and bookings ([chapter 18.8](18-operations-and-go-live.md#188-demo-data)).
+Data you create in the local database stays only on your machine.

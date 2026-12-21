@@ -24,6 +24,8 @@ relevant record wherever a choice is mentioned.
 | 14 | [The visit record](14-visit-record.md) | Vitals, notes, diagnoses, prescription, follow-up; signing and addenda; the allergy check; who sees what; clinical content and the audit log |
 | 15 | [Reminders and messages](15-reminders-and-messages.md) | The outbox, what is sent and when, the dispatcher, channels and providers, one-time codes |
 | 16 | [Dashboards and reports](16-dashboards-and-reports.md) | The hospital report and its rules, today's view, the CSV export, the platform owner's usage report |
+| 17 | [Security hardening](17-security-hardening.md) | Two-step login, rate limits and whose address counts, security headers, what was already in place |
+| 18 | [Operations and go-live](18-operations-and-go-live.md) | Backups and restore drills, production settings, monitoring, hosting and SMS options, the go-live checklist, demo data |
 
 ## Glossary
 

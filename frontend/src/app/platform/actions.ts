@@ -6,6 +6,7 @@ import { apiFetch, clearSession } from "@/lib/api/server";
 import { ApiError, problemToFormState, type FormState } from "@/lib/api/problem";
 import type { HospitalDetails, Me, StaffWithTemporaryPassword } from "@/lib/api/types";
 import { int, raw, text } from "@/lib/forms";
+import { submitLogin } from "@/lib/login-flow";
 
 const platform = { kind: "platform" } as const;
 
@@ -20,16 +21,9 @@ async function attempt(work: () => Promise<FormState | void>): Promise<FormState
 }
 
 export async function platformLogin(_: FormState, form: FormData): Promise<FormState> {
-  let me: Me | null = null;
-  const state = await attempt(async () => {
-    me = await apiFetch<Me>("/api/v1/platform/auth/login", {
-      method: "POST",
-      body: { phone: text(form, "phone") ?? "", password: raw(form, "password") },
-      storeSession: platform,
-    });
-  });
+  const { state, me } = await submitLogin("/api/v1/platform/auth", platform, form);
   if (!state.ok || !me) return state;
-  redirect((me as Me).mustChangePassword ? "/platform/account/password" : "/platform/hospitals");
+  redirect(me.mustChangePassword ? "/platform/account/password" : "/platform/hospitals");
 }
 
 export async function platformLogout() {

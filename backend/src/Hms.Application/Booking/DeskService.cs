@@ -159,6 +159,15 @@ internal sealed class DeskService(
         await users.SetLockoutEndDateAsync(user, null);
         await users.ResetAccessFailedCountAsync(user);
         IdentityErrors.ThrowIfFailed(await users.UpdateAsync(user));
+        // The patient is at the desk in person, usually because they lost their phone as well:
+        // two-step login goes off with the old password, and they can set it up again.
+        if (user.TwoFactorEnabled)
+        {
+            IdentityErrors.ThrowIfFailed(await users.SetTwoFactorEnabledAsync(user, false));
+            IdentityErrors.ThrowIfFailed(await users.ResetAuthenticatorKeyAsync(user));
+            await audit.RecordAsync(AuditAction.TwoStepDisabled, "User", user.Id.ToString(), new { method = "desk" }, ct);
+        }
+
         await sessions.EndAllForUserAsync(user.Id, "password_reset", ct: ct);
         await audit.RecordAsync(AuditAction.PasswordReset, "User", user.Id.ToString(), new { method = "desk" }, ct);
         return new PatientPasswordReset(temporary);

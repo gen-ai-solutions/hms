@@ -176,4 +176,13 @@ Reports never show diagnoses, prescriptions or clinical notes: they are built
 from appointments only. A dash means there is nothing to measure yet (for
 example no one has been seen), which is different from zero.
 
+## Two-step login (Stage 9)
+
+You can turn on two-step login for your account, and it is recommended. See
+[Getting started](getting-started.md#two-step-login-everyone). If you lose your
+phone and your recovery codes, ask management to turn it off for you.
+
+When you give a patient a new password at the desk (**Reset password** on their
+record), their two-step login is turned off too, so check it is really them.
+
 See also: [Appointment statuses explained](appointment-statuses.md).

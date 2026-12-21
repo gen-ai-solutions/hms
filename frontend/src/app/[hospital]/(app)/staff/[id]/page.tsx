@@ -7,7 +7,7 @@ import type { StaffSummary } from "@/lib/api/types";
 import { formatDateTime, formatPhone } from "@/lib/format";
 import { hospitalOrNotFound } from "@/lib/hospital-page";
 import { requireHospitalUser } from "@/lib/session";
-import { changeStaffStatus, resetStaffPassword, updateStaff } from "../../../actions";
+import { changeStaffStatus, resetStaffPassword, resetStaffTwoStep, updateStaff } from "../../../actions";
 
 const t = getMessages();
 
@@ -40,6 +40,7 @@ export default async function StaffPage({ params }: PageProps<"/[hospital]/staff
                   <span className="flex gap-1">
                     <Badge tone={staff.isActive ? "good" : "bad"}>{staff.isActive ? t.staff.active : t.staff.disabled}</Badge>
                     {staff.mustChangePassword && <Badge tone="warn">{t.staff.mustChange}</Badge>}
+                    {staff.twoStepEnabled && <Badge tone="info">{t.twoStep.title}</Badge>}
                   </span>
                 ),
               },
@@ -58,6 +59,7 @@ export default async function StaffPage({ params }: PageProps<"/[hospital]/staff
               disable={changeStaffStatus.bind(null, slug, staff.id, "disable")}
               enable={changeStaffStatus.bind(null, slug, staff.id, "enable")}
               resetPassword={resetStaffPassword.bind(null, slug, staff.id)}
+              resetTwoStep={resetStaffTwoStep.bind(null, slug, staff.id)}
             />
           </Card>
         )}

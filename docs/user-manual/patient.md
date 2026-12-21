@@ -136,6 +136,13 @@ Messages give the doctor, the hospital and the time, never the reason for your
 visit or any medical details. To stop reminders, untick **Send me appointment
 reminders** on your record.
 
+## Keeping your account safe (Stage 9)
+
+You can turn on two-step login under **Account** so that a code from your phone
+is needed as well as your password. See [Getting started](getting-started.md#two-step-login-everyone).
+If you lose your phone and your recovery codes, the front desk can give you a new
+password in person, which also turns two-step login off.
+
 ## Later
 
 - Booking by speaking in Urdu.

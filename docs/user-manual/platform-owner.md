@@ -129,5 +129,16 @@ Each hospital's month is its own local calendar month, and cancelled
 appointments do not count, exactly as the plan limit counts them. The dashboard
 shows counts only: you never see patients' names or records.
 
-## Coming next
-- **Stage 9:** two-step login for your account.
+## Two-step login (Stage 9)
+
+Turn on two-step login under **Account → Two-step login** before the first hospital
+goes live (see [Getting started](getting-started.md#two-step-login-everyone)). There
+is nobody above you who can turn it off, so keep your recovery codes printed and
+stored safely away from your phone, and renew them if you use any.
+
+## Before the first hospital goes live
+
+The [go-live checklist](../technical/18-operations-and-go-live.md#187-go-live-checklist-first-hospital)
+lists what to settle first: hosting, an email and SMS provider, backups and a
+restore drill, and two-step login for you and each hospital's management. These
+are choices for you to make; nothing has been bought or signed up for.

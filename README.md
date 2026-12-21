@@ -18,8 +18,8 @@ The system is built in small stages, each reviewed as one pull request.
 | 5. The clinic day | Check-in, token queue in arrival order, doctor's day, walk-ins, fees, no-shows, waiting-room screen | Done |
 | 6. Visit record | Vitals, notes, diagnoses, prescription with allergy check, signing and addenda, history, patient summaries, follow-ups | Done |
 | 7. Reminders and messages | Confirmations, reminders, notices and reset codes through an outbox; email (Mailpit locally) and text adapters | Done |
-| 8. Dashboards and reports | Today's view and the week ahead, period reports by doctor, department and day, fees, CSV export, platform usage against plans | **Done in this branch** |
-| 9. Hardening and go-live prep | Two-step login, rate limits, backups, hosting | Planned |
+| 8. Dashboards and reports | Today's view and the week ahead, period reports by doctor, department and day, fees, CSV export, platform usage against plans | Done |
+| 9. Hardening and go-live prep | Two-step login, rate limits, security headers, backups and restore drills, demo data, go-live checklist with hosting and SMS options | **Done in this branch** |
 
 ## Tech stack
 
@@ -49,6 +49,10 @@ hms/
 │   │   └── Hms.IntegrationTests/ real API + real PostgreSQL in Docker
 │   └── Dockerfile
 ├── frontend/                     Next.js app (screens for every role)
+├── ops/
+│   ├── postgres/init/            database roles for a fresh database
+│   ├── backup/                   backup.sh and restore.sh (pg_dump)
+│   └── demo/                     seed-demo.mjs: a made-up demo hospital
 ├── docs/
 │   ├── technical/                how everything works
 │   ├── decisions/                why it was built this way (ADRs)
@@ -86,6 +90,9 @@ Local logins (development only):
 | Area | Address | Phone | Password |
 | --- | --- | --- | --- |
 | Platform owner | http://localhost:3000/platform/login | `0300 0000000` | `platform-dev-only-2026` |
+
+To try every role with made-up data, run `node ops/demo/seed-demo.mjs` while the
+app is running; it creates a demo hospital and prints its logins.
 
 If your local database was created before Stage 1, reset it once with
 `docker compose down --volumes` (Stage 1 adds a database role on first start).
@@ -146,6 +153,7 @@ whole Docker Compose stack. Details: [docs/technical/07-testing-and-ci.md](docs/
 | [Technical documentation](docs/technical/README.md) | How every service, endpoint and pattern works |
 | [Design decisions](docs/decisions/README.md) | Why each technology, pattern and structure was chosen |
 | [User manual](docs/user-manual/README.md) | How each role uses the system |
+| [Operations and go-live](docs/technical/18-operations-and-go-live.md) | Backups, restores, production settings, monitoring, hosting and SMS options, the go-live checklist |
 
 ## Contributing
 

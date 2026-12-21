@@ -52,6 +52,44 @@ hospital's page (the platform owner at `/platform/login`).
 - After 5 wrong passwords an account is locked for 15 minutes, to protect it.
 - Staff are logged out after 30 minutes without activity, patients after 8 hours.
 - An account works only at its own hospital.
+- Too many attempts in a short time from one connection are paused for a few
+  minutes ("Too many attempts"). Wait and try again.
+
+## Two-step login (everyone)
+
+Two-step login keeps your account safe even if someone learns your password:
+after the password, HMS asks for a 6-digit code from an app on your phone. It is
+recommended for everyone, and asked of management and the platform owner.
+
+**Setting it up**
+
+1. Install an authenticator app on your phone, such as Google Authenticator or
+   Microsoft Authenticator.
+2. In HMS open **Account** (top bar), then **Set up two-step login**, and choose
+   **Set up two-step login**.
+3. In the app, scan the QR code on the screen, or add an account by hand and type
+   the **key**. On the phone itself you can choose **Open in authenticator app**.
+4. Type the 6-digit code the app shows and choose **Turn on two-step login**.
+5. HMS shows **10 recovery codes once**. Write them down or print them, and keep
+   them somewhere safe, away from your phone. Each one logs you in once if you lose
+   your phone.
+
+Turning it on logs you out on your other devices.
+
+**Logging in** with it on: enter your phone number and password as usual, then the
+code your app shows now. Codes change every 30 seconds; if one is refused, check
+the time on your phone is set automatically and type the newest code. Each code
+works once. After 5 wrong codes the account is locked for 15 minutes.
+
+**Lost your phone?** Enter a recovery code instead of the app's code (with or
+without the dash). Then set up the app on your new phone: on **Account → Two-step
+login**, turn it off with your password and set it up again. Staff without their
+recovery codes can ask management to turn two-step login off for them. Patients
+can ask the hospital's front desk for a new password in person; that also turns
+two-step login off, and they can set it up again.
+
+**New recovery codes**: on the same page, enter your password and choose **Get new
+recovery codes**. The old ones stop working.
 
 ## Getting help
 

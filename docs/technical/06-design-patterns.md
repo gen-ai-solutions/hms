@@ -258,6 +258,17 @@ The platform report widens the tenant scope to system for a few aggregate,
 read-only queries, after the request has been checked as the platform owner's
 ([ADR-0045](../decisions/0045-platform-usage-by-aggregate-system-queries.md)).
 
+### Stateless signed token for a multi-step flow (Stage 9)
+
+The second login step is carried by a protected, time-limited token instead of a
+server-side record or a cookie ([ADR-0048](../decisions/0048-signed-login-challenge.md)).
+
+### Defence in depth at the edge (Stage 9)
+
+Rate limits per client address on top of per-account lockout; strict headers on
+both the API and the web app ([ADR-0049](../decisions/0049-rate-limits-per-client-address.md),
+[ADR-0050](../decisions/0050-security-headers-and-content-security-policy.md)).
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense

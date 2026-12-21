@@ -15,11 +15,8 @@ internal static class PlatformEndpoints
         var platform = api.MapGroup("/platform");
 
         var auth = platform.MapGroup("/auth").WithTags("Platform: auth");
-        auth.MapPost("/login", async (LoginRequest request, AuthService service, HttpContext http, CancellationToken ct) =>
-                TypedResults.Ok(await service.LoginAsync(http, request, ct)))
-            .AllowAnonymous()
-            .WithName("PlatformLogin")
-            .WithSummary("Log in as the platform owner (phone number and password)");
+        AuthEndpoints.MapLogin(auth, "Platform");
+        AuthEndpoints.MapTwoStep(auth, "Platform");
         auth.MapPost("/logout", async (AuthService service, HttpContext http, CancellationToken ct) =>
             {
                 await service.LogoutAsync(http, ct);

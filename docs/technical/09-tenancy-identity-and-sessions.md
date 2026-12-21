@@ -148,7 +148,9 @@ Stage 2. Login:
    simultaneous logins from two devices both work). Locked: `403 locked_out`.
    Wrong: `401 invalid_credentials`.
 4. Disabled account (checked only after the right password): `403 account_disabled`.
-5. Record the last login time; start a `UserSession`; issue the cookie.
+5. Two-step login on (Stage 9): answer a signed challenge and stop; the code step
+   finishes the login ([chapter 17](17-security-hardening.md)).
+6. Record the last login time; start a `UserSession`; issue the cookie.
 
 The cookie (`hms_session`, scheme `hms`) is `HttpOnly`, `SameSite=Strict`, not
 sliding, and expires with the session's absolute limit. It carries the claims
@@ -162,8 +164,9 @@ whether the session is still valid:
 | Idle | 30 minutes | 8 hours |
 | Absolute | 12 hours | 7 days |
 
-Sessions end on logout, on a password change (other sessions only), and when an
-account is disabled (Stage 2).
+Sessions end on logout, on a password change (other sessions only), when an
+account is disabled (Stage 2), when two-step login is turned on (other sessions
+only) and when management turns it off for someone (Stage 9).
 
 **Temporary passwords.** While `must_change_password` is true, every policy except
 `signed-in` fails with `403 password_change_required`; only "me", "change

@@ -47,7 +47,7 @@ reports and the audit log but not clinical notes.
 | Visit record and prescriptions | 6 (available) | Doctor, patient; desk sees follow-ups |
 | Confirmations, reminders and notices by email or text; the outbox | 7 (available) | Patient, management |
 | Reports: today, any period, CSV download; platform usage dashboard | 8 (available) | Manager, management, platform owner |
-| Two-step login for staff | 9 | All staff |
+| Two-step login for everyone; management can turn it off for a lost phone | 9 (available) | Everyone; management |
 
 ## Contents
 

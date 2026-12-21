@@ -83,6 +83,7 @@ export default async function StaffListPage({ params, searchParams }: PageProps<
                 <div className="flex flex-wrap gap-1">
                   <Badge tone={s.isActive ? "good" : "bad"}>{s.isActive ? t.staff.active : t.staff.disabled}</Badge>
                   {s.mustChangePassword && <Badge tone="warn">{t.staff.mustChange}</Badge>}
+                  {s.twoStepEnabled && <Badge tone="info">{t.twoStep.staffColumn}</Badge>}
                 </div>
               </Td>
               <Td>{s.lastLoginAt ? formatDateTime(s.lastLoginAt, hospital.timeZoneId) : t.staff.never}</Td>

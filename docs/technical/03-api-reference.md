@@ -137,6 +137,9 @@ Status codes used:
 | `GET` | `/api/v1/h/{hospital}/reports/overview.csv` | The same as a CSV file (audited) | Management, manager |
 | `GET` | `/api/v1/h/{hospital}/reports/today` | Today per doctor and the week ahead | Management, manager |
 | `GET` | `/api/v1/platform/reports/overview` | Every hospital's usage against its plan | Platform owner |
+| `POST` | `/api/v1/platform/auth/login/two-step`, `/api/v1/h/{hospital}/auth/login/two-step` | Finish a login with the authenticator code or a recovery code | Anyone |
+| `GET`, `POST` | `…/auth/two-step`, `/setup`, `/enable`, `/disable`, `/recovery-codes` | Two-step login settings for the signed-in account | Signed in |
+| `POST` | `/api/v1/h/{hospital}/staff/{id}/reset-two-step` | Turn off a colleague's two-step login (lost phone) | Management |
 | `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
 | `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
@@ -665,11 +668,30 @@ where a row is `{ "hospitalId", "name", "slug", "status", "plan", "activeStaff",
 Errors: `400` with `errors.from` (start after end) or `errors.to` (more than 366
 days); `403 not_your_department`.
 
-## 3.16 Planned endpoints
+## 3.16 Two-step login and limits (Stage 9)
 
-Listed so reviewers can see where each stage will add to the API. Each is
-documented here in full when it lands.
+Explained in [chapter 17](17-security-hardening.md). `…` is `/api/v1/platform`
+or `/api/v1/h/{hospital}`.
 
-| Stage | Area | Examples |
-| --- | --- | --- |
-| 9 | Security | two-step login for staff, login rate limits |
+| Method and path | Who | Body | Answer |
+| --- | --- | --- | --- |
+| `POST …/auth/login` | Anyone | `{ phone, password }` | `{ me }` as before, or `{ "twoStepRequired": true, "challenge", "expiresAt" }` with no cookie |
+| `POST …/auth/login/two-step` | Anyone | `{ challenge, code }` | `{ me }` and the session cookie |
+| `GET …/auth/two-step` | Signed in | | `{ enabled, recoveryCodesLeft }` |
+| `POST …/auth/two-step/setup` | Signed in | | `{ sharedKey, authenticatorUri }` |
+| `POST …/auth/two-step/enable` | Signed in | `{ code }` | `{ codes: [10 recovery codes] }` |
+| `POST …/auth/two-step/recovery-codes` | Signed in | `{ password }` | `{ codes }` |
+| `POST …/auth/two-step/disable` | Signed in | `{ password }` | `204` |
+| `POST /h/{hospital}/staff/{id}/reset-two-step` | Management | | The staff summary |
+
+"Me" and staff summaries gain `twoStepEnabled`. Errors: `401 two_step_expired`,
+`401 invalid_code`, `403 locked_out`, `409 two_step_already_on`, `400` with
+`errors.code` or `errors.password`, `422 two_step_off`, `422 use_own_two_step`.
+
+Login, two-step, sign-up and reset-password answer `429 too_many_requests` with
+`Retry-After` after 10 tries a minute from one address; asking for a reset code,
+after 5 per 15 minutes; any request, after 1,200 a minute.
+
+Every API answer carries `X-Content-Type-Options`, `X-Frame-Options`,
+`Referrer-Policy` and `Content-Security-Policy`, and `/api` answers
+`Cache-Control: no-store`.

@@ -65,3 +65,8 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0044](0044-reports-from-appointments-on-read.md) | Reports are computed on request, from appointments only | Accepted | 8 |
 | [0045](0045-platform-usage-by-aggregate-system-queries.md) | The platform owner sees usage through aggregate queries in system scope | Accepted | 8 |
 | [0046](0046-csv-exports-audited-and-formula-safe.md) | CSV exports are audited and safe to open in a spreadsheet | Accepted | 8 |
+| [0047](0047-two-step-login-with-an-authenticator-app.md) | Two-step login uses an authenticator app, with recovery codes | Accepted | 9 |
+| [0048](0048-signed-login-challenge.md) | The second login step uses a signed, short-lived challenge | Accepted | 9 |
+| [0049](0049-rate-limits-per-client-address.md) | Rate limits per client address, named only by trusted proxies | Accepted | 9 |
+| [0050](0050-security-headers-and-content-security-policy.md) | Strict security headers, with a content security policy on every page | Accepted | 9 |
+| [0051](0051-backups-with-pg-dump-and-restore-drills.md) | Backups are pg_dump files, proven by monthly restore drills | Accepted | 9 |
