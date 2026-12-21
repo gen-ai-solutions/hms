@@ -24,6 +24,9 @@ public sealed class RoleAccessTests(ApiFixture api)
             ($"{world.Base}/me/patients", ["patient"]),
             ($"{world.Base}/auth/me", ["management", "doctor", "manager", "patient"]),
             ($"/api/v1/platform/hospitals", ["owner"]),
+            ($"{world.Base}/reports/today", ["management", "manager"]),
+            ($"{world.Base}/reports/overview", ["management", "manager"]),
+            ($"/api/v1/platform/reports/overview", ["owner"]),
         };
         var clients = new Dictionary<string, HttpClient>
         {
