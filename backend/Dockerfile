@@ -9,7 +9,8 @@ WORKDIR /src
 
 # Restore first, using only the project files, so Docker caches the NuGet
 # download layer until a package actually changes.
-COPY global.json Directory.Build.props Directory.Packages.props ./
+# .editorconfig carries the analyzer settings (for example: generated migrations are not analysed).
+COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY backend/src/Hms.Domain/Hms.Domain.csproj backend/src/Hms.Domain/
 COPY backend/src/Hms.Application/Hms.Application.csproj backend/src/Hms.Application/
 COPY backend/src/Hms.Infrastructure/Hms.Infrastructure.csproj backend/src/Hms.Infrastructure/
