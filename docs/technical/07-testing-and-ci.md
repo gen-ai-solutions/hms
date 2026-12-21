@@ -11,7 +11,7 @@ Decision: [ADR-0014 testing strategy](../decisions/0014-testing-strategy.md),
 | Backend integration | xUnit v3, `WebApplicationFactory`, Testcontainers | `backend/tests/Hms.IntegrationTests` | The real API in memory + a real PostgreSQL 17 in Docker | Seconds |
 | Frontend unit and component | Vitest, Testing Library, jsdom | `frontend/src/**/*.test.ts(x)` | Functions and components in a simulated browser | Milliseconds |
 | Whole system smoke | Docker Compose + curl | CI job `docker-smoke` | All three containers | About a minute |
-| Browser journeys | Playwright | Added in Stage 2 | The running app in a real browser | Seconds per journey |
+| Browser journeys | Playwright | `frontend/e2e/*.spec.ts` | The running system in Chromium, at desktop and phone size | Seconds per journey |
 
 ## 7.2 Tests in Stage 0
 
@@ -47,27 +47,63 @@ Decision: [ADR-0014 testing strategy](../decisions/0014-testing-strategy.md),
 | `lib/system-status.test.ts` (4) | Online with a healthy database; unhealthy database on `503`; offline instead of throwing when unreachable; offline when the info endpoint fails |
 | `components/SystemStatusCard.test.tsx` (3) | Loading, online and offline states |
 
+## 7.2.1 Tests added in Stage 1
+
+| Area | Tests |
+| --- | --- |
+| Domain (unit) | `PhoneNumberTests` (accepted spellings, invalid input, equality, mobiles only for login, foreign numbers); `HospitalTests` (defaults, slug normalisation and rules, reserved names, name and time zone validation, pause/resume/remove rules, removed is final, plan limits defaults and validation, contact normalisation, local time) |
+| Platform auth (integration) | Login and cookie flags; every phone spelling; one generic failure for wrong password, unknown number and junk; endpoints need a login; logout kills the session server-side (a replayed cookie fails); 5 wrong passwords lock the account; temporary password gate and change; password change logs out other devices; parallel logins on one account |
+| Platform hospitals (integration) | Create with defaults and normalisation; duplicate slug `409`; invalid and reserved slugs `400`; unknown plan `400`; search, filter and paging; edits and plan limits; pause/resume and the public page; remove (404, hidden, slug kept, final); unknown ids |
+| Isolation (integration) | EF filter per hospital; nothing visible without a scope or in the platform scope; another hospital's row cannot be loaded; raw SQL under row-level security; database refuses inserting into another hospital; public departments per hospital; platform session ignored on public pages; every `hospital_id` table has forced row-level security |
+| Frontend (Vitest) | Problem parsing and form state; cookie names, paths and Set-Cookie parsing; time-zone formatting, money, phones, placeholders; form field readers |
+| Browser (Playwright) | Platform owner adds, pauses and resumes a hospital while a visitor watches its public page; wrong password; logout; unknown hospital page (desktop and phone) |
+
 ## 7.3 How the integration tests work
 
 ```
 xUnit run
- └─ PostgresFixture (once per run)        starts postgres:17-alpine in Docker (Testcontainers)
-     └─ each test
-         └─ HmsApiFactory                  starts the real API in memory
-              - environment "Testing"
-              - ConnectionStrings:Hms = the container
-              - Database:ApplyMigrationsOnStartup = true
-            └─ HttpClient                  calls endpoints exactly as a client would
+ └─ ApiFixture (once per run, collection "API")
+     ├─ PostgresDatabase      postgres:17-alpine via Testcontainers; creates role hms_app
+     └─ HmsApiFactory         the real API in memory, environment "Testing"
+          - ConnectionStrings:Hms           = hms_app (row-level security applies)
+          - ConnectionStrings:HmsMigrations = owner (runs migrations)
+          - Platform:Owner:*                = a test platform owner
+ each test
+  ├─ api.NewClient()          its own cookie jar (one browser)
+  ├─ api.PlatformOwnerAsync() a client already logged in as the platform owner
+  └─ api.InScopeAsync(...)    work directly with the database in a chosen scope
 ```
 
-- `PostgresFixture` implements `IAsyncLifetime`; `PostgresTestGroup` is an xUnit
-  collection definition so every test class in the group shares one container.
-- Tests that need a broken database create a factory pointing at a port with
-  nothing listening, with migrations off.
+- Tests never share data: each creates hospitals with unique address names
+  (`ApiFixture.UniqueSlug`), which is also a constant check that isolation holds.
+- Tests that need a broken database create their own factory pointing at a port
+  with nothing listening, with migrations and seeding off.
 - Tests run under **Microsoft.Testing.Platform** (set in `global.json`), which
   `dotnet test` on the .NET 10 SDK requires for xUnit v3.
 - Docker must be running. Testcontainers starts and removes its containers
   automatically.
+
+## 7.3.1 Running the browser journeys
+
+They need the whole system running (for example `docker compose up --build`),
+then:
+
+```bash
+cd frontend
+npx playwright install chromium   # once
+npx playwright test               # E2E_BASE_URL defaults to http://localhost:3000
+```
+
+If browsers cannot be installed on your machine, use Playwright's image instead:
+
+```bash
+docker run --rm --network host -v "$PWD":/work -w /work \
+  mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test
+```
+
+The journeys log in as the platform owner from `.env` (`E2E_PLATFORM_PHONE` and
+`E2E_PLATFORM_PASSWORD` override it). They create hospitals with unique names, so
+they can run repeatedly against the same database.
 
 ## 7.4 Running tests locally
 
@@ -97,7 +133,7 @@ read-only repository permissions.
 | --- | --- | --- |
 | **Backend** | Set up .NET from `global.json` → restore → build Release (warnings are errors) → `dotnet format --verify-no-changes` → `dotnet test` | Any compiler or analyzer warning, any formatting difference, any failed test |
 | **Frontend** | Set up Node from `.nvmrc` (npm cache) → `npm ci` → lint → typecheck → test → build | Lint error, type error, failed test, failed build |
-| **Docker Compose smoke test** (after both pass) | `docker compose up --build` → wait for `/health/ready` → check `/api/v1/system/info` through the web app → check the home page says "Connected" → print logs on failure → `docker compose down --volumes` | The system does not start or the parts cannot reach each other |
+| **System tests** (after both pass) | `docker compose up --build` → wait for `/health/ready` → check `/api/v1/system/info` through the web app → home page says "Connected" → install Chromium and run the Playwright journeys against the stack → keep the Playwright report and print logs on failure → `docker compose down --volumes` | The system does not start, the parts cannot reach each other, or a journey fails |
 
 Stage 0's success criterion from the plan is "health check passes; CI is green
 on a clean checkout", and these three jobs are that check.

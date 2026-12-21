@@ -1,6 +1,6 @@
 # ADR-0011: Next.js 16 App Router with Cache Components for the screens
 
-- **Status:** Accepted
+- **Status:** Accepted; Cache Components replaced by [ADR-0019](0019-cache-components-off.md)
 - **Date:** 2026-12-20
 - **Stage:** 0
 

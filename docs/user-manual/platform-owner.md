@@ -1,32 +1,106 @@
 # Platform owner guide
 
 You run the HMS platform. You add and manage customer hospitals and see how the
-platform is used. You never see any hospital's patient records.
+platform is used. You never see any hospital's patient records: the system
+does not let your account open them.
 
-## Available now (Stage 0)
+## Logging in
 
-No platform owner features yet. You can open the home screen and check the
-system status ([Getting started](getting-started.md)).
+1. Open the platform login page: `/platform/login` on the platform's address
+   (locally, http://localhost:3000/platform/login).
+2. Enter your **mobile number** in any usual form (`0300 1234567`,
+   `+92 300 1234567`) and your password.
+3. Press **Log in**. You land on the **Hospitals** list.
 
-## Coming in Stage 1: hospitals
+Good to know:
 
-- Log in to the platform owner area.
-- Add a hospital: name, its web address on the platform, plan and limits.
-- See the list of hospitals and their status.
-- Pause a hospital (its users cannot log in until you resume it).
-- Remove a hospital.
-- Change a hospital's plan and limits.
+- If you type a wrong password 5 times, your account locks for 15 minutes.
+  Wait, then try again with the right password.
+- If your account was set up with a temporary password, you are asked to choose
+  your own before anything else.
+- You are logged out after 30 minutes without activity, and after 12 hours in any
+  case. Log in again to continue.
+- **Log out** (top right) ends your session on the server straight away, on that
+  device only.
 
-## Coming in Stage 2: accounts
+## Changing your password
 
-- Create the first management account for a new hospital, so it can set itself up.
-- Reset your own password.
+1. Choose **Account** in the top bar.
+2. Enter your current password and a new one (at least 8 characters; a short
+   sentence works well). Very common passwords and passwords containing your phone
+   number are refused.
+3. Press **Change password**. Any other device where you were logged in is logged
+   out.
 
-## Coming in Stage 8: platform view
+## Adding a hospital
 
-- See platform-wide usage: hospitals, active users, bookings over time.
-- See each hospital's usage against its plan limits.
+1. On **Hospitals**, press **Add hospital**.
+2. Fill in:
+   - **Name**: as patients know it, for example "City Hospital Clifton".
+   - **Address name**: the short name used in the hospital's web address, for
+     example `city-hospital` gives `/city-hospital`. Use 3 to 40 lowercase
+     letters, digits and single hyphens. **It cannot be changed later**, because
+     links and reminder messages will contain it. Some names are reserved for the
+     platform (such as `platform`, `api`, `admin`).
+   - **Plan**: Basic, Standard or Premium (limits below).
+   - **Time zone**: where the hospital works; `Asia/Karachi` unless it is
+     elsewhere. Appointment times and reports use it.
+   - Optional contact phone, email, address and city.
+3. Press **Add hospital**. You see the new hospital's page with "Hospital added."
 
-## Coming in Stage 9: security
+If the address name is already taken (by any hospital, including removed ones),
+you are told so; choose another.
 
-- Two-step login for your account.
+## Finding a hospital
+
+The **Hospitals** list shows working hospitals, 25 per page.
+
+- **Search** matches the name, address name or city (capitals don't matter).
+- **Status** filter: All, Active, Paused or Removed. Removed hospitals only appear
+  when you choose **Removed**.
+
+## Editing a hospital
+
+Open a hospital from the list. You can change its name, time zone and contact
+details under **Details**, then **Save**. If someone else saved a change to the
+same hospital at the same moment, you are asked to reload and try again, so
+nobody's change is lost silently.
+
+## Plans and limits
+
+| Plan | Doctors | Staff accounts | Appointments per month |
+| --- | --- | --- | --- |
+| Basic | 10 | 25 | 3,000 |
+| Standard | 50 | 120 | 20,000 |
+| Premium | no limit | no limit | no limit |
+
+Under **Plan and limits** you can change the plan, and set different limits for
+this hospital only (for example a pilot customer). Leave a limit empty for "no
+limit", or tick **Use the plan's default limits**. The doctor limit cannot be
+higher than the staff limit, because every doctor is a staff account. Limits are
+checked when the hospital adds doctors and staff (Stage 2 and 3) and books
+appointments (Stage 4).
+
+## Pausing, resuming and removing
+
+Under **Status** on a hospital's page:
+
+| Action | What happens | Can be undone? |
+| --- | --- | --- |
+| **Pause hospital** | Nobody at the hospital can log in or book; its public page says the service is paused. Nothing is deleted. Use it for an unpaid plan or a security concern. | Yes: **Resume hospital** |
+| **Resume hospital** | Everything works again exactly as before. | |
+| **Remove hospital** | The hospital leaves the platform: its address stops working and cannot be reused. Its records are **kept** for legal retention, never deleted by the app. | No |
+
+Each action asks you to confirm first.
+
+## Each hospital's public page
+
+**Open public page** on a hospital's page shows what patients see at its address:
+the name, city, departments and contact details.
+
+## Coming next
+
+- **Stage 2:** create the first management account for a new hospital, so it can
+  set itself up.
+- **Stage 8:** platform-wide usage: hospitals, active users and bookings over time.
+- **Stage 9:** two-step login for your account.

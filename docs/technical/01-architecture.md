@@ -106,18 +106,20 @@ response without leaking the exception text.
 
 ## 1.5 Multi-hospital (tenant) model
 
-Every hospital is a *tenant*. The plan, carried out from Stage 1:
+Every hospital is a *tenant*. Since Stage 1:
 
 - every table except `hospitals` has a `hospital_id` column;
-- the API resolves the current hospital from the request (each hospital gets
-  its own subdomain) and EF Core adds `WHERE hospital_id = @current` to every
-  query through a global query filter;
-- PostgreSQL row-level security enforces the same rule a second time, so a bug
-  in one layer cannot leak data across hospitals;
-- tests create two hospitals and prove neither can read the other's data.
+- the API takes the hospital from the URL (`/api/v1/h/{hospital}/...`; the web
+  app uses `/{hospital}/...`, and subdomains will map onto this at go-live,
+  [ADR-0020](../decisions/0020-hospital-addresses-and-routing.md));
+- EF Core adds `WHERE hospital_id = @current` to every query, and refuses writes
+  into another hospital;
+- PostgreSQL row-level security enforces the same rule a second time for the
+  restricted `hms_app` role the API uses;
+- tests create two hospitals and prove neither can read the other's data, even
+  with raw SQL.
 
-Stage 0 contains none of this yet; it only prepares the place for it
-(`HmsDbContext.OnModelCreating`).
+The whole mechanism is in [chapter 9](09-tenancy-identity-and-sessions.md).
 
 ## 1.6 Configuration
 
@@ -131,7 +133,9 @@ ASP.NET Core reads configuration in this order, later sources winning:
 
 | Key | Purpose | Default | Set where |
 | --- | --- | --- | --- |
-| `ConnectionStrings:Hms` | PostgreSQL connection string | empty (Development: local Docker database) | Environment variable in Docker and hosting |
+| `ConnectionStrings:Hms` | PostgreSQL connection for the API, as the restricted `hms_app` role | empty (Development: local Docker database) | Environment variable in Docker and hosting |
+| `ConnectionStrings:HmsMigrations` | Connection used only for migrations, as the schema owner | falls back to `Hms` | Environment variable |
+| `Platform:Owner:Phone`, `:Password`, `:FullName`, `:MustChangePassword` | First platform owner, created at startup if none exists | not set (Development: a local-only account) | Environment variables or a secret store |
 | `Database:ApplyMigrationsOnStartup` | Apply pending migrations as the API starts | `false` (Development: `true`) | `appsettings.Development.json`, Compose |
 | `ASPNETCORE_ENVIRONMENT` | `Development`, `Testing`, `Production` | `Production` | launch profile, Compose |
 | `ASPNETCORE_HTTP_PORTS` | Port the API listens on | `8080` in the Docker image | Dockerfile |
@@ -207,5 +211,9 @@ Decision: [ADR-0009 problem details](../decisions/0009-problem-details-errors.md
 | Search engines told not to index | `frontend/public/robots.txt` |
 | No real data in development | README, CONTRIBUTING |
 
-Authentication, authorization, audit logging, HTTPS, rate limits and two-step
-login arrive in Stages 1, 2 and 9, as the plan sets out.
+Since Stage 1: hospital isolation with two locks, phone-and-password login with
+lockout, server-side sessions with idle and absolute limits, HttpOnly session
+cookies scoped per area, temporary-password gate, server-side authorization on
+every endpoint, and a database role without superuser rights for the API
+(chapter 9). Audit logging arrives in Stage 2; HTTPS, rate limits and two-step
+login in Stage 9.

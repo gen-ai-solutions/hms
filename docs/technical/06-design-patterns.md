@@ -129,6 +129,45 @@ visible now.
 - **Why:** structured log fields with no runtime formatting cost, as the .NET
   performance analyzers recommend.
 
+### Multi-tenancy: shared tables, tenant resolver, two locks (Stage 1)
+
+- **Where:** `TenantResolutionMiddleware`, `ITenantContext`, `HmsDbContext` query filters and `StampAndGuardHospitalIds`, `TenantConnectionInterceptor`, `RowLevelSecurity`.
+- **Why:** one database for all hospitals is simple to run; two independent
+  locks make a cross-hospital leak require two separate bugs.
+- **Decision:** [ADR-0021](../decisions/0021-hospital-isolation-two-locks.md).
+
+### Expression-built global query filters
+
+- **Where:** `HmsDbContext.HospitalFilter` builds `e => IsSystemScope || e.HospitalId == CurrentHospitalId` for every `IHospitalOwned` type.
+- **Why:** a new hospital-owned entity is protected the moment it implements the
+  interface; nobody has to remember to add a filter.
+
+### Fail-closed defaults
+
+- **Where:** no scope means no hospital rows; a removed hospital is 404; unknown
+  phone numbers get the same answer as wrong passwords; health and error
+  responses carry no internals.
+- **Why:** when something is missing or unexpected, the safe outcome is "show
+  nothing", never "show everything".
+
+### Server-side session store
+
+- **Where:** `UserSession`, `SessionService`, cookie `OnValidatePrincipal`.
+- **Why:** reliable idle timeout through a server-rendered frontend, and instant
+  revocation. [ADR-0022](../decisions/0022-server-side-sessions.md).
+
+### Cache-aside lookup with invalidation
+
+- **Where:** `HospitalDirectory` (memory cache, 30 seconds, misses cached) invalidated by `PlatformHospitalService`.
+- **Why:** every hospital request needs the hospital; one cached lookup instead
+  of a query per request, and a pause takes effect immediately on this instance.
+
+### Optimistic concurrency
+
+- **Where:** `Hospital.Version` mapped to PostgreSQL `xmin`; Identity's concurrency stamp with a bounded retry on login.
+- **Why:** two people editing the same record cannot silently overwrite each
+  other; the second gets `409 concurrent_update`.
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense
@@ -149,6 +188,18 @@ visible now.
 - **Where:** `getSystemStatus()` returns `{ api: "offline" }` on any failure.
 - **Why:** a hospital screen should explain what is wrong rather than crash
   with an error page.
+
+### Backend-for-frontend with a data-access layer
+
+- **Where:** `lib/api/server.ts` (only module that calls the API), `lib/session.ts` (`requirePlatformUser`).
+- **Why:** session cookies never meet browser JavaScript, and every page checks
+  the signed-in user in one place.
+
+### Server actions returning form state
+
+- **Where:** `app/platform/actions.ts`, forms using `useActionState`.
+- **Why:** forms work without client-side fetch code; API field errors appear
+  next to the right fields; redirects only after success.
 
 ### Injectable `fetch`
 
@@ -177,7 +228,6 @@ visible now.
 
 | Pattern | Stage | Purpose |
 | --- | --- | --- |
-| Multi-tenancy with a tenant resolver + global query filter + row-level security | 1 | Each hospital sees only its own data, enforced twice |
 | Role- and relationship-based authorization policies | 2 | "A doctor sees a patient only if booked with them"; checked on the server |
 | Audit trail via EF Core interceptor (append-only table) | 2 | Every create, change and view of a patient record is logged |
 | Specification of free slots (pure function) | 3 | Schedules + time off + bookings → free slots, unit-tested in isolation |

@@ -31,6 +31,23 @@ If you change `POSTGRES_PORT` and run the API natively, also change the
 connection string in `appsettings.Development.json` or set
 `ConnectionStrings__Hms` in your environment.
 
+## 8.3.1 Logging in locally
+
+| Area | Address | Phone | Password |
+| --- | --- | --- | --- |
+| Platform owner | http://localhost:3000/platform/login | `0300 0000000` | `platform-dev-only-2026` |
+
+These come from `appsettings.Development.json` / `docker-compose.yml`
+(`PLATFORM_OWNER_PHONE`, `PLATFORM_OWNER_PASSWORD` in `.env`) and exist only on
+your machine.
+
+## 8.3.2 Database roles
+
+The database container creates two roles the first time its volume is created:
+`hms` (owner, runs migrations) and `hms_app` (what the API uses, so row-level
+security applies). **If your local database was created before Stage 1, reset it
+once:** `docker compose down --volumes`.
+
 ## 8.4 Useful addresses (Development)
 
 - http://localhost:3000 — home screen with system status
@@ -70,6 +87,8 @@ docker compose logs -f api
 | Integration tests fail with a Docker error | Docker is not running | Start Docker Desktop / the Docker service |
 | `Testing with VSTest target is no longer supported` | Old .NET SDK or `global.json` changed | Use the .NET 10 SDK; keep the `test.runner` setting in `global.json` |
 | API fails on start with a migration error | Local database has a schema from another branch | `docker compose down --volumes` and start again |
+| API fails on start: `password authentication failed for user "hms_app"` | The database volume predates Stage 1, so the role was never created | `docker compose down --volumes` |
+| "Someone else changed this record at the same time" | Two people edited the same record; the second save was refused | Reload the page and make the change again |
 | Web app shows old API address after changing `API_BASE_URL` | Forwarding rules are fixed at build time | Rebuild: `docker compose build web` |
 
 ## 8.7 Data

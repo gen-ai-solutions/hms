@@ -6,8 +6,10 @@ HMS runs in a web browser; there is nothing to install.
 
 - **Today (Stage 0):** the system runs on a developer's computer at
   `http://localhost:3000` (see the README for how to start it).
-- **From Stage 1:** each hospital gets its own web address on the platform.
-  Patients and staff use their hospital's address.
+- **Each hospital has its own address** on the platform, for example
+  `/city-hospital`. Patients and staff use their hospital's address. (At go-live
+  this can also be a subdomain such as `city-hospital.<platform address>`.)
+- **The platform owner** uses `/platform`.
 
 Supported browsers: the current versions of Chrome, Edge, Firefox and Safari,
 on computers, tablets and phones.
@@ -34,9 +36,16 @@ HMS is in English today. Urdu screens, written right to left, are planned and
 will be added together with the Urdu voice feature. You will then be able to
 choose your language.
 
+## A hospital's public page (available now)
+
+Opening a hospital's address shows its name, city, departments and contact
+details. If the hospital's service is paused you see "Service paused"; if the
+address is wrong you see "Hospital not found".
+
 ## Logging in
 
-**Coming in Stage 2.**
+The platform owner can log in now (see the [platform owner guide](platform-owner.md)).
+Hospital logins arrive in **Stage 2**:
 - Patients will sign up and log in with their **phone number and a password**.
 - Staff accounts will be created by their hospital's management.
 - After several wrong passwords an account is locked for a short time, to
