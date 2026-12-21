@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { SystemStatusCard } from "@/components/SystemStatusCard";
@@ -26,7 +27,12 @@ export default function Home() {
         </Suspense>
       </main>
 
-      <footer className="px-6 py-4 text-xs text-zinc-500">{messages.footer.stage}</footer>
+      <footer className="flex gap-4 px-6 py-4 text-xs text-zinc-500">
+        <span>{messages.footer.stage}</span>
+        <Link href="/platform/login" className="hover:underline">
+          {messages.platform.loginTitle}
+        </Link>
+      </footer>
     </div>
   );
 }
