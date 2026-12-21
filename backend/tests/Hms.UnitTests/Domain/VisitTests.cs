@@ -19,7 +19,7 @@ public sealed class VisitTests
     public void Vitals_outside_human_ranges_are_refused_as_typing_mistakes()
     {
         new Vitals(TemperatureC: 37.2m, PulsePerMinute: 80, SystolicMmHg: 120, DiastolicMmHg: 80, OxygenSaturationPercent: 98).Validate();
-        Assert.Contains("vitals.TemperatureC", Assert.Throws<ValidationException>(() => new Vitals(TemperatureC: 372m).Validate()).Errors.Keys);
+        Assert.Contains("vitals.temperatureC", Assert.Throws<ValidationException>(() => new Vitals(TemperatureC: 372m).Validate()).Errors.Keys);
         Assert.Contains("vitals.diastolicMmHg", Assert.Throws<ValidationException>(() => new Vitals(SystolicMmHg: 120).Validate()).Errors.Keys);
         Assert.Contains("vitals.diastolicMmHg", Assert.Throws<ValidationException>(() => new Vitals(SystolicMmHg: 80, DiastolicMmHg: 120).Validate()).Errors.Keys);
         Assert.Equal(24.2m, new Vitals(WeightKg: 70m, HeightCm: 170m).BodyMassIndex);

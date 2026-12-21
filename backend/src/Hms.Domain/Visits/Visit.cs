@@ -35,7 +35,7 @@ public sealed record Vitals(
         {
             if (value is { } v && (v.CompareTo(min) < 0 || v.CompareTo(max) > 0))
             {
-                errors[$"vitals.{field}"] = [$"Enter a value from {min} to {max} {unit}."];
+                errors[$"vitals.{char.ToLowerInvariant(field[0])}{field[1..]}"] = [$"Enter a value from {min} to {max} {unit}."];
             }
         }
 

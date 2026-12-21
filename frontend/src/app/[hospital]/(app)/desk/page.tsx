@@ -73,6 +73,7 @@ export default async function DeskPage({ params, searchParams }: PageProps<"/[ho
         actions={
           <div className="flex flex-wrap gap-2">
             <ButtonLink href={`/${slug}/desk/queues`}>{t.clinic.navQueues}</ButtonLink>
+            <ButtonLink href={`/${slug}/desk/follow-ups`} variant="secondary">{t.visits.navFollowUps}</ButtonLink>
             <ButtonLink href={`/${slug}/desk/patients`} variant="secondary">{t.booking.navPatients}</ButtonLink>
           </div>
         } />

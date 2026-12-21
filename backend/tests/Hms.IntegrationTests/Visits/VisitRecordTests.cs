@@ -170,7 +170,7 @@ public sealed class VisitRecordTests(ApiFixture api)
             followUpDate = HospitalWorld.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
         })).JsonAsync();
         var vitalFields = vitals.GetProperty("errors").EnumerateObject().Select(p => p.Name).ToList();
-        Assert.Contains("vitals.TemperatureC", vitalFields);
+        Assert.Contains("vitals.temperatureC", vitalFields);
         Assert.Contains("vitals.diastolicMmHg", vitalFields);
 
         var prescription = await (await seen.Doctor.PutJsonAsync(Url(world, seen.AppointmentId), new
