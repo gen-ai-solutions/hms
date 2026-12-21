@@ -47,6 +47,9 @@ internal sealed class AppExceptionHandler(IProblemDetailsService problemDetails)
                 or PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected or PostgresErrorCodes.SerializationFailure } =>
                 Problems.Create(StatusCodes.Status409Conflict, "concurrent_update",
                     "Someone else was changing the same thing at the same moment. Please try again."),
+            // One patient in consultation per doctor (see the AddClinicDay migration).
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "ux_appointments_one_consultation_per_doctor" } } =>
+                Problems.Create(StatusCodes.Status409Conflict, "finish_current_first", "Finish the patient you are seeing first."),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
                 Problems.Create(StatusCodes.Status409Conflict, "duplicate", "A record with these details already exists."),
             BadHttpRequestException => Problems.Create(StatusCodes.Status400BadRequest, "bad_request",

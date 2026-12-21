@@ -196,6 +196,39 @@ public sealed class HospitalWorld : IDisposable
     public async Task<Guid> MyPatientIdAsync(HttpClient patient) =>
         (await (await patient.GetAsync($"{Base}/me/patients")).JsonAsync())[0].GetProperty("id").GetGuid();
 
+    /// <summary>A doctor with slots every day, signed in.</summary>
+    public async Task<(HttpClient Client, Guid DoctorId, Guid DepartmentId)> BookableSignedInDoctorAsync(string name = "Dr Queue Keeper", decimal fee = 1500)
+    {
+        var dept = await CreateDepartmentAsync($"Dept {Guid.NewGuid():N}"[..20]);
+        var (doctorId, _, phone, temporary) = await CreateDoctorAsync(dept, name, 15, fee);
+        var schedule = await Management.PutJsonAsync($"{Base}/admin/doctors/{doctorId}/schedule", new { sessions = AllDay });
+        Assert.Equal(HttpStatusCode.OK, schedule.StatusCode);
+        var client = NewClient();
+        await LoginAndChangePasswordAsync(client, phone, temporary);
+        return (client, doctorId, dept);
+    }
+
+    /// <summary>A patient record with no account, registered at the desk.</summary>
+    public async Task<Guid> DeskPatientAsync(string name = "Walk In Patient")
+    {
+        var created = await Management.PostJsonAsync($"{Base}/desk/patients",
+            new { fullName = name, phone = NewPhone(), dateOfBirth = "1980-05-05", sex = "Male" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        return (await created.JsonAsync()).GetProperty("id").GetGuid();
+    }
+
+    /// <summary>
+    /// Moves an appointment's time directly in the database, as if the clock had moved on.
+    /// The API never lets anyone book in the past, so this is how tests reach "the slot has ended".
+    /// </summary>
+    public Task SetAppointmentTimeAsync(Guid appointmentId, DateTimeOffset startsAt, DateTimeOffset endsAt, DateOnly localDate) =>
+        _api.InScopeAsync(t => t.UseSystem(), async (db, _) =>
+            await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlAsync(db.Database,
+                $"UPDATE appointments SET starts_at = {startsAt.ToUniversalTime()}, ends_at = {endsAt.ToUniversalTime()}, local_date = {localDate} WHERE id = {appointmentId}"));
+
+    /// <summary>Today in the hospital's time zone (tests use Asia/Karachi).</summary>
+    public static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(5));
+
     public async Task<HttpResponseMessage> BookAsync(HttpClient patient, Guid patientId, Guid doctorId, DateTimeOffset startsAt, string? reason = null) =>
         await patient.PostJsonAsync($"{Base}/me/appointments", new { patientId, doctorId, startsAt, reason });
 

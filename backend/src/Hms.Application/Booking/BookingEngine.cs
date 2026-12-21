@@ -140,10 +140,28 @@ public sealed class BookingEngine(IHmsDbContext db, ITenantContext tenant, TimeP
         var settings = await HospitalSetupService.LoadSettingsAsync(db, tenant, ct);
         var cutoff = TimeSpan.FromMinutes(settings.CancellationCutoffMinutes);
         var now = clock.GetUtcNow();
+
+        // For patients waiting in a queue: how many are ahead of them (lower token, still waiting).
+        var waiting = appointments.Where(a => a.Status == AppointmentStatus.CheckedIn).ToList();
+        var queues = new List<(Guid Doctor, DateOnly Date, int Token)>();
+        if (waiting.Count > 0)
+        {
+            var waitingDoctors = waiting.Select(a => a.DoctorId).Distinct().ToList();
+            var waitingDates = waiting.Select(a => a.LocalDate).Distinct().ToList();
+            var rows = await db.Appointments
+                .Where(a => a.Status == AppointmentStatus.CheckedIn && waitingDoctors.Contains(a.DoctorId) && waitingDates.Contains(a.LocalDate))
+                .Select(a => new { a.DoctorId, a.LocalDate, a.TokenNumber }).ToListAsync(ct);
+            queues = [.. rows.Select(r => (r.DoctorId, r.LocalDate, r.TokenNumber ?? 0))];
+        }
+
         return [.. appointments.Select(a => new AppointmentDto(
             a.Id, patients[a.PatientId], doctors[a.DoctorId], a.StartsAt, a.EndsAt, a.LocalDate,
             HospitalClock.ToLocal(a.StartsAt, TimeZoneId).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture),
-            a.Status, a.Source, a.Reason, a.Fee, a.FeeStatus, a.PatientCanChange(now, cutoff), a.CancellationReason, a.RescheduleCount))];
+            a.Status, a.Source, a.Reason, a.Fee, a.FeeStatus, a.PatientCanChange(now, cutoff), a.CancellationReason, a.RescheduleCount,
+            a.TokenNumber, a.CheckedInAt, a.ConsultationStartedAt, a.CompletedAt, a.PaymentMethod, a.ReceiptNumber, a.FeeNote,
+            a.Status == AppointmentStatus.CheckedIn
+                ? queues.Count(q => q.Doctor == a.DoctorId && q.Date == a.LocalDate && q.Token < a.TokenNumber)
+                : null))];
     }
 
     /// <summary>The plan's monthly appointment limit, counted per local calendar month.</summary>

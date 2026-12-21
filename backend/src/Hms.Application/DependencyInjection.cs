@@ -38,6 +38,9 @@ public static class DependencyInjection
         services.AddScoped<BookingEngine>();
         services.AddScoped<IPatientBookingService, PatientBookingService>();
         services.AddScoped<IDeskService, DeskService>();
+        services.AddScoped<Clinic.ClinicDay>();
+        services.AddScoped<Clinic.IClinicDeskService, Clinic.ClinicDeskService>();
+        services.AddScoped<Clinic.IDoctorDayService, Clinic.DoctorDayService>();
         return services;
     }
 }

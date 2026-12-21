@@ -16,7 +16,10 @@ public sealed record DoctorRef(Guid Id, string FullName, string DepartmentName);
 public sealed record AppointmentDto(
     Guid Id, PatientRef Patient, DoctorRef Doctor, DateTimeOffset StartsAt, DateTimeOffset EndsAt, DateOnly LocalDate,
     string LocalTime, AppointmentStatus Status, AppointmentSource Source, string? Reason, decimal Fee, FeeStatus FeeStatus,
-    bool PatientCanChange, string? CancellationReason, int RescheduleCount);
+    bool PatientCanChange, string? CancellationReason, int RescheduleCount,
+    int? TokenNumber = null, DateTimeOffset? CheckedInAt = null, DateTimeOffset? ConsultationStartedAt = null,
+    DateTimeOffset? CompletedAt = null, PaymentMethod? PaymentMethod = null, string? ReceiptNumber = null, string? FeeNote = null,
+    int? PeopleAhead = null);
 
 public sealed record BookRequest(Guid PatientId, Guid DoctorId, DateTimeOffset StartsAt, string? Reason);
 
