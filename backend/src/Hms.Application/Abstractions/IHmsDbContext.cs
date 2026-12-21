@@ -1,6 +1,10 @@
+using Hms.Application.Accounts;
 using Hms.Application.Identity;
+using Hms.Domain.Audit;
 using Hms.Domain.Hospitals;
+using Hms.Domain.Patients;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace Hms.Application.Abstractions;
 
@@ -15,6 +19,15 @@ public interface IHmsDbContext
     DbSet<Department> Departments { get; }
 
     DbSet<ApplicationUser> Users { get; }
+
+    DbSet<Patient> Patients { get; }
+
+    DbSet<AuditEntry> AuditEntries { get; }
+
+    DbSet<PasswordResetCode> PasswordResetCodes { get; }
+
+    /// <summary>For transactions spanning several saves (for example account plus patient record).</summary>
+    DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
