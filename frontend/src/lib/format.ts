@@ -39,6 +39,12 @@ export function formatMoney(amount: number | null | undefined, currency = "PKR")
   return new Intl.NumberFormat("en-PK", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 }
 
+/** A 0 to 1 rate as a whole percentage ("12%"); a dash when there is nothing to divide by. */
+export function formatPercent(rate: number | null | undefined): string {
+  if (rate === null || rate === undefined) return "—";
+  return `${Math.round(rate * 100)}%`;
+}
+
 /** Shows an E.164 Pakistani mobile the way people write it: 0300 1234567. */
 export function formatPhone(e164: string | null | undefined): string {
   if (!e164) return "—";

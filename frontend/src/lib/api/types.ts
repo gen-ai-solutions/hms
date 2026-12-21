@@ -350,3 +350,95 @@ export type QueueBoardEntry = {
 export type AttentionItem = { appointment: Appointment; problem: string };
 
 export type PatientPasswordReset = { temporaryPassword: string };
+
+/** Stage 8 reports. Counts and money only, never clinical notes. Rates run 0 to 1. */
+export type AppointmentCounts = {
+  total: number;
+  booked: number;
+  checkedIn: number;
+  inConsultation: number;
+  completed: number;
+  cancelled: number;
+  noShows: number;
+  walkIns: number;
+  online: number;
+  desk: number;
+  noShowRate: number | null;
+  cancellationRate: number | null;
+};
+
+export type HospitalReport = {
+  from: string;
+  to: string;
+  departmentId: string | null;
+  totals: AppointmentCounts;
+  uniquePatients: number;
+  newPatients: number;
+  averageWaitMinutes: number | null;
+  byDay: { date: string; counts: AppointmentCounts }[];
+  byDepartment: { departmentId: string; department: string; counts: AppointmentCounts }[];
+  byDoctor: {
+    doctorId: string;
+    doctor: string;
+    department: string;
+    counts: AppointmentCounts;
+    averageWaitMinutes: number | null;
+    averageConsultationMinutes: number | null;
+  }[];
+  fees: {
+    collected: number;
+    byMethod: { method: PaymentMethod; count: number; amount: number }[];
+    waivedCount: number;
+    waivedAmount: number;
+    unpaidCount: number;
+    unpaidAmount: number;
+  };
+};
+
+export type TodayReport = {
+  date: string;
+  doctors: {
+    doctorId: string;
+    doctor: string;
+    department: string;
+    booked: number;
+    waiting: number;
+    inConsultation: number;
+    seen: number;
+    noShows: number;
+    averageWaitMinutes: number | null;
+    longestWaitingMinutes: number | null;
+  }[];
+  waiting: number;
+  seen: number;
+  noShows: number;
+  stillToArrive: number;
+  weekAhead: { date: string; counts: AppointmentCounts }[];
+};
+
+export type PlatformHospitalRow = {
+  hospitalId: string;
+  name: string;
+  slug: string;
+  status: HospitalStatus;
+  plan: HospitalPlan;
+  activeStaff: number;
+  maxStaff: number | null;
+  activeDoctors: number;
+  maxDoctors: number | null;
+  patients: number;
+  appointmentsThisMonth: number;
+  maxMonthlyAppointments: number | null;
+  monthlyUsage: number | null;
+  lastLoginAt: string | null;
+};
+
+export type PlatformReport = {
+  hospitals: number;
+  activeHospitals: number;
+  patients: number;
+  appointmentsThisMonth: number;
+  appointmentsLastMonth: number;
+  byHospital: PlatformHospitalRow[];
+  nearLimits: PlatformHospitalRow[];
+};

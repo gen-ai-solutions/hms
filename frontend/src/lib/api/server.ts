@@ -61,6 +61,19 @@ export async function apiFetch<T>(path: string, options: Options = {}): Promise<
   return body as T;
 }
 
+/**
+ * Fetches a file (such as a CSV export) with the area's session and returns the API's
+ * response as it is, so a route handler can pass it to the browser unchanged.
+ */
+export async function apiDownload(path: string, session: SessionArea): Promise<Response> {
+  const value = (await cookies()).get(cookieNameFor(session))?.value;
+  return fetch(`${apiBaseUrl()}${path}`, {
+    headers: value ? { Cookie: `${API_COOKIE}=${value}` } : {},
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000),
+  });
+}
+
 /** Like apiFetch, but a 401 or 404 becomes null instead of an error. */
 export async function apiFetchOrNull<T>(path: string, options: Options = {}): Promise<T | null> {
   try {
