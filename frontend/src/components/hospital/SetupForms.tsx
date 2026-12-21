@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { Alert, Field, SelectField, TextAreaField } from "@/components/ui";
 import { ActionForm } from "@/components/ui/ActionForm";
 import { FormMessage, SubmitButton } from "@/components/ui/forms";
@@ -226,12 +226,14 @@ export function TimeOffForm({ action, t, submitLabel }: { action: Action; t: T; 
 }
 
 /** A small button form (approve, decline, cancel) with an optional note. */
-export function DecisionButton({ action, label, withNote, t, variant = "secondary", confirm }: {
-  action: Action; label: string; withNote?: boolean; t: T; variant?: "primary" | "secondary" | "danger"; confirm?: string;
+export function DecisionButton({ action, label, withNote, noteLabel, t, variant = "secondary", confirm }: {
+  action: Action; label: string; withNote?: boolean; noteLabel?: string; t: T; variant?: "primary" | "secondary" | "danger"; confirm?: string;
 }) {
+  // Several of these sit on one page (one per row), so each note box needs its own id for its label.
+  const noteId = useId();
   return (
     <ActionForm action={action} submitLabel={label} variant={variant} confirmMessage={confirm} className="flex flex-wrap items-end gap-2">
-      {() => (withNote ? <Field label={`${t.setup.note} (${t.common.optional})`} name="note" /> : null)}
+      {() => (withNote ? <Field id={noteId} label={noteLabel ?? `${t.setup.note} (${t.common.optional})`} name="note" required={noteLabel !== undefined} /> : null)}
     </ActionForm>
   );
 }

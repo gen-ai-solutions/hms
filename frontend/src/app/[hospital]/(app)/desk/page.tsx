@@ -33,7 +33,7 @@ export default async function DeskPage({ params, searchParams }: PageProps<"/[ho
         <ButtonLink variant="secondary" href={`/${slug}/desk/book?patientId=${a.patient.id}&doctorId=${a.doctor.id}&reschedule=${a.id}`}>
           {t.booking.reschedule}
         </ButtonLink>
-        <DecisionButton action={deskCancel.bind(null, slug, a.id)} label={t.booking.deskCancel} t={t} variant="danger" withNote />
+        <DecisionButton action={deskCancel.bind(null, slug, a.id)} label={t.booking.deskCancel} t={t} variant="danger" withNote noteLabel={t.booking.cancelReason} />
       </div>
     ) : null;
 
