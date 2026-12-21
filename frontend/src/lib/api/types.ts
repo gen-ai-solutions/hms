@@ -214,6 +214,39 @@ export type Appointment = {
   patientCanChange: boolean;
   cancellationReason: string | null;
   rescheduleCount: number;
+  tokenNumber: number | null;
+  checkedInAt: string | null;
+  consultationStartedAt: string | null;
+  completedAt: string | null;
+  paymentMethod: PaymentMethod | null;
+  receiptNumber: string | null;
+  feeNote: string | null;
+  /** Patients still waiting with a lower token, while this one is checked in. */
+  peopleAhead: number | null;
+};
+
+export const paymentMethods = ["Cash", "Card", "BankTransfer", "MobileWallet"] as const;
+export type PaymentMethod = (typeof paymentMethods)[number];
+
+/** One doctor's day: with the doctor, waiting in token order, not arrived, finished. */
+export type DoctorDay = {
+  doctor: { id: string; fullName: string; departmentName: string };
+  date: string;
+  nowSeeing: Appointment | null;
+  waiting: Appointment[];
+  notArrived: Appointment[];
+  finished: Appointment[];
+  averageWaitMinutes: number;
+};
+
+/** The waiting-room screen: token numbers only. */
+export type QueueBoardEntry = {
+  doctorId: string;
+  doctorName: string;
+  departmentName: string;
+  nowSeeing: number | null;
+  next: number[];
+  waiting: number;
 };
 
 export type AttentionItem = { appointment: Appointment; problem: string };

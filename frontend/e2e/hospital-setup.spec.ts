@@ -52,7 +52,7 @@ test("management sets up a department and a doctor; the doctor asks for time off
   // The doctor sees the schedule and asks for a day off.
   const doctor = await (await browser.newContext()).newPage();
   await firstLogin(doctor, slug, doctorPhone, doctorTemp);
-  await doctor.getByRole("link", { name: "My schedule" }).click();
+  await doctor.getByRole("navigation").getByRole("link", { name: "My schedule" }).click();
   await expect(doctor.getByText("09:00–12:00")).toBeVisible();
   const day = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
   await doctor.getByLabel("First day").fill(day);

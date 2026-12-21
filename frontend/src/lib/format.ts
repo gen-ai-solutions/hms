@@ -67,3 +67,19 @@ export function startOfNextDay(day: string, timeZone = DEFAULT_TIME_ZONE): strin
   next.setUTCDate(next.getUTCDate() + 1);
   return startOfDay(next.toISOString().slice(0, 10), timeZone);
 }
+
+/** Today's date (YYYY-MM-DD) in a time zone, for comparing with an appointment's local day. */
+export function localToday(timeZone = DEFAULT_TIME_ZONE, now = new Date()): string {
+  // en-CA formats dates as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** Whole minutes from an instant until now (never negative). */
+export function minutesSince(iso: string, now = Date.now()): number {
+  return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
+}
+
+/** The time of this request, for server pages that compare appointment times with now. */
+export function requestTime(): number {
+  return Date.now();
+}

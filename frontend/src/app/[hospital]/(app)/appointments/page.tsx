@@ -32,6 +32,13 @@ export default async function MyAppointmentsPage({ params, searchParams }: PageP
           <AppointmentStatusBadge a={a} t={t} />
           {a.status !== "Cancelled" && <FeeBadge a={a} t={t} />}
         </div>
+        {a.status === "CheckedIn" && a.tokenNumber !== null && (
+          <p className="mt-2 font-semibold" data-testid="my-token">
+            {fill(t.clinic.token, { number: a.tokenNumber })} ·{" "}
+            {a.peopleAhead ? fill(t.clinic.peopleAhead, { count: a.peopleAhead }) : t.clinic.yourTurnNext}
+          </p>
+        )}
+        {a.status === "InConsultation" && <p className="mt-2 font-semibold">{t.clinic.withDoctor}</p>}
       </div>
       {canAct && (a.patientCanChange ? (
         <div className="flex flex-wrap gap-2">

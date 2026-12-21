@@ -59,6 +59,6 @@ test("a patient books, moves and cancels an appointment; the desk books for a wa
   management.once("dialog", (d) => d.accept());
   await management.getByRole("button", { name: "Give online access" }).click();
   await expect(management.getByText("Show it once, in person")).toBeVisible();
-  await management.getByRole("link", { name: "Front desk" }).click();
+  await management.getByRole("navigation").getByRole("link", { name: "Front desk" }).click();
   await expect(management.getByRole("heading", { name: "Front desk" })).toBeVisible();
 });
