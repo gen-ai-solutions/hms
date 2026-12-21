@@ -87,7 +87,22 @@ public static class DependencyInjection
         services.AddScoped<IHospitalCounters, HospitalCounters>();
         services.AddSingleton<INationalIdProtector, NationalIdProtector>();
         services.AddSingleton<ITemporaryPasswordGenerator, TemporaryPasswordGenerator>();
-        services.AddSingleton<IPasswordResetNotifier, LoggingPasswordResetNotifier>();
+        services.AddScoped<IPasswordResetNotifier, Notifications.OutboxPasswordResetNotifier>();
+
+        // Messages: the outbox dispatcher and one sender per channel (adapters chosen by configuration).
+        services.AddOptions<Notifications.NotificationOptions>().Bind(configuration.GetSection(Notifications.NotificationOptions.Section));
+        var notifications = configuration.GetSection(Notifications.NotificationOptions.Section).Get<Notifications.NotificationOptions>() ?? new();
+        if (string.Equals(notifications.Email.Provider, "Smtp", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<Notifications.IMessageSender, Notifications.SmtpEmailSender>();
+        }
+        else
+        {
+            services.AddSingleton<Notifications.IMessageSender>(sp => ActivatorUtilities.CreateInstance<Notifications.LogMessageSender>(sp, Domain.Notifications.MessageChannel.Email));
+        }
+
+        services.AddSingleton<Notifications.IMessageSender>(sp => ActivatorUtilities.CreateInstance<Notifications.LogMessageSender>(sp, Domain.Notifications.MessageChannel.Sms));
+        services.AddSingleton<Notifications.INotificationDispatcher, Notifications.NotificationDispatcher>();
 
         // Keys that encrypt the session cookie live in the database, so sessions survive
         // restarts and work across several API instances.
@@ -103,6 +118,7 @@ public static class DependencyInjection
         // Order matters: migrations first, then the seeders that need the schema.
         services.AddHostedService<DatabaseMigrationHostedService>();
         services.AddHostedService<PlatformOwnerSeeder>();
+        services.AddHostedService<Notifications.NotificationDispatcherHostedService>();
 
         return services;
     }

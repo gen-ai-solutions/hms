@@ -30,6 +30,7 @@ internal sealed class DoctorVisitService(
     ICurrentUser currentUser,
     BookingEngine engine,
     IAuditLog audit,
+    Notifications.PatientMessages messages,
     TimeProvider clock) : IDoctorVisitService
 {
     /// <summary>A visit can be written once the doctor has called the patient, and afterwards.</summary>
@@ -83,6 +84,7 @@ internal sealed class DoctorVisitService(
         var visit = await db.Visits.FirstOrDefaultAsync(v => v.AppointmentId == appointmentId, ct)
             ?? throw new BusinessRuleException("visit_incomplete", "Write the visit before signing it.");
         visit.Sign(currentUser.RequiredUserId, clock.GetUtcNow());
+        await messages.VisitSignedAsync(visit, ct);
         await db.SaveChangesAsync(ct);
         return (await VisitMapping.ToDoctorDtosAsync(db, [visit], ct))[0];
     }

@@ -131,6 +131,8 @@ Status codes used:
 | `GET` | `/api/v1/h/{hospital}/me/doctor/unsigned` | Seen in the last 30 days, not yet signed | Doctor |
 | `GET` | `/api/v1/h/{hospital}/me/visits` (+ `/{id}`) | My and my family's signed visit summaries | Patient |
 | `GET` | `/api/v1/h/{hospital}/desk/follow-ups` | Follow-ups due (`from`, `to`), booked or not | Desk |
+| `GET` | `/api/v1/h/{hospital}/admin/messages` | The message outbox (`status`, `patientId`, paging) | Management |
+| `POST` | `/api/v1/h/{hospital}/admin/messages/{id}/retry` | Send a failed message again | Management |
 | `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
 | `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
@@ -603,7 +605,26 @@ visit_not_open`, `visit_signed`, `visit_incomplete` (sign), `visit_not_signed`
 `GET /desk/follow-ups` answers
 `[{ "visitId", "patient": {…}, "doctor": {…}, "dueDate", "visitDate", "bookedAppointmentId", "bookedFor" }]`.
 
-## 3.14 Planned endpoints
+## 3.14 Messages (Stage 7)
+
+Explained in [chapter 15](15-reminders-and-messages.md). Settings gain
+`"sendReminders": true`.
+
+`GET /admin/messages?status=Failed&page=1&pageSize=50` answers a page of:
+
+```json
+{ "id": "…", "kind": "Reminder24Hours", "channel": "Sms", "recipient": "+923451234567",
+  "subject": "Reminder: Dr Hamid Raza, Monday 4 January 2027 at 9:00 am", "body": "Dear …",
+  "status": "Failed", "sendAfter": "…", "sentAt": null, "attempts": 5, "lastError": "SmtpException: …", "createdAt": "…" }
+```
+
+Kinds: `BookingConfirmed`, `AppointmentMoved`, `AppointmentCancelled`,
+`Reminder24Hours`, `Reminder2Hours`, `FollowUpDue`, `VisitSummaryReady`,
+`PasswordResetCode`. Statuses: `Pending`, `Sent`, `Failed`, `Cancelled`,
+`Skipped`. A reset code's body is never returned. Retry errors: `422 not_failed`,
+`422 sensitive_message`.
+
+## 3.15 Planned endpoints
 
 Listed so reviewers can see where each stage will add to the API. Each is
 documented here in full when it lands.

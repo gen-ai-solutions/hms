@@ -41,6 +41,13 @@ export function SettingsForm({ action, t, settings }: { action: Action; t: T; se
             <Field label={t.setup.minimumNotice} name="minimumNoticeMinutes" type="number" min={0}
               defaultValue={settings.minimumNoticeMinutes} errors={state.fieldErrors?.minimumNoticeMinutes} />
           </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="sendReminders" defaultChecked={settings.sendReminders} className="mt-1" />
+            <span>
+              {t.setup.sendReminders}
+              <span className="block text-xs text-zinc-500">{t.setup.sendRemindersHint}</span>
+            </span>
+          </label>
         </>
       )}
     </ActionForm>

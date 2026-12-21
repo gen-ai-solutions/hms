@@ -107,6 +107,12 @@ two submit buttons (`intent` = save or sign) share one form. `VisitBody` and
 notes are passed only on doctors' pages. `PrintButton` prints the patient's
 summary.
 
+## 5.2.7 Screens (Stage 7)
+
+`/{hospital}/messages` (management's outbox, actions in
+`app/[hospital]/message-actions.ts`) and the reminders switch in hospital setup
+([chapter 15.8](15-reminders-and-messages.md#158-screens)).
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser

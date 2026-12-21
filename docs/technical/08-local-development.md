@@ -26,6 +26,7 @@
 | Web app | 3000 | `web:3000` | `WEB_PORT` in `.env` |
 | API | 5080 | `api:8080` | `API_PORT` in `.env` |
 | PostgreSQL | 5432 | `db:5432` | `POSTGRES_PORT` in `.env` |
+| Mailpit (email catcher, Stage 7) | 8025 (web page) | `mailpit:1025` (SMTP) | `MAILPIT_UI_PORT` in `.env` |
 
 If you change `POSTGRES_PORT` and run the API natively, also change the
 connection string in `appsettings.Development.json` or set
@@ -54,6 +55,9 @@ once:** `docker compose down --volumes`.
 - http://localhost:5080/scalar — API reference, try endpoints from the browser
 - http://localhost:5080/openapi/v1.json — OpenAPI document
 - http://localhost:5080/health/ready — readiness
+- http://localhost:8025 — every email the API sent (Docker Compose). Running the
+  API natively, emails and texts go to its log unless you start Mailpit
+  (`docker compose up mailpit -d`) and set `Notifications__Email__Provider=Smtp`.
 
 ## 8.5 Common tasks
 

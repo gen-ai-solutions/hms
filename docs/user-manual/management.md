@@ -65,10 +65,9 @@ National identity numbers are never shown, only that they changed.
 
 ### Patients who forget their password
 
-Patients reset their own password with a code sent to their phone. Until email
-and text messages are set up (Stage 7), only the development copy can deliver
-these codes; until then the front desk resets a patient's password in person
-(see the [manager guide](manager.md#online-access-and-passwords)).
+Patients reset their own password with a code sent to their phone by text. A
+patient who cannot receive it gets a temporary password from the front desk in
+person (see the [manager guide](manager.md#online-access-and-passwords)).
 
 ## Setting up your hospital (Stage 3)
 
@@ -137,6 +136,25 @@ says. A patient's allergies and blood group appear there only as "changed". See 
 set the rules patients book by: the cut-off for changes, how far ahead they can
 book and the minimum notice. Your plan's monthly appointment limit counts every
 booking, online and at the desk.
+
+## Messages to patients (Stage 7)
+
+HMS sends patients a confirmation when they are booked, a notice if the
+appointment is moved or cancelled, reminders 24 hours and 2 hours before, a note
+when their visit summary is ready, and a reminder to book a follow-up. Messages
+go by email when the patient has an address, otherwise by text. They never
+include medical details.
+
+- **Turn reminders off** for the whole hospital in **Hospital setup** (untick
+  **Send appointment reminders**). Confirmations and cancellations still go.
+- **Messages** lists everything sent or waiting, newest first. Filter by status:
+  Waiting, Sent, Failed (with the error and number of tries), No longer needed
+  (the appointment changed) and Skipped (for example a follow-up already booked).
+  **Send again** retries a failed message. Password reset codes are never shown.
+
+Text messages need an SMS provider account in the hospital's name. Until one is
+connected, texts are written to the server log and shown as sent here; patients
+with an email address get their messages by email.
 
 ## Coming in Stage 8: reports
 

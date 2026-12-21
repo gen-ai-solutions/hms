@@ -33,6 +33,7 @@ function navFor(slug: string, role: UserRole) {
       { href: `/${slug}/doctors`, label: t.setup.navDoctors },
       { href: `/${slug}/time-off`, label: t.setup.navTimeOff },
       { href: `/${slug}/staff`, label: t.nav.staff },
+      { href: `/${slug}/messages`, label: t.messages.nav },
       { href: `/${slug}/audit`, label: t.nav.audit },
     );
   }

@@ -38,6 +38,7 @@ internal sealed class ClinicDeskService(
     ICurrentUser currentUser,
     BookingEngine engine,
     ClinicDay day,
+    Notifications.PatientMessages messages,
     TimeProvider clock) : IClinicDeskService
 {
     public async Task<AppointmentDto> CheckInAsync(Guid appointmentId, CheckInRequest request, CancellationToken ct = default)
@@ -61,6 +62,7 @@ internal sealed class ClinicDeskService(
             appointment.RecordPayment(method, await day.NextReceiptAsync(ct), by, now);
         }
 
+        await messages.AppointmentClosedAsync(appointment.Id, ct);
         await db.SaveChangesAsync(ct);
         return await MapAsync(appointment, ct);
     }
@@ -102,6 +104,7 @@ internal sealed class ClinicDeskService(
     {
         var appointment = await FindAsync(appointmentId, ct);
         appointment.MarkNoShow(clock.GetUtcNow());
+        await messages.AppointmentClosedAsync(appointment.Id, ct);
         await db.SaveChangesAsync(ct);
         return await MapAsync(appointment, ct);
     }
@@ -116,6 +119,7 @@ internal sealed class ClinicDeskService(
         foreach (var a in missed)
         {
             a.MarkNoShow(now);
+            await messages.AppointmentClosedAsync(a.Id, ct);
         }
 
         await db.SaveChangesAsync(ct);

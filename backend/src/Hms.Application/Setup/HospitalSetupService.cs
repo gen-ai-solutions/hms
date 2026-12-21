@@ -68,7 +68,7 @@ internal sealed class HospitalSetupService(IHmsDbContext db, ITenantContext tena
         ArgumentNullException.ThrowIfNull(request);
         var settings = await LoadSettingsAsync(db, tenant, ct);
         settings.Update(request.OpeningHours?.Select(r => r.ToDomain()), request.CancellationCutoffMinutes,
-            request.BookingWindowDays, request.MinimumNoticeMinutes);
+            request.BookingWindowDays, request.MinimumNoticeMinutes, request.SendReminders);
 
         // Departments without their own hours follow the hospital's: their doctors must still fit.
         var followers = await db.Departments.Where(d => d.IsActive).ToListAsync(ct);
@@ -241,5 +241,6 @@ internal sealed class HospitalSetupService(IHmsDbContext db, ITenantContext tena
     }
 
     private static HospitalSettingsDto ToDto(HospitalSettings s) => new(
-        [.. s.OpeningHours.Select(TimeRangeDto.From)], s.CancellationCutoffMinutes, s.BookingWindowDays, s.MinimumNoticeMinutes);
+        [.. s.OpeningHours.Select(TimeRangeDto.From)], s.CancellationCutoffMinutes, s.BookingWindowDays, s.MinimumNoticeMinutes,
+        s.SendReminders);
 }

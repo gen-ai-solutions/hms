@@ -329,7 +329,7 @@ Explained as a whole in [chapter 10](10-accounts-patients-and-audit.md).
 | Infrastructure | `Persistence/HospitalCounters`, `HospitalCounter` | Running numbers |
 | Infrastructure | `Persistence/Configurations/PatientConfiguration.cs` | Mappings for patients (jsonb with value comparers), audit log, reset codes, counters |
 | Infrastructure | `Security/NationalIdProtector`, `TemporaryPasswordGenerator` | Encryption and readable temporary passwords |
-| Infrastructure | `Identity/LoggingPasswordResetNotifier` | Code delivery until Stage 7 |
+| Infrastructure | `Identity/LoggingPasswordResetNotifier` | Code delivery until Stage 7 (removed in Stage 7) |
 | Api | `Endpoints/HospitalAccountEndpoints` | Auth, my records, staff, allergens, audit |
 | Api | `Requests/RequestContext` | IP address and trace id for the audit log |
 | Api | `Security/Policies` | New policies (chapter 10.7) |
@@ -387,6 +387,19 @@ Explained in [chapter 14](14-visit-record.md).
 | Application | `Visits/DoctorVisitService`, `PatientVisitService`, `FollowUpService`, `VisitModels`, `VisitMapping` | Doctors', patients' and the desk's sides |
 | Infrastructure | `Persistence/Configurations/VisitConfiguration`; `Auditing/AuditSaveChangesInterceptor` masks clinical records and health details | Mapping and the audit rule |
 | Api | `Endpoints/HospitalVisitEndpoints` | All Stage 6 endpoints |
+
+## 2.6.6 Classes added in Stage 7
+
+Explained in [chapter 15](15-reminders-and-messages.md).
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Domain | `Notifications/Notification`, `MessageChannel`, `NotificationKind`, `NotificationStatus` | An outbox row and its life (retry waits, wiping sensitive bodies) |
+| Domain | `HospitalSettings.SendReminders` | The hospital's reminders switch |
+| Application | `Notifications/MessageTemplates`, `PatientMessages`, `OutboxService` | The words, queueing, and management's view |
+| Infrastructure | `Notifications/NotificationDispatcher`, `NotificationDispatcherHostedService`, `NotificationOptions` | Sending due messages on a timer |
+| Infrastructure | `Notifications/IMessageSender`, `SmtpEmailSender`, `LogMessageSender`, `OutboxPasswordResetNotifier` | Channel adapters and reset codes by text |
+| Api | `Endpoints/HospitalMessageEndpoints` | The outbox endpoints |
 
 ## 2.7 Adding a feature: the expected shape
 

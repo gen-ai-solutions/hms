@@ -16,8 +16,8 @@ The system is built in small stages, each reviewed as one pull request.
 | 3. Hospital setup | Hours, holidays, departments and managers, doctors, schedules, time off, fees | Done |
 | 4. Booking | Find a doctor, free slots, book, cancel, reschedule, front desk, no double booking | Done |
 | 5. The clinic day | Check-in, token queue in arrival order, doctor's day, walk-ins, fees, no-shows, waiting-room screen | Done |
-| 6. Visit record | Vitals, notes, diagnoses, prescription with allergy check, signing and addenda, history, patient summaries, follow-ups | **Done in this branch** |
-| 7. Reminders and messages | Email confirmations and reminders | Planned |
+| 6. Visit record | Vitals, notes, diagnoses, prescription with allergy check, signing and addenda, history, patient summaries, follow-ups | Done |
+| 7. Reminders and messages | Confirmations, reminders, notices and reset codes through an outbox; email (Mailpit locally) and text adapters | **Done in this branch** |
 | 8. Dashboards and reports | Manager, management and platform views | Planned |
 | 9. Hardening and go-live prep | Two-step login, rate limits, backups, hosting | Planned |
 
@@ -78,6 +78,7 @@ Then open:
 | API reference (Scalar) | http://localhost:5080/scalar |
 | OpenAPI document | http://localhost:5080/openapi/v1.json |
 | Readiness check | http://localhost:5080/health/ready |
+| Emails the system sent (Mailpit) | http://localhost:8025 |
 | PostgreSQL | `localhost:5432`, database `hms`, user `hms`, password `hms_local_dev` |
 
 Local logins (development only):

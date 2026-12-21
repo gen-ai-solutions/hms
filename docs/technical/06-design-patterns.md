@@ -228,6 +228,23 @@ not in its type at all, rather than hidden by the screen.
 `IClinicalRecord` tells the audit interceptor to keep field names and drop
 values, so any future clinical entity is protected by implementing it.
 
+### Transactional outbox with competing consumers (Stage 7)
+
+Messages are written with the change they describe and sent later by a
+dispatcher that claims rows with `FOR UPDATE SKIP LOCKED`, so any number of API
+instances can share the work. See [ADR-0041](../decisions/0041-transactional-outbox-for-messages.md).
+
+### Adapters for message channels (Stage 7)
+
+`IMessageSender` per channel and provider (SMTP, log; SMS providers later),
+chosen by configuration. Code that queues messages never knows which is used.
+
+### Check again before acting (Stage 7)
+
+A queued reminder is checked against the current state when it is due (still
+booked? follow-up already booked?), so the queue never has to be perfectly
+tidy.
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense
@@ -290,5 +307,3 @@ values, so any future clinical entity is protected by implementing it.
 | --- | --- | --- |
 | Role- and relationship-based authorization policies | 2 | "A doctor sees a patient only if booked with them"; checked on the server |
 | Audit trail via EF Core interceptor (append-only table) | 2 | Every create, change and view of a patient record is logged |
-| Adapter / strategy for message channels | 7 | Email first; WhatsApp and SMS later as new adapters, booking code unchanged |
-| Background jobs (Hangfire) | 7 | Reminders and follow-ups on time |

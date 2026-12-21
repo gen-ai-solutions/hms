@@ -33,6 +33,7 @@ export async function saveSettings(slug: string, _: FormState, form: FormData): 
       cancellationCutoffMinutes: int(form, "cancellationCutoffMinutes"),
       bookingWindowDays: int(form, "bookingWindowDays"),
       minimumNoticeMinutes: int(form, "minimumNoticeMinutes"),
+      sendReminders: form.get("sendReminders") === "on",
     });
   });
   revalidatePath(`/${slug}/setup`);

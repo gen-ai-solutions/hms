@@ -90,7 +90,7 @@ A signed visit with a follow-up date appears on the desk's list from 30 days
 before to 14 days after today (`from`, `to` change the range, up to a year). It
 counts as **booked** when the patient has a later, active appointment with the
 same doctor; nothing is stored, so moving or cancelling that appointment changes
-the list at once. Reminders by message come in Stage 7.
+the list at once. The patient also gets a message three days before the due date, skipped if it is already booked ([chapter 15](15-reminders-and-messages.md)).
 
 ## 14.8 Data
 

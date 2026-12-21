@@ -74,7 +74,7 @@ sequence has no gaps. A test signs up eight patients at once and checks they get
   encrypted, with its last four digits kept separately so screens can show
   `*****-****567-1` without decrypting. In the update request, `null` leaves it
   as it is and `""` removes it.
-- **Reminder preference** (used by Stage 7).
+- **Reminder preference**: used by appointment and follow-up reminders (Stage 7).
 
 Allergies and the emergency contact are JSON (`jsonb`) columns: they are small,
 always read with the patient and never searched on their own.
@@ -122,9 +122,12 @@ Patients reset their own password with a six-digit code
 | Password checked first | A weak new password is refused before the code is used, so the person can try again with the same code |
 | Clean slate | A reset clears a lockout and ends every session |
 
-Until Stage 7 adds email and text messages, `LoggingPasswordResetNotifier`
-delivers the code by writing it to the server log in Development only
-([ADR-0027](../decisions/0027-reset-codes-before-messaging.md)). Staff who forget
+From Stage 7 the code goes by text to the account's phone through the message
+outbox, and is wiped from the outbox once sent
+([chapter 15.6](15-reminders-and-messages.md#156-sensitive-messages),
+[ADR-0043](../decisions/0043-sensitive-messages-are-wiped.md)). Until the
+hospital chooses an SMS provider, texts are written to the server log (with the
+body only in Development). Staff who forget
 their password ask management to reset it.
 
 ## 10.7 Roles and policies
