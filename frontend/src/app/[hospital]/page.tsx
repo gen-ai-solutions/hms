@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Card, EmptyState } from "@/components/ui";
+import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { getMessages } from "@/i18n";
 import { apiFetch } from "@/lib/api/server";
 import type { DepartmentSummary } from "@/lib/api/types";
@@ -36,6 +36,12 @@ export default async function HospitalHome({ params }: PageProps<"/[hospital]">)
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-12">
       <h1 className="text-3xl font-semibold tracking-tight">{hospital.name}</h1>
       {hospital.city && <p className="mt-1 text-zinc-600">{hospital.city}</p>}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <ButtonLink href={`/${hospital.slug}/login`}>{t.hospitalPublic.staffLogin}</ButtonLink>
+        <ButtonLink href={`/${hospital.slug}/register`} variant="secondary">
+          {t.hospitalPublic.signUp}
+        </ButtonLink>
+      </div>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2">
         <Card title={t.hospitalPublic.departments}>

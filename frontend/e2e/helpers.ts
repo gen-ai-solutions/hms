@@ -24,3 +24,23 @@ export async function createHospital(page: Page, name: string, slug: string) {
   await page.getByRole("button", { name: "Add hospital" }).click();
   await expect(page.getByText("Hospital added.")).toBeVisible();
 }
+
+/** A random Pakistani mobile number, unique enough for one test run. */
+export function uniquePhone() {
+  return `0346${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
+}
+
+export const GOOD_PASSWORD = "e2e-good-password-1";
+
+/** Logs in at a hospital with a temporary password and chooses GOOD_PASSWORD. */
+export async function firstLogin(page: Page, slug: string, phone: string, temporary: string) {
+  await page.goto(`/${slug}/login`);
+  await page.getByLabel("Phone number").fill(phone);
+  await page.getByLabel("Password").fill(temporary);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByText("Your account was created with a temporary password.")).toBeVisible();
+  await page.getByLabel("Current password").fill(temporary);
+  await page.getByLabel("New password").fill(GOOD_PASSWORD);
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByRole("heading", { name: /^Welcome,/ })).toBeVisible();
+}

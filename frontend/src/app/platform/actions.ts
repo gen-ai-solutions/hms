@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { apiFetch, clearSession } from "@/lib/api/server";
 import { ApiError, problemToFormState, type FormState } from "@/lib/api/problem";
-import type { HospitalDetails, Me } from "@/lib/api/types";
+import type { HospitalDetails, Me, StaffWithTemporaryPassword } from "@/lib/api/types";
 import { int, raw, text } from "@/lib/forms";
 
 const platform = { kind: "platform" } as const;
@@ -124,4 +124,16 @@ export async function changeHospitalStatus(id: string, action: "pause" | "resume
   revalidatePath(`/platform/hospitals/${id}`);
   revalidatePath("/platform/hospitals");
   return state;
+}
+
+export async function createManagementAccount(hospitalId: string, _: FormState, form: FormData): Promise<FormState> {
+  return attempt(async () => {
+    const created = await apiFetch<StaffWithTemporaryPassword>(`/api/v1/platform/hospitals/${hospitalId}/management-accounts`, {
+      method: "POST",
+      session: platform,
+      body: { fullName: text(form, "fullName") ?? "", phone: text(form, "phone") ?? "", email: text(form, "email") },
+    });
+    revalidatePath(`/platform/hospitals/${hospitalId}`);
+    return { ok: true, data: { name: created.staff.fullName, temporaryPassword: created.temporaryPassword } };
+  });
 }
