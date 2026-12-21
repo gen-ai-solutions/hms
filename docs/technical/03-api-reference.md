@@ -1,6 +1,6 @@
 # 3. API reference
 
-Every HTTP endpoint the API offers, as of Stage 2. In Development the same
+Every HTTP endpoint the API offers, as of Stage 3. In Development the same
 information is browsable at `http://localhost:5080/scalar` and machine-readable
 at `http://localhost:5080/openapi/v1.json`.
 
@@ -74,6 +74,30 @@ Status codes used:
 | `POST` | `/api/v1/h/{hospital}/staff/{id}/enable` | Enable | Management |
 | `POST` | `/api/v1/h/{hospital}/staff/{id}/reset-password` | New temporary password, log out | Management |
 | `GET` | `/api/v1/h/{hospital}/audit` | Search the audit log | Management |
+| `GET` | `/api/v1/h/{hospital}/doctors` | Doctors taking bookings (`departmentId`, `search`) | Public |
+| `GET` | `/api/v1/h/{hospital}/doctors/{id}` | One doctor's public profile and weekly schedule | Public |
+| `GET` | `/api/v1/h/{hospital}/admin/settings` | Hospital settings | Staff |
+| `PUT` | `/api/v1/h/{hospital}/admin/settings` | Change settings | Management |
+| `GET` | `/api/v1/h/{hospital}/admin/holidays` | Holidays (`year`) | Staff |
+| `POST` | `/api/v1/h/{hospital}/admin/holidays` | Add a holiday | Management |
+| `DELETE` | `/api/v1/h/{hospital}/admin/holidays/{id}` | Remove a holiday | Management |
+| `GET` | `/api/v1/h/{hospital}/admin/departments` (+ `/{id}`) | Departments with hours, managers, doctor count | Staff |
+| `POST` | `/api/v1/h/{hospital}/admin/departments` | Add | Management |
+| `PUT` | `/api/v1/h/{hospital}/admin/departments/{id}` | Edit name, description, hours | Management |
+| `POST` | `/api/v1/h/{hospital}/admin/departments/{id}/deactivate`, `/activate` | Close, reopen | Management |
+| `PUT` | `/api/v1/h/{hospital}/admin/departments/{id}/managers` | Assign managers | Management |
+| `GET` | `/api/v1/h/{hospital}/admin/doctors` (+ `/{id}`) | Doctors (managers: own departments) | Management, manager |
+| `GET` | `/api/v1/h/{hospital}/admin/doctors/unassigned-accounts` | Doctor accounts without a profile | Management |
+| `POST` | `/api/v1/h/{hospital}/admin/doctors` | Add a doctor (existing or new account) | Management |
+| `PUT` | `/api/v1/h/{hospital}/admin/doctors/{id}` | Edit profile | Management |
+| `PUT` | `/api/v1/h/{hospital}/admin/doctors/{id}/schedule` | Replace weekly sessions | Management, manager of the department |
+| `POST` | `/api/v1/h/{hospital}/admin/doctors/{id}/time-off` | Enter time off (approved) | Management, manager of the department |
+| `GET` | `/api/v1/h/{hospital}/admin/time-off` | Time off (`status`, `doctorId`) | Management, manager |
+| `POST` | `/api/v1/h/{hospital}/admin/time-off/{id}/approve`, `/decline`, `/cancel` | Decide | Management, manager of the department |
+| `GET` | `/api/v1/h/{hospital}/me/doctor` | My doctor profile and schedule | Doctor |
+| `GET` | `/api/v1/h/{hospital}/me/doctor/time-off` | My time off | Doctor |
+| `POST` | `/api/v1/h/{hospital}/me/doctor/time-off` | Request time off | Doctor |
+| `POST` | `/api/v1/h/{hospital}/me/doctor/time-off/{id}/cancel` | Cancel my time off | Doctor |
 | `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
 | `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
@@ -350,14 +374,67 @@ Actions: `Create`, `Update`, `Delete`, `View`, `Login`, `LoginFailed`, `Logout`,
 `{ "fullName", "phone", "email" }`, same answer as staff create.
 `422 hospital_not_active` for a paused hospital, `422 staff_limit_reached`.
 
-## 3.10 Planned endpoints
+## 3.10 Hospital setup (Stage 3)
+
+Explained in [chapter 11](11-hospital-setup.md).
+
+Weekly hours travel as `[{ "day": "Monday", "start": "09:00", "end": "13:00" }]`
+(answers use `"09:00:00"`). Errors on a list name the item, for example
+`openingHours[1]` or `sessions[0]`.
+
+### Settings
+
+```json
+{ "openingHours": [ { "day": "Monday", "start": "08:00:00", "end": "14:00:00" } ],
+  "cancellationCutoffMinutes": 120, "bookingWindowDays": 30, "minimumNoticeMinutes": 60 }
+```
+
+`422 schedules_outside_hours` if a doctor's session would fall outside.
+
+### Doctors
+
+`POST /admin/doctors` takes either `userId` or
+`newAccount: { fullName, phone, email }`, plus `departmentId`, `specialty`,
+`qualifications`, `registrationNumber`, `consultationFee`, `slotMinutes`
+(default 15) and `bio`. It answers `201` with `{ "doctor": {…}, "temporaryPassword": "…" | null }`.
+Errors: `409 doctor_profile_exists`, `409 registration_exists`,
+`409 phone_registered`, `422 doctor_limit_reached`, `422 staff_limit_reached`.
+
+A doctor (admin view):
+
+```json
+{ "id": "…", "userId": "…", "fullName": "Dr Imran Qureshi", "phone": "+923451234567", "accountActive": true,
+  "departmentId": "…", "departmentName": "Cardiology", "specialty": "Cardiology",
+  "qualifications": "MBBS, FCPS", "registrationNumber": "12345-P", "consultationFee": 2500,
+  "slotMinutes": 15, "isAcceptingBookings": true, "bio": null,
+  "schedule": [ { "day": "Monday", "start": "09:00:00", "end": "12:00:00" } ] }
+```
+
+The public view leaves out the user id, phone, registration number and account state.
+
+### Time off
+
+Request: `{ "startDate": "2027-01-10", "endDate": "2027-01-12", "startTime": null, "endTime": null, "reason": "Conference" }`.
+Answer:
+
+```json
+{ "id": "…", "doctorId": "…", "doctorName": "Dr Imran Qureshi",
+  "startsAt": "2027-01-09T19:00:00+00:00", "endsAt": "2027-01-12T19:00:00+00:00",
+  "startDate": "2027-01-10", "endDate": "2027-01-12", "allDay": true, "reason": "Conference",
+  "status": "Requested", "requestedAt": "…", "decidedByName": null, "decidedAt": null, "decisionNote": null }
+```
+
+Errors: `400` on `endDate`, `endTime` or `startTime`; `409 time_off_overlaps`;
+`422 time_off_already_decided`, `time_off_closed`, `time_off_past`;
+`403 not_your_department`; `422 no_doctor_profile`.
+
+## 3.11 Planned endpoints
 
 Listed so reviewers can see where each stage will add to the API. Each is
 documented here in full when it lands.
 
 | Stage | Area | Examples |
 | --- | --- | --- |
-| 3 | Hospital setup | departments, doctors, schedules, time off, fees |
 | 4 | Booking | doctor search, free slots, book, cancel, reschedule |
 | 5 | Clinic day | check-in, queue, start and finish visit, walk-ins, no-shows |
 | 6 | Visit record | vitals, notes, diagnosis, prescription, follow-up |

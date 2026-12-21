@@ -334,6 +334,21 @@ Explained as a whole in [chapter 10](10-accounts-patients-and-audit.md).
 | Api | `Requests/RequestContext` | IP address and trace id for the audit log |
 | Api | `Security/Policies` | New policies (chapter 10.7) |
 
+## 2.6.2 Classes added in Stage 3
+
+Explained in [chapter 11](11-hospital-setup.md).
+
+| Layer | Class | Purpose |
+| --- | --- | --- |
+| Domain | `Scheduling/TimeRange`, `WeeklyHours` | A weekly period; validating and checking weekly hours |
+| Domain | `Hospitals/HospitalSettings`, `Holiday`, `DepartmentManager`; `Department` gained hours | Hospital rules, closed days, department managers |
+| Domain | `Doctors/Doctor`, `TimeOff`, `TimeOffStatus` | Profiles with schedules; time off and its states |
+| Application | `Hospitals/HospitalClock` | Local date and time to instant in a hospital's zone, and back |
+| Application | `Setup/HospitalSetupService`, `SetupModels`, `DepartmentAccess` | Settings, holidays, departments, managers; who may run which department |
+| Application | `Doctors/DoctorAdminService`, `TimeOffService`, `DoctorDirectoryService` | Profiles and schedules; time off; the public directory and a doctor's own profile |
+| Infrastructure | `Persistence/Configurations/SetupConfiguration.cs` | Mappings, jsonb weekly hours with value comparers, concurrency tokens |
+| Api | `Endpoints/HospitalSetupEndpoints` | All Stage 3 endpoints |
+
 ## 2.7 Adding a feature: the expected shape
 
 For a future feature such as "list departments" (Stage 3):

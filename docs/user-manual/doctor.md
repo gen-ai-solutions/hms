@@ -24,10 +24,18 @@ activity.
 
 Your home page will show your clinic day and queue from Stage 5.
 
-## Coming in Stage 3
+## Your schedule and time off (Stage 3)
 
-- See your weekly schedule.
-- Request time off; your manager approves it.
+Choose **My schedule** to see your department, specialty, fee, appointment length
+and weekly sessions. Your manager or management sets the sessions; ask them for
+changes.
+
+To ask for time off, enter the first and last day (and times, if it is only part
+of a day), an optional reason, and choose **Request time off**. It shows as
+**Waiting** until your manager approves or declines it. You can cancel a request,
+or approved time off that has not ended. Two periods of time off cannot overlap.
+
+If **My schedule** says your profile has not been set up, ask management.
 
 ## Coming in Stage 5: the clinic day
 

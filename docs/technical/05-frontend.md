@@ -71,6 +71,14 @@ their role (the API checks again). Server actions in `app/[hospital]/actions.ts`
 take the hospital's address name first, so each hospital's own session cookie is
 used. Temporary passwords come back in `FormState.data` and are shown once.
 
+## 5.2.3 Screens (Stage 3)
+
+Listed in [chapter 11, section 11.7](11-hospital-setup.md#117-screens). Server
+actions are in `app/[hospital]/setup-actions.ts`. `components/ui/ActionForm`
+wraps any server-action form (message, submit button, field errors through a
+render function). `HoursEditor` edits weekly periods and posts them as JSON;
+`lib/hours.ts` reads them back safely.
+
 ## 5.3 Rendering model
 
 Components are React **Server Components** unless they need the browser
