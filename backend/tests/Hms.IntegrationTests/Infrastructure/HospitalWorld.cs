@@ -169,6 +169,36 @@ public sealed class HospitalWorld : IDisposable
         return (client, doctorId);
     }
 
+    /// <summary>Every day of the week, 00:00 to 23:45: a doctor who always has slots, whatever time the tests run.</summary>
+    public static readonly object[] AllDay =
+        [.. Enum.GetNames<DayOfWeek>().Select(d => new { day = d, start = "00:00", end = "23:45" })];
+
+    /// <summary>A department and a doctor with slots every day; returns the doctor's id and the department's.</summary>
+    public async Task<(Guid DoctorId, Guid DepartmentId)> BookableDoctorAsync(string name = "Dr Always Open", int slotMinutes = 15, decimal fee = 1500)
+    {
+        var dept = await CreateDepartmentAsync($"Dept {Guid.NewGuid():N}"[..20]);
+        var (doctorId, _, _, _) = await CreateDoctorAsync(dept, name, slotMinutes, fee);
+        var schedule = await Management.PutJsonAsync($"{Base}/admin/doctors/{doctorId}/schedule", new { sessions = AllDay });
+        Assert.Equal(HttpStatusCode.OK, schedule.StatusCode);
+        return (doctorId, dept);
+    }
+
+    /// <summary>The free slots of one local day, <paramref name="daysAhead"/> days from today.</summary>
+    public async Task<List<DateTimeOffset>> SlotsAsync(HttpClient client, Guid doctorId, int daysAhead, bool desk = false)
+    {
+        var from = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(5)).AddDays(daysAhead).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var url = desk ? $"{Base}/desk/doctors/{doctorId}/slots?from={from}&days=1" : $"{Base}/doctors/{doctorId}/slots?from={from}&days=1";
+        var body = await (await client.GetAsync(url)).JsonAsync();
+        return [.. body.GetProperty("days")[0].GetProperty("slots").EnumerateArray().Select(x => x.GetProperty("startsAt").GetDateTimeOffset())];
+    }
+
+    /// <summary>The patient's own record id (the account holder).</summary>
+    public async Task<Guid> MyPatientIdAsync(HttpClient patient) =>
+        (await (await patient.GetAsync($"{Base}/me/patients")).JsonAsync())[0].GetProperty("id").GetGuid();
+
+    public async Task<HttpResponseMessage> BookAsync(HttpClient patient, Guid patientId, Guid doctorId, DateTimeOffset startsAt, string? reason = null) =>
+        await patient.PostJsonAsync($"{Base}/me/appointments", new { patientId, doctorId, startsAt, reason });
+
     public void Dispose()
     {
         foreach (var client in _clients)
