@@ -144,7 +144,7 @@ across the whole hospital, because one counter usually serves every department
 - **Password in person:** `POST /desk/patients/{id}/reset-password` gives the
   record's account a new temporary password (shown once) and logs it out
   everywhere; `422 no_patient_account` if the record has no account. This covers
-  patients until text messages arrive in Stage 7.
+  patients who cannot receive a code by text.
 
 ## 12.7 Data
 

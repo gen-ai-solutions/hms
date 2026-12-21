@@ -45,7 +45,7 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0024](0024-audit-log.md) | An append-only audit log, written automatically on save | Accepted | 2 |
 | [0025](0025-patients-separate-from-logins.md) | Patient records are separate from logins | Accepted | 2 |
 | [0026](0026-temporary-passwords-for-staff.md) | Staff accounts start with a one-time temporary password | Accepted | 2 |
-| [0027](0027-reset-codes-before-messaging.md) | Patient password reset codes before email and text exist | Accepted | 2 |
+| [0027](0027-reset-codes-before-messaging.md) | Patient password reset codes before email and text exist | Superseded by 0043 | 2 |
 | [0028](0028-weekly-hours-as-local-times.md) | Weekly hours are local wall-clock times, stored as JSON on their owner | Accepted | 3 |
 | [0029](0029-managers-run-assigned-departments.md) | Managers run only the departments assigned to them | Accepted | 3 |
 | [0030](0030-time-off-as-instants.md) | Time off is stored as real instants, with the local days kept for display | Accepted | 3 |
@@ -59,3 +59,6 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0038](0038-patient-summary-without-clinical-notes.md) | Patients read a visit summary; clinical notes stay with doctors | Accepted | 6 |
 | [0039](0039-medicine-allergy-check-by-class.md) | Medicines are checked against recorded allergies by drug class, with a reason to override | Accepted | 6 |
 | [0040](0040-visit-parts-as-json.md) | A visit's vitals, diagnoses, prescription and addenda are JSON columns | Accepted | 6 |
+| [0041](0041-transactional-outbox-for-messages.md) | Messages go through a transactional outbox with a SKIP LOCKED dispatcher | Accepted | 7 |
+| [0042](0042-message-channels-and-content.md) | Email and text behind channel adapters, with no clinical content in messages | Accepted | 7 |
+| [0043](0043-sensitive-messages-are-wiped.md) | One-time codes are wiped from the outbox once sent | Accepted | 7 |

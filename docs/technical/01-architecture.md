@@ -29,9 +29,10 @@ HMS runs as three parts. In development all three start with `docker compose up`
 | API | C# on .NET 10, ASP.NET Core minimal APIs | All business rules, permission checks, data access, background jobs (later) | `backend/src/Hms.Api`, Docker image `api` |
 | Database | PostgreSQL 17 | The single source of truth for all data | `postgres:17-alpine` image |
 
-Later stages add, without changing this shape: background jobs (Hangfire,
-stored in the same PostgreSQL, Stage 7), an email channel behind a messaging
-layer (Stage 7), and AI features called from the API (after Stage 4/6).
+Later stages add, without changing this shape: a message outbox in the same
+PostgreSQL with a dispatcher inside the API, and email and text channels behind
+adapters (Stage 7, [chapter 15](15-reminders-and-messages.md)); Mailpit catches
+email locally; AI features are called from the API (after Stage 6).
 
 Decisions: [ADR-0002 single repository](../decisions/0002-single-repository.md),
 [ADR-0003 .NET 10](../decisions/0003-dotnet-10-lts.md),

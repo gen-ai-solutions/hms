@@ -4,7 +4,7 @@ How HMS is built and how each part works. For *why* each choice was made, see
 the [design decisions](../decisions/README.md); this document links to the
 relevant record wherever a choice is mentioned.
 
-**Covers up to:** Stage 6 (the visit record).
+**Covers up to:** Stage 7 (reminders and messages).
 
 | # | Chapter | What it explains |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ relevant record wherever a choice is mentioned.
 | 12 | [Booking](12-booking.md) | Appointment statuses, free slots, booking rules, no double booking, moving and cancelling, the front desk |
 | 13 | [The clinic day](13-clinic-day.md) | Check-in and tokens, the queue in arrival order, the doctor's day, walk-ins, fees, no-shows, the waiting-room screen |
 | 14 | [The visit record](14-visit-record.md) | Vitals, notes, diagnoses, prescription, follow-up; signing and addenda; the allergy check; who sees what; clinical content and the audit log |
+| 15 | [Reminders and messages](15-reminders-and-messages.md) | The outbox, what is sent and when, the dispatcher, channels and providers, one-time codes |
 
 ## Glossary
 

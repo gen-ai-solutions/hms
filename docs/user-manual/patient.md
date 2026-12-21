@@ -32,8 +32,8 @@ the top ends your session.
    15 minutes; you can ask for up to 3 codes an hour, and only the newest works.
 3. Enter the code and a new password. You are logged out on every other device.
 
-Until the hospital sets up text messages (Stage 7), ask the front desk to reset
-your password instead. They give you a temporary password in person.
+The code comes by text message. If it does not arrive, ask the front desk to
+reset your password; they give you a temporary password in person.
 
 ### Your records and your family's
 
@@ -49,7 +49,7 @@ look after (up to 10 people in total, for example your children or a parent).
 - **Emergency contact:** name, how they are related, and phone.
 - **CNIC (optional):** stored encrypted; afterwards only the last digits are
   shown. Leave the box empty to keep the one on file, or tick **Remove**.
-- **Reminders:** whether to receive appointment reminders (from Stage 7).
+- **Reminders:** whether to receive appointment and follow-up reminders.
 
 Every view and change of a patient record is logged so the hospital can see who
 looked at it.
@@ -119,11 +119,22 @@ family. Open one to read:
 The doctor's own clinical notes are for the medical team and are not shown here;
 ask the hospital if you need a full copy of your records.
 
-## Coming in Stage 7: reminders
+## Messages from the hospital (Stage 7)
 
-- Booking confirmation by email.
-- Reminders 24 hours and 2 hours before your appointment.
-- A notice if your appointment is cancelled.
+You get a message by email if your record has an email address, otherwise by
+text to your phone:
+
+- when an appointment is booked, moved or cancelled (online or by the desk);
+- reminders 24 hours and 2 hours before it, unless you or the hospital turned
+  reminders off (a booking made a few hours ahead gets only the reminders still
+  to come);
+- when the doctor finishes your visit summary;
+- a reminder to book your follow-up three days before it is due, unless you have
+  already booked it.
+
+Messages give the doctor, the hospital and the time, never the reason for your
+visit or any medical details. To stop reminders, untick **Send me appointment
+reminders** on your record.
 
 ## Later
 

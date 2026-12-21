@@ -5,7 +5,7 @@ own guide. Sections marked **Coming in Stage N** describe what that role will be
 able to do; they are filled in with step-by-step instructions as each feature
 is built.
 
-**Covers up to:** Stage 6 (the visit record). The platform owner manages
+**Covers up to:** Stage 7 (reminders and messages). The platform owner manages
 hospitals and gives each one a management account; management adds staff and
 reads the audit log; patients sign up, reset their password and keep their own
 and their family's records. Management sets up hours, holidays, departments and
@@ -15,7 +15,8 @@ walk-ins and gives them online access. On the day the desk checks patients in
 with a token, takes fees and adds walk-ins; doctors call patients in arrival
 order; a waiting-room screen shows the token being seen. Doctors write and sign visit
 records with an allergy check; patients read and print their summaries; the
-desk sees follow-ups due.
+desk sees follow-ups due. Patients get confirmations, reminders and notices by
+email or text; management sees every message.
 
 ## Who does what
 
@@ -44,7 +45,7 @@ reports and the audit log but not clinical notes.
 | Booking, cancelling, rescheduling | 4 (available) | Patient, manager, management |
 | Check-in, token numbers, queue, walk-ins, no-shows | 5 (available) | Manager, management, doctor, patient |
 | Visit record and prescriptions | 6 (available) | Doctor, patient; desk sees follow-ups |
-| Email confirmations and reminders | 7 | Patient |
+| Confirmations, reminders and notices by email or text; the outbox | 7 (available) | Patient, management |
 | Dashboards and reports | 8 | Manager, management, platform owner |
 | Two-step login for staff | 9 | All staff |
 

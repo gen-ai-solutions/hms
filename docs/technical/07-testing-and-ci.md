@@ -127,6 +127,18 @@ Karachi, when there are none left.
 | Frontend (Vitest) | Reading the visit form: numbers with a comma, blank rows, partial lines, broken input, round trip |
 | Browser (Playwright) | Walk-in, call, write and sign the visit; the patient reads the summary without the notes; the desk sees the follow-up (desktop and phone) |
 
+## 7.2.7 Tests added in Stage 7
+
+| Area | Tests |
+| --- | --- |
+| Domain (unit) | `NotificationTests`: send-now for past times; waits of 1, 2, 4, 8 minutes then failed; send again; sensitive bodies wiped when sent, cancelled or given up, and never resent; only pending messages cancelled |
+| Messages (integration) | A booking's confirmation now and reminders at 24 and 2 hours, by text without email, with no reason for the visit; cancelling stops reminders and says so; moving replaces reminders; reminders off for the hospital; no late reminders for a booking close to its time; checking in cancels reminders; email when there is an address; failures retried and given up, then sent again by management, managers kept out; reset codes by text, never shown and wiped once sent; a signed visit's message without clinical content and the follow-up reminder skipped once booked |
+| Browser (Playwright) | A booking's confirmation shows in the outbox and becomes sent; the 24-hour reminder waits; reminders are turned off in setup (desktop and phone) |
+
+`HmsApiFactory.Messages` (`CapturedMessages`) replaces the email and SMS senders
+and can be told to fail for a recipient; the dispatcher loop is off in tests, which
+call `INotificationDispatcher.DispatchDueAsync(asOf)` with the time they need.
+
 ## 7.3 How the integration tests work
 
 ```
