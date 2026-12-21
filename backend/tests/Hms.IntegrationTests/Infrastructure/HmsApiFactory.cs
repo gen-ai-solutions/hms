@@ -18,6 +18,9 @@ public sealed class HmsApiFactory(
     public const string PlatformOwnerPhone = "03000000000";
     public const string PlatformOwnerPassword = "platform-tests-2026";
 
+    /// <summary>Password reset codes "sent" during the tests.</summary>
+    public CapturedResetCodes ResetCodes { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // "Testing" keeps Development-only settings and endpoints out of the tests.
@@ -36,9 +39,10 @@ public sealed class HmsApiFactory(
             builder.UseSetting("Platform:Owner:Password", PlatformOwnerPassword);
             builder.UseSetting("Platform:Owner:MustChangePassword", "false");
         }
-        if (configureServices is not null)
+        builder.ConfigureTestServices(services =>
         {
-            builder.ConfigureTestServices(configureServices);
-        }
+            services.AddSingleton<Hms.Application.Abstractions.IPasswordResetNotifier>(ResetCodes);
+            configureServices?.Invoke(services);
+        });
     }
 }
