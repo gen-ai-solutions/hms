@@ -50,6 +50,15 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<IRequestContext, RequestContext>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddHmsForwardedHeaders(builder.Configuration);
+builder.Services.AddHmsRateLimits(builder.Configuration);
+// Strict-Transport-Security outside development: once a browser has seen HTTPS, it never
+// tries plain HTTP for a year.
+builder.Services.AddHsts(hsts =>
+{
+    hsts.MaxAge = TimeSpan.FromDays(365);
+    hsts.IncludeSubDomains = true;
+});
 
 // Session cookie. It carries the user's claims and a session id; the server-side session
 // (user_sessions) decides on every request whether it is still valid (idle and absolute limits).
@@ -98,6 +107,14 @@ builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuth
 
 var app = builder.Build();
 
+// First, so everything after (rate limits, sessions, the audit log) sees the real client address.
+app.UseForwardedHeaders();
+app.UseHmsSecurityHeaders();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -114,6 +131,7 @@ app.UseAuthentication();
 // the endpoints (they rely on the scope it sets).
 app.UseMiddleware<TenantResolutionMiddleware>();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapHealthEndpoints();
 

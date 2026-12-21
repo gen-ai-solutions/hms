@@ -38,6 +38,8 @@ public sealed class HmsApiFactory(
         builder.UseSetting("Database:ApplyMigrationsOnStartup", applyMigrations ? "true" : "false");
         // Tests send messages by calling the dispatcher themselves, so they decide "when" it is.
         builder.UseSetting("Notifications:DispatcherEnabled", "false");
+        // Every test logs in from the same address; RateLimitTests turn limits on for themselves.
+        builder.UseSetting("RateLimiting:Enabled", "false");
         if (applyMigrations)
         {
             // Seeding needs the database; a factory pointed at a dead database skips it.

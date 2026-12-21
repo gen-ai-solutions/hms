@@ -44,17 +44,15 @@ internal static class HospitalAccountEndpoints
             {
                 await registration.RegisterAsync(request, ct);
                 // Signed straight in after signing up.
-                var me = await authService.LoginAsync(http, new LoginRequest(request.Phone, request.Password), ct);
+                var me = (await authService.LoginAsync(http, new LoginRequest(request.Phone, request.Password), ct)).Me!;
                 return TypedResults.Created("/api/v1/h/me", me);
             })
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimits.Auth)
             .WithName("RegisterPatient")
             .WithSummary("Create a patient account (phone number and password) and sign in");
-        auth.MapPost("/login", async (LoginRequest request, AuthService service, HttpContext http, CancellationToken ct) =>
-                TypedResults.Ok(await service.LoginAsync(http, request, ct)))
-            .AllowAnonymous()
-            .WithName("HospitalLogin")
-            .WithSummary("Log in to this hospital (patients and staff)");
+        AuthEndpoints.MapLogin(auth, "Hospital");
+        AuthEndpoints.MapTwoStep(auth, "Hospital");
         auth.MapPost("/logout", async (AuthService service, HttpContext http, CancellationToken ct) =>
             {
                 await service.LogoutAsync(http, ct);
@@ -76,6 +74,7 @@ internal static class HospitalAccountEndpoints
                 return TypedResults.Accepted((string?)null);
             })
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimits.ResetCodes)
             .WithName("ForgotPassword")
             .WithDescription("Always answers 202, whether or not the number has an account.");
         auth.MapPost("/reset-password", async (ResetPasswordRequest request, IPasswordResetService service, CancellationToken ct) =>
@@ -84,6 +83,7 @@ internal static class HospitalAccountEndpoints
                 return TypedResults.NoContent();
             })
             .AllowAnonymous()
+            .RequireRateLimiting(RateLimits.Auth)
             .WithName("ResetPassword")
             .WithSummary("Choose a new password with the code that was sent");
     }
@@ -127,6 +127,9 @@ internal static class HospitalAccountEndpoints
             .WithName("DisableStaff");
         staff.MapPost("/{id:guid}/enable", (Guid id, IStaffService service, CancellationToken ct) => service.EnableAsync(id, ct))
             .WithName("EnableStaff");
+        staff.MapPost("/{id:guid}/reset-two-step", (Guid id, IStaffService service, CancellationToken ct) => service.ResetTwoStepAsync(id, ct))
+            .WithName("ResetStaffTwoStep")
+            .WithDescription("Turns off the colleague's two-step login and logs them out everywhere (lost phone).");
         staff.MapPost("/{id:guid}/reset-password", (Guid id, IStaffService service, CancellationToken ct) => service.ResetPasswordAsync(id, ct))
             .WithName("ResetStaffPassword")
             .WithDescription("Sets a new temporary password (shown once) and logs the person out everywhere.");

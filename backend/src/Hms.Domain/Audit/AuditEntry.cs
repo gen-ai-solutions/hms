@@ -18,6 +18,9 @@ public enum AuditAction
     AccountEnabled,
     RoleChanged,
     Export,
+    TwoStepEnabled,
+    TwoStepDisabled,
+    RecoveryCodesRenewed,
 }
 
 /// <summary>

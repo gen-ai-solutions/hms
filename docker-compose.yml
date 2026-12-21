@@ -48,6 +48,9 @@ services:
       Notifications__Email__Provider: Smtp
       Notifications__Email__Host: mailpit
       Notifications__Email__Port: "1025"
+      # Locally every browser reaches the API through the one web container, so they all
+      # share one address and one login limit. Production keeps the default of 10 a minute.
+      RateLimiting__AuthPerMinute: ${RATE_LIMIT_AUTH_PER_MINUTE:-100}
     ports:
       - "${API_PORT:-5080}:8080"
     depends_on:

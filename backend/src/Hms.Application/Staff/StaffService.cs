@@ -24,6 +24,9 @@ public interface IStaffService
     Task<StaffSummary> EnableAsync(Guid id, CancellationToken ct = default);
 
     Task<StaffWithTemporaryPassword> ResetPasswordAsync(Guid id, CancellationToken ct = default);
+
+    /// <summary>Turns off a colleague's two-step login, for when they lose the phone with the app.</summary>
+    Task<StaffSummary> ResetTwoStepAsync(Guid id, CancellationToken ct = default);
 }
 
 internal sealed class StaffService(
@@ -56,7 +59,7 @@ internal sealed class StaffService(
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(u => u.FullName).Skip((p - 1) * size).Take(size)
             .Select(u => new StaffSummary(u.Id, u.FullName, u.PhoneNumber!, u.Email, u.Role, u.IsActive,
-                u.MustChangePassword, u.CreatedAt, u.LastLoginAt))
+                u.MustChangePassword, u.CreatedAt, u.LastLoginAt, u.TwoFactorEnabled))
             .ToListAsync(ct);
         return new PagedResult<StaffSummary>(items, p, size, total);
     }
@@ -192,6 +195,27 @@ internal sealed class StaffService(
         return new StaffWithTemporaryPassword(ToSummary(user), temporary);
     }
 
+    public async Task<StaffSummary> ResetTwoStepAsync(Guid id, CancellationToken ct = default)
+    {
+        var user = await FindAsync(id, ct);
+        if (user.Id == currentUser.UserId)
+        {
+            throw new BusinessRuleException("use_own_two_step", "Turn off two-step login for your own account from your account page.");
+        }
+
+        if (!user.TwoFactorEnabled)
+        {
+            throw new BusinessRuleException("two_step_off", "Two-step login is already off for this account.");
+        }
+
+        IdentityErrors.ThrowIfFailed(await users.SetTwoFactorEnabledAsync(user, false));
+        // A new key, so the lost phone's app can never produce a valid code again.
+        IdentityErrors.ThrowIfFailed(await users.ResetAuthenticatorKeyAsync(user));
+        await sessions.EndAllForUserAsync(user.Id, "two_step_reset", ct: ct);
+        await audit.RecordAsync(AuditAction.TwoStepDisabled, "User", user.Id.ToString(), new { method = "management" }, ct);
+        return ToSummary(user);
+    }
+
     private async Task<ApplicationUser> FindAsync(Guid id, CancellationToken ct) =>
         await db.Users.FirstOrDefaultAsync(u => u.Id == id && StaffRoles.Contains(u.Role), ct)
         ?? throw new NotFoundException("Staff account");
@@ -242,5 +266,5 @@ internal sealed class StaffService(
     }
 
     internal static StaffSummary ToSummary(ApplicationUser u) =>
-        new(u.Id, u.FullName, u.PhoneNumber ?? string.Empty, u.Email, u.Role, u.IsActive, u.MustChangePassword, u.CreatedAt, u.LastLoginAt);
+        new(u.Id, u.FullName, u.PhoneNumber ?? string.Empty, u.Email, u.Role, u.IsActive, u.MustChangePassword, u.CreatedAt, u.LastLoginAt, u.TwoFactorEnabled);
 }
