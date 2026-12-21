@@ -4,10 +4,12 @@
     <IsTestProject>true</IsTestProject>
     <OutputType>Exe</OutputType>
     <!-- Test method names describe behaviour with underscores; that is intentional. -->
-    <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <!-- CA1707: test names use underscores. xUnit1051: passing the test cancellation token to every call adds noise for no benefit in short tests. CA2000/CA2234: test clients are disposed with the fixture and relative string URLs are clearer. -->
+    <NoWarn>$(NoWarn);CA1707;xUnit1051;CA2000;CA2234</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
