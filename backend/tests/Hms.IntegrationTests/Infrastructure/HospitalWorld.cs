@@ -129,6 +129,46 @@ public sealed class HospitalWorld : IDisposable
         return (client, phone, await response.JsonAsync());
     }
 
+    /// <summary>Management adds a department; returns its id.</summary>
+    public async Task<Guid> CreateDepartmentAsync(string name = "General Medicine", object? openingHours = null)
+    {
+        var response = await Management.PostJsonAsync($"{Base}/admin/departments", new { name, openingHours });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.JsonAsync()).GetProperty("id").GetGuid();
+    }
+
+    private static int _registrationCounter;
+
+    /// <summary>Management adds a doctor with a new account; returns profile id, user id, phone and temporary password.</summary>
+    public async Task<(Guid DoctorId, Guid UserId, string Phone, string Temporary)> CreateDoctorAsync(
+        Guid departmentId, string name = "Dr Sara Ahmed", int slotMinutes = 15, decimal fee = 1500)
+    {
+        var phone = NewPhone();
+        var response = await Management.PostJsonAsync($"{Base}/admin/doctors", new
+        {
+            newAccount = new { fullName = name, phone },
+            departmentId,
+            specialty = "General practice",
+            registrationNumber = $"{Interlocked.Increment(ref _registrationCounter) + 10000}-P",
+            consultationFee = fee,
+            slotMinutes,
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var body = await response.JsonAsync();
+        var doctor = body.GetProperty("doctor");
+        return (doctor.GetProperty("id").GetGuid(), doctor.GetProperty("userId").GetGuid(), phone,
+            body.GetProperty("temporaryPassword").GetString()!);
+    }
+
+    /// <summary>A doctor with a profile, signed in with their own password.</summary>
+    public async Task<(HttpClient Client, Guid DoctorId)> SignedInDoctorAsync(Guid departmentId, string name = "Dr Sara Ahmed")
+    {
+        var (doctorId, _, phone, temporary) = await CreateDoctorAsync(departmentId, name);
+        var client = NewClient();
+        await LoginAndChangePasswordAsync(client, phone, temporary);
+        return (client, doctorId);
+    }
+
     public void Dispose()
     {
         foreach (var client in _clients)
