@@ -25,6 +25,7 @@ internal sealed class PatientBookingService(
     ITenantContext tenant,
     ICurrentUser currentUser,
     BookingEngine engine,
+    Notifications.PatientMessages messages,
     TimeProvider clock) : IPatientBookingService
 {
     /// <summary>One patient may hold this many upcoming appointments at once, so nobody hoards slots.</summary>
@@ -72,6 +73,7 @@ internal sealed class PatientBookingService(
         var appointment = Appointment.Book(request.PatientId, doctor.Id, doctor.DepartmentId, slot.StartsAt, slot.EndsAt, slot.LocalDate,
             AppointmentSource.Online, request.Reason, doctor.ConsultationFee, currentUser.RequiredUserId, now);
         db.Appointments.Add(appointment);
+        await messages.BookedAsync(appointment, ct);
         await db.SaveChangesAsync(ct);
         return (await engine.MapAsync([appointment], ct))[0];
     }
@@ -81,6 +83,7 @@ internal sealed class PatientBookingService(
         var appointment = await FindMineAsync(id, ct);
         await EnsureBeforeCutoffAsync(appointment, ct);
         appointment.Cancel(currentUser.RequiredUserId, request?.Reason, clock.GetUtcNow());
+        await messages.CancelledAsync(appointment, ct);
         await db.SaveChangesAsync(ct);
         return (await engine.MapAsync([appointment], ct))[0];
     }
@@ -94,6 +97,7 @@ internal sealed class PatientBookingService(
         var slot = await engine.RequireFreeSlotAsync(doctor, request.StartsAt, Booker.Patient, appointment.Id, ct);
         await EnsureNotAlreadyBookedThatDayAsync(db, appointment.PatientId, doctor.Id, slot.LocalDate, appointment.Id, ct);
         appointment.Reschedule(slot.StartsAt, slot.EndsAt, slot.LocalDate, clock.GetUtcNow());
+        await messages.MovedAsync(appointment, ct);
         await db.SaveChangesAsync(ct);
         return (await engine.MapAsync([appointment], ct))[0];
     }

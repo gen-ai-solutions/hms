@@ -40,9 +40,13 @@ public sealed class HospitalSettings : IHospitalOwned, IAuditable
     /// <summary>Patients cannot book a slot starting sooner than this (the desk can).</summary>
     public int MinimumNoticeMinutes { get; private set; } = DefaultMinimumNoticeMinutes;
 
+    /// <summary>Whether patients get reminders 24 hours and 2 hours before (confirmations and cancellations are always sent).</summary>
+    public bool SendReminders { get; private set; } = true;
+
     public uint Version { get; private set; }
 
-    public void Update(IEnumerable<TimeRange>? openingHours, int cancellationCutoffMinutes, int bookingWindowDays, int minimumNoticeMinutes)
+    public void Update(IEnumerable<TimeRange>? openingHours, int cancellationCutoffMinutes, int bookingWindowDays, int minimumNoticeMinutes,
+        bool sendReminders = true)
     {
         if (cancellationCutoffMinutes is < 0 or > 7 * 24 * 60)
         {
@@ -63,6 +67,7 @@ public sealed class HospitalSettings : IHospitalOwned, IAuditable
         CancellationCutoffMinutes = cancellationCutoffMinutes;
         BookingWindowDays = bookingWindowDays;
         MinimumNoticeMinutes = minimumNoticeMinutes;
+        SendReminders = sendReminders;
     }
 
     /// <summary>The hospital's hours as a limit, or null when it set none.</summary>

@@ -12,7 +12,8 @@ public sealed record TimeRangeDto(DayOfWeek Day, TimeOnly Start, TimeOnly End)
 }
 
 public sealed record HospitalSettingsDto(
-    IReadOnlyList<TimeRangeDto> OpeningHours, int CancellationCutoffMinutes, int BookingWindowDays, int MinimumNoticeMinutes);
+    IReadOnlyList<TimeRangeDto> OpeningHours, int CancellationCutoffMinutes, int BookingWindowDays, int MinimumNoticeMinutes,
+    bool SendReminders = true);
 
 public sealed record HolidayDto(Guid Id, DateOnly Date, string Name);
 

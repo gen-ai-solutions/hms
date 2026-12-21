@@ -56,6 +56,7 @@ internal sealed class DeskService(
     ITemporaryPasswordGenerator passwords,
     ISessionRevoker sessions,
     IAuditLog audit,
+    Notifications.PatientMessages messages,
     TimeProvider clock) : IDeskService
 {
     public async Task<IReadOnlyList<AppointmentDto>> ListDayAsync(DateOnly? day, Guid? doctorId, Guid? departmentId, AppointmentStatus? status, CancellationToken ct = default)
@@ -207,6 +208,7 @@ internal sealed class DeskService(
         var appointment = Appointment.Book(request.PatientId, doctor.Id, doctor.DepartmentId, slot.StartsAt, slot.EndsAt, slot.LocalDate,
             AppointmentSource.Desk, request.Reason, doctor.ConsultationFee, currentUser.RequiredUserId, clock.GetUtcNow());
         db.Appointments.Add(appointment);
+        await messages.BookedAsync(appointment, ct);
         await db.SaveChangesAsync(ct);
         return (await engine.MapAsync([appointment], ct))[0];
     }
@@ -220,6 +222,7 @@ internal sealed class DeskService(
         }
 
         appointment.Cancel(currentUser.RequiredUserId, request.Reason, clock.GetUtcNow());
+        await messages.CancelledAsync(appointment, ct);
         await db.SaveChangesAsync(ct);
         return (await engine.MapAsync([appointment], ct))[0];
     }
@@ -232,6 +235,7 @@ internal sealed class DeskService(
         var slot = await engine.RequireFreeSlotAsync(doctor, request.StartsAt, Booker.Desk, appointment.Id, ct);
         await PatientBookingService.EnsureNotAlreadyBookedThatDayAsync(db, appointment.PatientId, doctor.Id, slot.LocalDate, appointment.Id, ct);
         appointment.Reschedule(slot.StartsAt, slot.EndsAt, slot.LocalDate, clock.GetUtcNow());
+        await messages.MovedAsync(appointment, ct);
         await db.SaveChangesAsync(ct);
         return (await engine.MapAsync([appointment], ct))[0];
     }

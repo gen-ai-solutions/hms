@@ -38,6 +38,8 @@ public interface IHmsDbContext
 
     DbSet<Domain.Visits.Visit> Visits { get; }
 
+    DbSet<Domain.Notifications.Notification> Notifications { get; }
+
     DbSet<AuditEntry> AuditEntries { get; }
 
     DbSet<PasswordResetCode> PasswordResetCodes { get; }

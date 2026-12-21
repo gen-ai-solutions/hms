@@ -43,11 +43,24 @@ services:
       Platform__Owner__Phone: ${PLATFORM_OWNER_PHONE:-03000000000}
       Platform__Owner__Password: ${PLATFORM_OWNER_PASSWORD:-platform-dev-only-2026}
       Platform__Owner__MustChangePassword: "false"
+      # Emails go to Mailpit, a local mail catcher: open http://localhost:8025 to read them.
+      # Text messages are written to the API log until an SMS provider is chosen.
+      Notifications__Email__Provider: Smtp
+      Notifications__Email__Host: mailpit
+      Notifications__Email__Port: "1025"
     ports:
       - "${API_PORT:-5080}:8080"
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Catches every email the API sends, so nothing reaches a real inbox from a developer's machine.
+  mailpit:
+    image: axllent/mailpit:v1.21.0
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
 
   web:
     build:

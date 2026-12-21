@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Hms.IntegrationTests.Infrastructure;
 
@@ -21,6 +22,9 @@ public sealed class HmsApiFactory(
     /// <summary>Password reset codes "sent" during the tests.</summary>
     public CapturedResetCodes ResetCodes { get; } = new();
 
+    /// <summary>Emails and texts "sent" by the dispatcher during the tests.</summary>
+    public CapturedMessages Messages { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // "Testing" keeps Development-only settings and endpoints out of the tests.
@@ -32,6 +36,8 @@ public sealed class HmsApiFactory(
         }
 
         builder.UseSetting("Database:ApplyMigrationsOnStartup", applyMigrations ? "true" : "false");
+        // Tests send messages by calling the dispatcher themselves, so they decide "when" it is.
+        builder.UseSetting("Notifications:DispatcherEnabled", "false");
         if (applyMigrations)
         {
             // Seeding needs the database; a factory pointed at a dead database skips it.
@@ -42,6 +48,9 @@ public sealed class HmsApiFactory(
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<Hms.Application.Abstractions.IPasswordResetNotifier>(ResetCodes);
+            services.RemoveAll<Hms.Infrastructure.Notifications.IMessageSender>();
+            services.AddSingleton(Messages.For(Hms.Domain.Notifications.MessageChannel.Email));
+            services.AddSingleton(Messages.For(Hms.Domain.Notifications.MessageChannel.Sms));
             configureServices?.Invoke(services);
         });
     }
