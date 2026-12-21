@@ -205,6 +205,18 @@ the database's refusal into a `409` with a specific code. See
 Domain methods (`Cancel`, `Move`) consult it, so every screen and rule agrees on
 what can happen next.
 
+### Check, then take a number (Stage 5)
+
+Token and receipt numbers come from an atomic counter. Services call
+`EnsureCanMove` or `EnsureFeeCanBeSettled` before taking a number, so a refused
+request never uses one up, and unique indexes back up both sequences.
+
+### Partial unique index as a "one at a time" rule (Stage 5)
+
+"A doctor sees one patient at a time" is a unique index on `doctor_id` filtered
+to `status = 'InConsultation'`. The service checks first for a clear message;
+the index settles races between two tabs.
+
 ## 6.3 Frontend patterns
 
 ### Server Components first, streaming with Suspense
@@ -267,6 +279,5 @@ what can happen next.
 | --- | --- | --- |
 | Role- and relationship-based authorization policies | 2 | "A doctor sees a patient only if booked with them"; checked on the server |
 | Audit trail via EF Core interceptor (append-only table) | 2 | Every create, change and view of a patient record is logged |
-| State machine for appointment status | 5 | The Stage 4 transition table is used by check-in, the queue and no-shows |
 | Adapter / strategy for message channels | 7 | Email first; WhatsApp and SMS later as new adapters, booking code unchanged |
 | Background jobs (Hangfire) | 7 | Reminders and follow-ups on time |

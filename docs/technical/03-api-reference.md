@@ -114,6 +114,17 @@ Status codes used:
 | `GET` | `/api/v1/h/{hospital}/desk/patients/{id}/appointments` | The patient's appointments | Desk |
 | `POST` | `/api/v1/h/{hospital}/desk/patients/{id}/online-access` | Create a login for a desk-registered record (temporary password) | Desk |
 | `POST` | `/api/v1/h/{hospital}/desk/patients/{id}/reset-password` | New temporary password, in person | Desk |
+| `GET` | `/api/v1/h/{hospital}/queue-board` | Waiting-room screen: tokens per doctor, no names (`departmentId`) | Public |
+| `POST` | `/api/v1/h/{hospital}/desk/appointments/{id}/check-in` | Check in, next token; optional `payWith` | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/appointments/{id}/undo-check-in` | Undo a mistaken check-in | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/appointments/{id}/no-show` | Did not come (after the time has ended) | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/no-shows` | Mark today's ended, booked appointments as no-shows | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/appointments/{id}/payment`, `/waive-fee` | Record the fee paid, or waive it with a reason | Desk |
+| `POST` | `/api/v1/h/{hospital}/desk/walk-ins` | Add a patient to a doctor's queue today | Desk |
+| `GET` | `/api/v1/h/{hospital}/desk/queues` | Today's queues for every doctor (`departmentId`) | Desk |
+| `GET` | `/api/v1/h/{hospital}/me/doctor/day` | My day (`date`) | Doctor |
+| `POST` | `/api/v1/h/{hospital}/me/doctor/queue/next` | Call the lowest waiting token | Doctor |
+| `POST` | `/api/v1/h/{hospital}/me/doctor/appointments/{id}/start`, `/complete` | Call out of turn; finish | Doctor |
 | `GET` | `/api/v1/platform/hospitals/{id}/management-accounts` | A hospital's management accounts | Platform owner |
 | `POST` | `/api/v1/platform/hospitals/{id}/management-accounts` | Give a hospital a management account | Platform owner |
 | `GET` | `/openapi/v1.json` | OpenAPI 3 description of the API | Development only |
@@ -502,13 +513,57 @@ patient_has_login`, `409 phone_registered`, `422 no_patient_account`.
 
 `GET /desk/attention` answers `[{ "appointment": {…}, "problem": "The doctor is on approved time off." }]`.
 
-## 3.12 Planned endpoints
+## 3.12 The clinic day (Stage 5)
+
+Explained in [chapter 13](13-clinic-day.md). Appointments gain `tokenNumber`,
+`checkedInAt`, `consultationStartedAt`, `completedAt`, `paymentMethod`
+(`Cash`, `Card`, `BankTransfer`, `MobileWallet`), `receiptNumber`, `feeNote` and
+`peopleAhead` (while checked in).
+
+### Check-in and walk-ins
+
+`POST /desk/appointments/{id}/check-in` takes `{ "payWith": "Cash" }` or `{}`.
+`POST /desk/walk-ins` takes `{ "patientId", "doctorId", "reason", "payWith" }`
+and answers `201`. Both answer an appointment with its token. Errors:
+`422 not_today`, `invalid_status_change`, `hospital_closed`,
+`doctor_not_working_today`, `doctor_away`, `doctor_not_bookable`,
+`monthly_limit_reached`; `409 already_booked_that_day`. Undo: `422 walk_in_undo`,
+`invalid_status_change`.
+
+### Fees and no-shows
+
+`/payment` takes `{ "method": "Card" }`; `/waive-fee` takes `{ "note": "Hospital staff" }`
+(`400` on `note` if empty). Errors: `422 fee_already_settled`,
+`appointment_closed`. `/no-show`: `422 too_early_for_no_show`. `/no-shows`
+answers `{ "marked": 3 }`.
+
+### Queues
+
+`GET /desk/queues` and `GET /me/doctor/day` answer days like:
+
+```json
+{ "doctor": { "id": "…", "fullName": "Dr Hamid Raza", "departmentName": "Medicine" }, "date": "2027-01-04",
+  "nowSeeing": { "…": "an appointment" }, "waiting": [ "…in token order" ], "notArrived": [ "…" ],
+  "finished": [ "…completed and no-shows" ], "averageWaitMinutes": 12 }
+```
+
+`POST /me/doctor/queue/next` answers the appointment now in consultation.
+Errors: `422 queue_empty`, `409 finish_current_first`, `422 not_today`,
+`404` for another doctor's appointment, `422 no_doctor_profile`.
+
+`GET /queue-board`:
+
+```json
+[ { "doctorId": "…", "doctorName": "Dr Hamid Raza", "departmentName": "Medicine",
+    "nowSeeing": 4, "next": [5, 6, 8], "waiting": 3 } ]
+```
+
+## 3.13 Planned endpoints
 
 Listed so reviewers can see where each stage will add to the API. Each is
 documented here in full when it lands.
 
 | Stage | Area | Examples |
 | --- | --- | --- |
-| 5 | Clinic day | check-in, queue, start and finish visit, walk-ins, no-shows |
 | 6 | Visit record | vitals, notes, diagnosis, prescription, follow-up |
 | 8 | Reports | manager, management and platform dashboards |

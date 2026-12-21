@@ -128,7 +128,8 @@ a doctor is approved at once.
 
 You can use the front desk exactly as managers do: the day list, needs
 attention, finding and registering patients, booking, moving and cancelling,
-online access and password resets. See the
+online access and password resets, and on the day check-in, walk-ins, fees,
+no-shows and the queues (Stage 5). See the
 [manager guide](manager.md#the-front-desk-stage-4). Under **Hospital setup** you
 set the rules patients book by: the cut-off for changes, how far ahead they can
 book and the minimum notice. Your plan's monthly appointment limit counts every

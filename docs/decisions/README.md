@@ -52,3 +52,6 @@ How the choices work in practice is in the [technical documentation](../technica
 | [0031](0031-exclusion-constraints-against-double-booking.md) | The database refuses double booking with exclusion constraints | Accepted | 4 |
 | [0032](0032-free-slots-as-a-pure-function.md) | Free slots come from a pure function, and only approved time off blocks them | Accepted | 4 |
 | [0033](0033-desk-and-online-booking-rules.md) | The front desk books with wider rules than patients online | Accepted | 4 |
+| [0034](0034-tokens-per-doctor-per-day.md) | Tokens are numbered per doctor per day at check-in, and never reused | Accepted | 5 |
+| [0035](0035-public-queue-board-tokens-only.md) | The waiting-room screen is public and shows token numbers only | Accepted | 5 |
+| [0036](0036-fees-recorded-not-processed.md) | The desk records fees; HMS does not process payments | Accepted | 5 |

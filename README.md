@@ -14,8 +14,8 @@ The system is built in small stages, each reviewed as one pull request.
 | 1. Platform and hospitals | Platform owner login, hospitals, hospital isolation | Done |
 | 2. Accounts and logins | Sign-up, staff accounts, roles, password reset, patient and family records, audit log | Done |
 | 3. Hospital setup | Hours, holidays, departments and managers, doctors, schedules, time off, fees | Done |
-| 4. Booking | Find a doctor, free slots, book, cancel, reschedule, front desk, no double booking | **Done in this branch** |
-| 5. The clinic day | Check-in, token queue, visits, walk-ins, no-shows | Planned |
+| 4. Booking | Find a doctor, free slots, book, cancel, reschedule, front desk, no double booking | Done |
+| 5. The clinic day | Check-in, token queue in arrival order, doctor's day, walk-ins, fees, no-shows, waiting-room screen | **Done in this branch** |
 | 6. Visit record | Vitals, notes, diagnosis, prescription, follow-up | Planned |
 | 7. Reminders and messages | Email confirmations and reminders | Planned |
 | 8. Dashboards and reports | Manager, management and platform views | Planned |

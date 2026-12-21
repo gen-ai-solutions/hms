@@ -37,11 +37,22 @@ or approved time off that has not ended. Two periods of time off cannot overlap.
 
 If **My schedule** says your profile has not been set up, ask management.
 
-## Coming in Stage 5: the clinic day
+## Your clinic day (Stage 5)
 
-- See your day: booked patients and the waiting queue in arrival order, with
-  token numbers.
-- Start a visit with the next patient, and finish it when done.
+Choose **My day**. The page refreshes on its own every 20 seconds.
+
+- **Waiting** lists the patients who have arrived, in the order they arrived,
+  with their token number, record number and how long they have waited.
+- Choose **Call next patient** to call the lowest token. They appear under
+  **Now seeing**.
+- When you are done, choose **Finish consultation**. You can only see one
+  patient at a time, so finish before calling the next.
+- To see someone out of turn (an emergency, an elderly patient), choose
+  **Call now** beside their name. Everyone else keeps their place.
+- **Not arrived yet** shows booked patients who have not checked in, and
+  **Seen today** the ones you have finished, with the average wait.
+
+Patients are checked in at the front desk, not by you.
 
 ## Coming in Stage 6: the visit record
 

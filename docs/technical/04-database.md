@@ -65,7 +65,7 @@ How migrations are applied:
 | Local `dotnet run`, Docker Compose, integration tests | Automatically on start (`Database:ApplyMigrationsOnStartup = true`) |
 | Hosted environments (Stage 9) | A separate deployment step (migration bundle or idempotent script) before new API instances start |
 
-## 4.4 Current schema (Stage 4)
+## 4.4 Current schema (Stage 5)
 
 | Table | Purpose | Hospital-owned | Row-level security |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ How migrations are applied:
 | `department_managers` | Which managers run which departments; key `(department_id, user_id)` | yes | forced |
 | `doctors` | Doctor profiles: unique `user_id`, `department_id`, specialty, qualifications, `registration_number` (unique per hospital), `consultation_fee` numeric(10,0), `slot_minutes`, `is_accepting_bookings`, bio, `schedule` jsonb, `xmin` | yes | forced |
 | `time_off` | Doctor time off: `starts_at`, `ends_at` (UTC, end exclusive), `start_date`, `end_date`, `all_day`, reason, `status`, requested and decided by and when, note; index `(doctor_id, starts_at)` | yes | forced |
-| `appointments` | Patient, doctor, department, `starts_at`, `ends_at` (UTC, end exclusive), `local_date`, `status`, `source`, `reason`, `fee` numeric(10,0), `fee_status`, booked by and at, cancelled by and at, `cancellation_reason`, `reschedule_count`, `xmin`; indexes `(hospital_id, local_date)`, `(doctor_id, starts_at)`, `(patient_id, starts_at)`; exclusion constraints `ex_appointments_doctor_time` and `ex_appointments_patient_time` | yes | forced |
+| `appointments` | Patient, doctor, department, `starts_at`, `ends_at` (UTC, end exclusive), `local_date`, `status`, `source`, `reason`, `fee` numeric(10,0), `fee_status`, booked by and at, cancelled by and at, `cancellation_reason`, `reschedule_count`, `token_number`, `checked_in_at` and `_by`, `consultation_started_at`, `completed_at`, `no_show_at`, `payment_method`, `receipt_number`, `fee_settled_at` and `_by`, `fee_note`, `xmin`; indexes `(hospital_id, local_date)`, `(doctor_id, starts_at)`, `(patient_id, starts_at)`; unique `(doctor_id, local_date, token_number)`, `(hospital_id, receipt_number)` and `ux_appointments_one_consultation_per_doctor`; exclusion constraints `ex_appointments_doctor_time` and `ex_appointments_patient_time` | yes | forced |
 | `hospital_counters` | Per-hospital running numbers: `(hospital_id, name)` key, `value` | yes | forced |
 | `audit_log` | Identity column id, hospital (null for platform actions), time, user id, name and role at the time, action, record type and id, `details` (jsonb), IP, trace id. No foreign keys, so entries outlive what they describe | yes | forced (platform rows in the platform scope); append-only trigger |
 
@@ -94,7 +94,8 @@ trigger `audit_log_is_append_only()` and revoking `UPDATE`, `DELETE` and
 `TRUNCATE` on `audit_log` from `hms_app`), `AddHospitalSetup` (Stage 3: settings,
 holidays, department managers, doctors, time off, department hours, all with
 row-level security), `AddAppointments` (Stage 4: the `btree_gist` extension,
-appointments, its row-level security and two exclusion constraints).
+appointments, its row-level security and two exclusion constraints), `AddClinicDay`
+(Stage 5: the clinic-day columns and three unique indexes).
 
 Roles: the API connects as `hms_app` (no superuser, no `BYPASSRLS`); migrations
 run as the owner. See [chapter 9](09-tenancy-identity-and-sessions.md#94-second-lock-postgresql-row-level-security).
